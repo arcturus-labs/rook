@@ -1,3 +1,15 @@
+---
+type: task
+status: todo
+board_order: 2000
+created: 2026-10-01
+touched: 2026-10-04
+source_issue: ""
+tags: []
+status_history:
+  - "2026-10-01 | created -> todo"
+---
+
 # Define first demo
 
 Status: Needs discussion — first planning priority; no demo selected or implementation authorized yet.
@@ -19,10 +31,9 @@ Choose a useful, impactful first demonstration of an existing agent equipped wit
 ## Component placeholders
 
 - [Environment service](environment-service.md)
-- [Outside observers and integrations](outside-observers-and-integrations.md)
-- [Connection to the existing agent](agent-connection.md)
-- [Personal repository of capabilities and memories](personal-capabilities-and-memories.md)
-- [User-facing feedback and review](user-feedback-and-review.md)
+- [External observers](external-observers.md)
+- [Repository service](repository-service.md)
+- [Rook client](rook-client.md)
 
 These are contributing work areas, **not prerequisites that must be completed first**. This task defines the demo and the minimal implementation work needed; implementation follows agreement and planning.
 

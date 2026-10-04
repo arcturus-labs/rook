@@ -8,7 +8,7 @@ Project-specific instructions for all agents working in this repository. Keep th
 
 ## Structure and architecture
 
-- [Important directories/modules and where changes belong]
+- `PRODUCT/` and `ARCHITECTURE/` are authoritative, durable documentation of existing and planned behavior/architecture. Keep them terse and direct: no draft disclaimers, MVP framing, or planning questionnaires. Label future behavior without implying it is already implemented. Do not link from them into `TASKS/`; task artifacts are temporary. Tasks may link to product and architecture docs.
 
 ## Task system and harness
 

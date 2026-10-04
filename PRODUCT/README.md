@@ -4,8 +4,8 @@ Much of the work we do here will be patterned after the learnings from an earlie
 
 ## Core Components
 
-- Environment service — maintains a common picture of the user's environments, discovers available capabilities, and coordinates notifying the user and accepting/rejecting those capabilities.
-- Outside observers and environment integrations — connects actual user environments to the service (e.g. Mac accessibility daemon, Chrome extension, participating environments reporting their own state).
-- Connection to the existing agent — lets the user's chosen agent harness discover current environments, inspect capabilities, and perform permitted actions, starting with an MCP-facing connection.
-- Personal repository of capabilities and memories — stores user-attached skills, instructions, and memories per environment, plus approved external capabilities with version tracking and revalidation.
-- User-facing feedback and review — shows what Rook sees and does, lets the user inspect capability contents and accept/reject access without intruding on their existing app/agent experience.
+- Environment service — maintains active environments reported by observers, combines incoming and saved content, and makes permitted capabilities available to agents.
+- External observers — connects actual user environments to the service (e.g. Mac accessibility daemon, Chrome extension, participating environments reporting their own state).
+- Agent plugins — provide instructions for using Rook in Claude Code, Claude Cowork, Codex, and other agents, starting with the environment service's list environments endpoint; future hooks will present environment updates as user-message-like context.
+- Repository service — retains historical environments, personal capabilities, reminders/memories, and metadata; tracks external capability versions and approval decisions.
+- Rook client — shows what Rook sees and does, lets the user inspect capability contents and accept/reject access without intruding on their existing app/agent experience.

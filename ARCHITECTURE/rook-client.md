@@ -1,0 +1,13 @@
+# Rook client
+
+A simple inspection UI, not a chat application. Reads the backend environment view through its API rather than accessing SQLite or maintaining a separate source of truth.
+
+## Responsibilities
+
+- Use the environment service's [list environments endpoint](environment-service.md#list-environments) to display environments; default to active environments.
+- Display their capabilities and reminders.
+- Give users visibility into what Rook sees and makes available to agents.
+
+## Future behavior
+
+Environment ordering, recently active environments, richer lookup such as search, richer content inspection, and capability approval/rejection workflows. External capability delivery requires user authorization; automated review supplements rather than replaces it.
