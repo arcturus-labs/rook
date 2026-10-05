@@ -4,11 +4,15 @@ Observers identify environments and report activations/deactivations through the
 
 ## Chrome observer
 
+Code: [`observers/chrome/`](../observers/chrome/).
+
 - A Chrome extension observes visited websites and reports `web:` environments.
 - Discovers published capability information such as `llms.txt`, well-known agent files, and A2A agent cards.
 - Supplies discovered information to the environment service.
 
 ## Mac observer
+
+Code: [`observers/mac/`](../observers/mac/).
 
 - Uses macOS accessibility to identify applications and report `mac:` environments.
 - Preserves useful application context such as workspaces, vaults, and projects.

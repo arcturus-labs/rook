@@ -1,6 +1,6 @@
 # Rook client
 
-A simple inspection UI, not a chat application. Reads the backend environment view through its API rather than accessing SQLite or maintaining a separate source of truth.
+A simple inspection UI in [`client/`](../client/), not a chat application. Reads the backend environment view through its API rather than accessing SQLite or maintaining a separate source of truth.
 
 ## Responsibilities
 

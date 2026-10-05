@@ -5,6 +5,10 @@ Planning directory: `TASKS/WIP/environment-service/`
 Execution plan: [todos.md](./todos.md)
 Status: planning; no implementation authorized.
 
+## Runtime storage update
+
+Use `ROOK_HOME`, configured in `.env` and documented in `.env.example`, defaulting to `~/.rook`. Store `rook.sqlite` and `skills/` there, not in a repository-local `var/` directory. This supersedes earlier `var/` references below. Resolve the home-directory shorthand when loading configuration.
+
 ## Latest direction — direct environment API
 
 This supersedes the earlier MCP-server plans below; they remain historical notes only.
@@ -36,7 +40,7 @@ Current component-MVP planning supersedes the old requirement to select a demo f
 
 An authorized caller reports one environment through an API. Business logic validates and applies the report, a repository persists it in a real data store, and an API query returns it after a service restart. Exercise this with a small external client or CLI; a real observer and MCP adapter need not block service validation.
 
-Decide whether this first slice represents a registered environment or actual current presence before defining endpoints/schema. Persisted historical observations must not automatically imply that an environment remains current after restart. Capability discovery, review, and delivery can be subsequent vertical slices; their MVP inclusion is still open.
+Decide whether this first slice represents a registered environment or actual current presence before defining endpoints/schema. Saved capabilities and reminders must not imply that their environment remains active after restart. Capability discovery, review, and delivery can be subsequent vertical slices; their MVP inclusion is still open.
 
 ## Round 1 — Service boundary and first useful behavior
 
@@ -63,7 +67,7 @@ Recorded from chat; repeated dictated passages consolidated without changing the
 - External observers provide activation inputs, e.g. Chrome or Mac accessibility observers.
 - Deactivation takes environment ID and source only. Consistent use of observer-source terminology is intended; final wire names are not selected.
 - Activation/deactivation update an in-memory collection of accessible/active environments with capabilities, reminders, and metadata. Timestamp tracking and determining which reports are still current are future improvements.
-- A repository service will retain historically active environments and their metadata/content, compare received capabilities with previously received/approved versions, and store personal capabilities, reminders, and metadata. On activation, use saved content as well as incoming content.
+- The repository service stores capabilities, reminders, and metadata by environment and compares received capabilities with previously approved versions. On activation, use saved capabilities, reminders, and metadata alongside incoming values. User clarification removes environment-history tracking from scope; version comparisons and approval records remain.
 - Rename the personal capabilities and memories task to **Repository service**, rather than create a duplicate placeholder. This is a business component, distinct from the persistence repository layer.
 - Chrome extension observes visited websites, activates their environments, and looks for published capability information: interpreted dictated “lengths.txt” as `llms.txt`, plus well-known agent files and A2A agent cards. Exact formats/paths and discovery schema are not selected.
 - Mac accessibility observer identifies applications running/in use. Additional app-specific observers may follow. Chrome and Mac are good initial targets; observers likely belong under `observers/`.

@@ -29,7 +29,7 @@ Worktree / branch / base commit: not provisioned; planning only.
 
 - Read both historical inversion planning documents in full.
 - Captured the requirement to exercise API → business logic → repository → actual data store, not build layer-by-layer in isolation.
-- Initially proposed a report/persist/query round trip. User subsequently specified activation/deactivation inputs, in-memory active state, saved repository content, file-based skills with durable write-back, one backend directory, and shared SQLite.
+- Initially proposed a report/persist/query round trip. User subsequently specified activation/deactivation inputs, in-memory active state, saved capabilities, reminders, and metadata, file-based skills with durable write-back, one backend directory, and shared SQLite.
 - Recorded the full follow-up and unresolved contracts in brainstorm Round 2; drafted five architecture documents and renamed the repository-service card, updating links.
 - API wire schemas, file authority/synchronization, deployment, language/framework, and exact implementation slices remain undecided.
 

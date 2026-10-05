@@ -14,7 +14,7 @@ status_history:
 
 Starter design: [Repository service](../../ARCHITECTURE/repository-service.md). MVP needs discussion before implementation.
 
-Renamed from personal capabilities and memories. Own historical environment records, saved capabilities/reminders/metadata, and comparison of incoming capabilities with previously approved versions. On activation, supply saved content alongside incoming observer content. Support durable updates to writable personal skill files exposed under `var/`.
+Renamed from personal capabilities and memories. Own saved capabilities, reminders, metadata, and comparison of incoming capabilities with previously approved versions. On activation, supply saved capabilities, reminders, and metadata alongside their incoming counterparts. Support durable updates to writable personal skill files exposed under `ROOK_HOME/skills/`.
 
 Lives alongside the environment service in one backend `service/` directory, using persistence repositories and shared SQLite. This business component is distinct from the persistence repository layer.
 

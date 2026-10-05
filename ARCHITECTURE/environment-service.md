@@ -1,6 +1,6 @@
 # Environment service
 
-Backend component in `service/`. Maintains active environments in memory and coordinates durable content through the [repository service](repository-service.md).
+Business logic in [`service/services/environment/`](../service/services/environment/); endpoints in [`service/api/environments/`](../service/api/environments/). Maintains active environments in memory and coordinates saved capabilities, reminders, and metadata through the [repository service](repository-service.md).
 
 ## API
 
@@ -30,9 +30,9 @@ Agents and the Rook client use this endpoint directly.
 ## Behavior
 
 - Activation updates the in-memory collection of environments, capabilities, reminders, and metadata.
-- Combine incoming observer content with saved repository content, preserving provenance and approval status.
-- Expose skills under `var/` for agent filesystem access. Edits to writable personal skills propagate to durable storage.
-- Deactivation removes active presence, not durable personal content or history.
+- Combine incoming capabilities, reminders, and metadata with their saved counterparts, preserving provenance and approval status.
+- Expose skills under `ROOK_HOME/skills/` for agent filesystem access. Edits to writable personal skills propagate to durable storage.
+- Deactivation removes active presence, not saved capabilities, reminders, or metadata.
 - Activation does not approve incoming capabilities or authorize their execution.
 
 ## Future behavior

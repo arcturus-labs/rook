@@ -4,8 +4,8 @@ Much of the work we do here will be patterned after the learnings from an earlie
 
 ## Core Components
 
-- Environment service — maintains active environments reported by observers, combines incoming and saved content, and makes permitted capabilities available to agents.
+- Environment service — maintains active environments reported by observers, combines incoming and saved capabilities and reminders, and makes permitted capabilities available to agents.
 - External observers — connects actual user environments to the service (e.g. Mac accessibility daemon, Chrome extension, participating environments reporting their own state).
 - Agent plugins — provide instructions for using Rook in Claude Code, Claude Cowork, Codex, and other agents, starting with the environment service's list environments endpoint; future hooks will present environment updates as user-message-like context.
-- Repository service — retains historical environments, personal capabilities, reminders/memories, and metadata; tracks external capability versions and approval decisions.
+- Repository service — stores capabilities, reminders/memories, and metadata by environment; tracks external capability versions and approval decisions.
 - Rook client — shows what Rook sees and does, lets the user inspect capability contents and accept/reject access without intruding on their existing app/agent experience.

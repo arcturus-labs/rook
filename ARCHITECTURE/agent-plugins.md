@@ -1,6 +1,6 @@
 # Agent plugins
 
-Host-specific integrations for Claude Code, Claude Cowork, Codex, and other agents.
+Host-specific integrations in [`plugins/`](../plugins/): [Claude Code](../plugins/claude-code/), [Claude Cowork](../plugins/claude-cowork/), [Codex](../plugins/codex/), and other agents.
 
 ## Responsibilities
 

@@ -1,19 +1,18 @@
 # Repository service
 
-Business component in `service/`. Uses persistence repositories and shared SQLite storage. Distinct from the lower-level repository layer that encapsulates database access.
+Business component in [`service/services/repository/`](../service/services/repository/). Uses [persistence repositories](../service/repositories/) and shared [SQLite setup and migrations](../service/datastore/). Distinct from the lower-level repository layer that encapsulates database access.
 
 ## Responsibilities
 
-- Retain historically active environments and associated content and metadata.
 - Store personal capabilities, reminders/memories, and metadata by environment.
 - Compare incoming external capabilities with previously received and approved versions. Changed content does not inherit approval.
-- Supply saved content and approval information during environment activation.
+- Supply saved capabilities, reminders, metadata, and approval information during environment activation.
 - Preserve ownership boundaries between personal editable content and publisher artifacts.
-- Persist edits to writable personal skills exposed under `var/`.
+- Persist edits to writable personal skills exposed under `ROOK_HOME/skills/`.
 
 ## Data
 
-- **Environment:** stable identity and historical information.
+- **Environment:** stable identity associating capabilities, reminders, and metadata.
 - **Content:** environment association, kind, provenance, version, and editability.
 - **Approval:** user decision associated with the reviewed external content/version.
 - **Personal content:** capabilities, reminders, and metadata maintained independently of observer-supplied content.
