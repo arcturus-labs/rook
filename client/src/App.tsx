@@ -7,7 +7,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { diagnostic('render', 'failure'); }
-  render() { return this.state.failed ? <main><Banner>Something went wrong displaying this page.</Banner><Link to="/environments">Back to environments</Link></main> : this.props.children; }
+  render() { return this.state.failed ? <main><Banner>Something went wrong displaying this page.</Banner><a href="/rook/client/environments">Back to environments</a></main> : this.props.children; }
 }
 function Banner({ children }: { children: ReactNode }) { return <div role="alert" className="banner">{children}</div>; }
 function Text({ children, className }: { children: string; className?: string }) { return <pre className={className ?? 'doc'}>{children}</pre>; }

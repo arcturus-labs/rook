@@ -9,5 +9,6 @@ dist/
 
 /.rook-dev/
 /.rook-demo/
+/.rook-rev/
 client/test-results/
 client/playwright-report/

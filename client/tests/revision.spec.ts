@@ -8,7 +8,7 @@ const envUrl = `/rook/client/environments/${enc}`;
 
 test('revision list: bird brand, Environments breadcrumb, compact whole-row links, no stale strings', async ({ page }) => {
   await page.goto('/rook/client/environments');
-  const header = page.getByRole('banner');
+  const header = page.locator('header.site');
   await expect(header.getByRole('img', { name: /rook/i })).toBeVisible();
   await expect(header.getByText('Rook', { exact: true })).toBeVisible();
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });

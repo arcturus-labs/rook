@@ -34,7 +34,7 @@ export function buildApp(options: AppOptions) {
       // Match the encoded URL: single segments, environment IDs, and kind-namespaced
       // artifact routes. Environment IDs themselves may contain encoded slashes.
       const path = request.raw.url?.split('?')[0];
-      if (path === '/rook/client/' || /^\/rook\/client\/environments\/[^/]+(?:\/(?:skills\/[^/]+|llms\.txt|reminders\/[^/]+|metadata))?$/.test(path ?? '')) return reply.sendFile('index.html');
+      if (path === '/rook/client/' || /^\/rook\/client\/environments(?:\/[^/]+(?:\/(?:skills\/[^/]+|llms\.txt|reminders\/[^/]+|metadata))?)?\/?$/.test(path ?? '')) return reply.sendFile('index.html');
       return reply.callNotFound();
     });
   }
