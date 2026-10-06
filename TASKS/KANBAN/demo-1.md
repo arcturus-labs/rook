@@ -10,48 +10,51 @@ status_history:
   - "2026-10-01 | created -> todo"
 ---
 
-# Define first demo
+# Demo — 1
 
-Status: Needs discussion — first planning priority; no demo selected or implementation authorized yet.
+Demo direction selected: a Chrome website visit equips a local Pi agent with the website's capabilities. Component planning and implementation follow separately.
 
-## Goal
+## Walkthrough
 
-Choose a useful, impactful first demonstration of an existing agent equipped with Rook. Define the smallest end-to-end product slice needed to make it real, drawing only the necessary pieces from the component placeholders below. Do not build the whole platform before demonstrating value.
+1. Visit a website with an associated `llms.txt` in Chrome.
+2. The Chrome extension discovers that content and sends an environment activation to the local environment service.
+3. Inspect SQLite: the environment and its `llms_txt` artifact have been saved.
+4. Open the Rook client: see the active environment and its capabilities; inspect skills if the demo includes them.
+5. Ask the Pi agent which environments are available. It queries Rook and reports the website environment.
+6. Ask Pi to use the environment's capabilities. It reads the returned capability path and uses the site's information for a concrete useful response.
 
-## Discussion scope
+Baseline: `llms.txt`. Optional extension: discover well-known skills/agent files and demonstrate an actual skill. Exact discovery convention and format must be selected during observer planning; do not make optional skill discovery a prerequisite for the baseline.
 
-- Choose one recognizable user problem, environment, and agent host.
-- Describe the short before/after demo: what the user does, what the agent learns or can do, and the observable useful result.
-- Address cold start: explain how this helps now, without requiring an ecosystem of environments already publishing agent capabilities.
-- Identify the minimum implementation slice across each component, explicitly deferring anything unnecessary. Component boundaries are not a requirement to build five complete systems or force every feature into the demo.
-- Set basic privacy, authorization, and user-feedback boundaries, including any logged-in access or actions.
-- Agree how to exercise the actual running workflow and verify its result; identify access/tooling requirements before implementation.
-- Turn the agreed slice into bounded implementation work and a short demo-clip outline.
+## Component contributions
 
-## Component placeholders
+- [Environment service — 1](environment-service-1.md): existing activation, persistence, listing/detail, and materialized-file slice. No change to its in-flight scope.
+- [External observers — 1](external-observers-1.md): Chrome extension detects the visited site, obtains llms.txt, and activates its environment.
+- [Repository service — 1](repository-service-1.md): build on the environment service's SQLite path; verify environment/artifact persistence and identify only genuinely missing repository behavior.
+- [Rook client — 1](rook-client-1.md): show the active website and its capabilities through list/detail API calls.
+- [Agent plugins — 1](agent-plugins-1.md): Pi integration/instructions for querying environments and reading/using returned capability files.
 
-- [Environment service — 1](environment-service-1.md)
-- [External observers — 1](external-observers-1.md)
-- [Repository service — 1](repository-service-1.md)
-- [Rook client — 1](rook-client-1.md)
-- [Agent plugins — 1](agent-plugins-1.md)
+## Remaining planning
 
-These are contributing work areas, **not prerequisites that must be completed first**. This task defines the demo and the minimal implementation work needed; implementation follows agreement and planning.
-
-## Candidates, not decisions
-
-The conversation raised a browser reading/context companion, game copilot, and tourism assistance. Generic browser context and interaction may address cold start. No candidate, browser extension, memory feature, or particular host is selected by this card.
+- [ ] Select a reliable demo website with llms.txt and a concrete question whose answer demonstrates use of that content.
+- [ ] Agree Chrome visit/focus behavior, environment identity, discovery permissions, and activation trigger.
+- [ ] Decide whether well-known skill discovery belongs in this demo or a later iteration.
+- [ ] Specify setup/run instructions for service, Chrome extension, Rook client, and Pi plugin.
+- [ ] Record minimum component scopes and explicit exclusions; no need to complete the full platform.
+- [ ] Prepare the short demo-clip outline and repeatable end-to-end validation.
 
 ## Logging
 
-Include standard component logs in demo setup and troubleshooting. Document where logs are found and how to correlate a failed workflow across components, without exposing sensitive content. Confirm failures are diagnosable using existing logging rather than adding it piecemeal.
+Use standard component logs for troubleshooting. Document log locations and request correlation across the workflow; do not expose private contents or secrets.
 
 ## Completion criteria
 
-- User agrees the demo's problem, workflow, and observable payoff.
-- Minimum component slices and explicit exclusions are recorded.
-- Implementation follow-ups, actual-product validation expectations, and a short clip outline are defined.
+- Real Chrome visit triggers activation without manually seeding the environment.
+- SQLite inspection confirms the expected environment and llms.txt content.
+- Rook client displays the same environment and capabilities.
+- Pi discovers the environment through Rook, reads its exposed content, and demonstrably uses it in the chosen response.
+- Any optional skill demonstration shows actual skill access/use, not only a listing.
+- Reproducible setup, running-product evidence, and a short clip outline recorded. Tests alone are not end-to-end product QA.
 
 ## Background
 
-[Prior inversion brainstorm in old-rook](../../../old-rook/TASKS/WIP/2026-09-29-invert-rook/brainstorm.md) contains the conversation and component discussion. This reference assumes the two repositories remain sibling checkouts.
+[Prior inversion brainstorm in old-rook](../../../old-rook/TASKS/WIP/2026-09-29-invert-rook/brainstorm.md) is historical context; this card records the selected demo.

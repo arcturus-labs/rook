@@ -105,3 +105,6 @@ Track progress in this checklist: check completed items and append ` ~ short upd
 ## Exclusions
 
 Environment offers/approval enforcement, content approval hashes, personal authoring, edit/write endpoints, filesystem watchers, inactivity timeout, observer identity/session handling, MCP capabilities, event hooks, search, and activity history. No observer, plugin, or client implementation in this ticket. Agent-led personal authoring is future file-based work, not a UI form.
+
+## Review P2 fixes (worker note, 2026-10-06)
+Independent review verdict OK with notes; all five P2 fixes applied on `environment-service-1` as commit `31c5b86` (neutral 404 message, last-good active retention on failed re-activation with test coverage for both cases, AGENTS.md placeholder cleanup + 1 MiB body-limit note, personal-skill propagation moved to Future behavior). Typecheck + build + 9/9 tests green. Awaiting acceptance; no merge/push.

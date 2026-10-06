@@ -1,21 +1,27 @@
 ---
 type: task
-status: todo
+status: done
 board_order: 3000
 created: 2026-10-01
-touched: 2026-10-05
+touched: 2026-10-06
 source_issue: ""
 tags: []
 status_history:
   - "2026-10-01 | created -> todo"
+  - "2026-10-05 | todo -> in_progress"
+  - "2026-10-06 | in_progress -> done"
 ---
 
 # Environment service — 1
 
-Brainstorming complete; execution plan populated. Awaiting clean committed base, harness preflight, and implementation dispatch.
+Complete. Implementation branch merged as `2fcee26`; worker branch and worktree removed. No remote push.
+
+- Commits: `3de4428` implementation, `31c5b86` review fixes.
+- 9/9 tests, typecheck, build green; independent running-product QA recorded.
+- Review verdict: OK with notes; all five P2 fixes applied.
 
 Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
-Planning: [brainstorm](../WIP/environment-service-1/brainstorm.md) · [todos](../WIP/environment-service-1/todos.md).
+Completed: [brainstorm](../COMPLETE/environment-service-1/brainstorm.md) · [todos](../COMPLETE/environment-service-1/todos.md) · [outcome](../COMPLETE/environment-service-1/outcome.md).
 Future work: [environment-service-future](environment-service-future.md).
 
 ## This iteration
