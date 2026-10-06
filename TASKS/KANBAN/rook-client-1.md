@@ -14,11 +14,15 @@ status_history:
 
 Future work: [rook-client-future](rook-client-future.md).
 
-Starter design: [Rook client](../../ARCHITECTURE/rook-client.md). MVP needs discussion before implementation.
+## Demo contribution (from demo-1)
+
+Show the active website and its capabilities through list/detail API calls: list the active environment, open its detail, inspect capabilities/reminders/metadata. Read-only; ordering, search, approvals deferred.
+
+Architecture: [Rook client](../../ARCHITECTURE/rook-client.md). Brainstorming complete; agreed [brainstorm](../WIP/rook-client-1/brainstorm.md) and [execution plan](../WIP/rook-client-1/todos.md). Not yet dispatched.
 
 Give the user a way to understand what Rook sees and does, inspect actual capability contents, and accept or reject capability access. Make relevant state-sharing and action permissions understandable without intruding on the user's existing application or agent experience. Automated safety review may help later but cannot guarantee safety or replace user authorization.
 
-Use the environment service's `list_environments(active=true, inactive=false)` endpoint. Richer lookup such as search comes later. Start with a simple client UI listing active environments and their capabilities and reminders, not a chat app. Ordering and recently active environments can come later. UI technology, update transport, and approval workflows remain open.
+Use the environment service's `list_environments(active=true, inactive=false)` endpoint. Richer lookup such as search comes later. Start with a simple client UI listing active environments and their capabilities and reminders, not a chat app. Ordering and recently active environments can come later. Use Vite/React/TypeScript/Tailwind, served by Fastify at `/rook/client/`; poll the list every five seconds. Details are read-only snapshots. Approval workflows are deferred. Include port 7665, `/rook` API namespacing, shared configuration, and startup/seed scripts. Require TDD, Playwright QA, and user show-me approval before merge.
 
 ## Logging
 
@@ -26,7 +30,7 @@ Use the selected UI platform's standard logging/error facilities from the start.
 
 ## Planning to-dos
 
-- [ ] Agree on this iteration's basic list/detail UI, exclusions, acceptance criteria, and product QA. Carry deferred work into the future card.
+- [x] Agree on this iteration's basic list/detail UI, exclusions, acceptance criteria, and product QA. ~ Four brainstorming rounds completed; execution checklist populated.
 - [ ] Review and finalize the starter sketch in `ARCHITECTURE/rook-client.md`, including the longer-term design, MVP boundary, and unresolved decisions. Draft created and linked from the architecture index.
 
 ## Related work

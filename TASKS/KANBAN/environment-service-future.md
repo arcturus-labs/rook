@@ -3,7 +3,7 @@ type: task
 status: todo
 board_order: 8000
 created: 2026-10-05
-touched: 2026-10-05
+touched: 2026-10-06
 source_issue: ""
 tags: []
 status_history:
@@ -27,6 +27,7 @@ Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
 - Inactivity timeout (roughly ten minutes) and richer freshness tracking; deferred from iteration 1.
 - Capability/reminder file-edit handling, possibly file watchers; no edit/write API endpoint.
 - Revisit per-agent/session capability views if needed; iteration 1 uses shared directories.
+- Per-capability get endpoint (from rook-client-1 planning): `GET /rook/environments/capability?environment_id=...&type=...&name=...` returning one artifact + path. Iteration 1 uses the full detail response; revisit size/need later.
 
 ## Environment offers
 

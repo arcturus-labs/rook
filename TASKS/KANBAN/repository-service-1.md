@@ -16,7 +16,7 @@ Future work: [repository-service-future](repository-service-future.md).
 
 Starter design: [Repository service](../../ARCHITECTURE/repository-service.md). MVP needs discussion before implementation.
 
-Renamed from personal capabilities and memories. Own saved capabilities, reminders, metadata, and comparison of incoming capabilities with previously approved versions. On activation, supply saved capabilities, reminders, and metadata alongside their incoming counterparts. Support durable updates to writable personal skill files exposed under `ROOK_HOME/capabilities/`.
+Renamed from personal capabilities and memories. Own saved capabilities, reminders, metadata, and comparison of incoming capabilities with previously approved versions. Possible future rename to artifact service; decide during repository-service-1 planning. On activation, supply saved capabilities, reminders, and metadata alongside their incoming counterparts. Support durable updates to writable personal skill files exposed under `ROOK_HOME/capabilities/`.
 
 Lives alongside the environment service in one backend `service/` directory, using persistence repositories and shared SQLite. This business component is distinct from the persistence repository layer.
 
