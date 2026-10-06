@@ -142,3 +142,78 @@ Round 3 establishes `/rook/client/`, retained list data plus an error banner on 
 User approved completion of brainstorming and population of `todos.md` after Round 4. Later answers supersede earlier summaries: use `/rook/client/`, no detail refresh/polling, ROOK_HOME (not ROOK_ROOT), environment-first configuration, and the specified seed guards. Scope is the read-only React client, namespaced service/config changes, and repeatable startup/seed tooling. Editing, capability approvals, per-capability API, and multi-app route hosting remain deferred.
 
 Acceptance and validation are detailed in [todos.md](todos.md): test-driven implementation, accessible Playwright interactions, independent running-product QA, sparse privacy-safe logging, and an explicit user show-me approval gate before merge. No further user-level questions remain; dispatch/isolation checks still apply.
+---
+after initial work from subagent
+---
+For the scripts directory I want the top level to contain only the .sh files that are intended to be run, a README, and a lib directory that contains supporting files. The libdirectory itself can contain subfolders, so that the code is appropriately segregated. We'll need to make this change in the implementation and also update the software factory skill and make a commit on the software factories work tree. You can see where it's sim linked to and Make sure the commit message contains the context in this decision and the rationale for the the decision. (The orchestrator should be responsible for the software factory changes, and everything else here should be the responsibility of the sub-agent once we get it started again.)
+
+
+ App.tsx contains separate React components, but they’re all in one file, with fetching and rendering mixed together. I’d separate it into:          
+
+ ```text           
+   client/src/     
+     App.tsx                    # Layout and route wiring                   
+     api.ts                     # HTTP boundary and response types          
+     logging.ts                 # Browser diagnostics                       
+     pages/        
+       EnvironmentListPage.tsx        
+       EnvironmentDetailPage.tsx      
+       CapabilityPage.tsx             
+     components/   
+       ErrorBoundary.tsx              
+       Banner.tsx  
+       CapabilityView.tsx             
+     hooks/        
+       useEnvironmentList.ts    # Polling, cancellation, recovery           
+       useEnvironmentDetail.ts # Snapshot loading                           
+ ```               
+
+ This gives us clear places to add new capability presentations or change refresh behavior without entangling everything.                            
+
+ My recommendation: make that modest separation now, retaining existing behavior and tests. Don’t introduce plugin registries, elaborate state management, or extra packages yet. The backend’s existing layering is a reasonable foundation.   
+
+
+We're gonna have to make some changes to the Rook application, for example look in old Rook (/Users/johnberryman/projects/github/arcturus-labs/old-rook) - You will see the style was considerably different. I don't think I want to bring back a deep purple interface, but do visually look at the rook logo. I would like to retain that. It's not a rook chess piece, it's a rook bird. We can directly copy over that logo and update the styling so that it at least matches the color scheme of that logo, even if it's a bit more subdued. (Like I said, no deep purples Except for maybe like in the header.)
+
+The app itself is to spaced out on all surfaces. For example /Users/johnberryman/Library/Application\
+Support/Tortie/gmux/dropped-images/1791323568402-a6d3aafb-image.png this should be a tabular list with all metadata for a particular environment on a single line. The entirety of the row needs to be clickable, not just the text.
+
+"Updates every 5 seconds · Inspection does not grant permission to execute capabilities." - I don't want little annotations like that unless I explicitly say to add them. Ditto "Local to this device · Read-only inspection" and "What Rook sees right now. Explore the capabilities and context available in each environment." and really even "Environment observer" doesn't make sense. Remove it too. "Supplied content is shown as plain text. Nothing is executed." - remove this too. "Observer supplied" remove this. "Capability snapshot" remove
+
+Replace "Active environments" with just "Environments" and make the text smaller. This serves as the start of the breadcrumb menu at the top of the page rather than a title. (It's doing double duty of breadcrumb and title, but I don't want it to be giant and I want you to move it more towards the top. Remember too much free space.) The breadcrumb should be "Environments / <environment display name> / <capability name>" Since we don't have a notion of a display name yet, just use the environment id.
+
+"Read-only" on the http://127.0.0.1:17665/rook/client doesn't make sense to me, remove it.
+
+http://127.0.0.1:17665/rook/client/environments/id-web%3Ahttps%3A%2F%2Fdocs.example.test/capabilities/0 - There are a couple of problems with the URL. Use this instead http://127.0.0.1:17665/rook/client/environments/web%3Ahttps%3A%2F%2Fdocs.example.test/capabilities/llms.txt - I've removed the ID prefix to the environment ID because it's redundant. It is the environment ID. And I've replaced the numerical identifier with the actual name of the capability or a minor. These should have unique identifiers. If it is a skill, we would use the skill name.
+
+/Users/johnberryman/Library/Application\ Support/Tortie/gmux/dropped-images/1791324770240-31de5b73-image.png This display again should be tabular.I don't want a big section for capabilities and reminders and metadata. We're just going to try out. One table for each of these. For on the left column of the table, it says the type, which can be agent skill, llms.txt or reminder. And to the right after that is the name of it. And we might decide for some other fields later. such as number of files or memory taken up.
+
+We definitely don't need the full contents of any artifacts in this page. That's for if you click on the row
+
+The metadata is kind of a separate thing and it needs to appear at the bottom, as a different link.
+
+When I say table, I don't want it to be big dorky Excel spreadsheet type tables, and I don't think we need headers, it needs to be self-explanatory. But it needs to be something compact and good looking. A simple modern design. The full row is clickable, not just the text in the row.
+
+If you click on any row, then it goes to the full content of that capability or reminder or the metadata
+
+We don't need full paths anywhere like this. /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/.rook-demo/capabilities/web%3Ahttps%3A%2F%2Fdocs%2Eexample%2Etest/documentation Earlier I said we needed this, but I've changed my mind.
+
+For the actual artifacts, the lms.text type will be presented basically as just the page of text underneath the breadcrumb. For reminders, this will be presented as a page of text underneath the breadcrumb. For an agent skill, this will be presented as something a little bit more complex. I like having the skill header there and then having the accordion style pages to see the contents of the individual skill files. /Users/johnberryman/Library/Application\ Support/Tortie/gmux/dropped-images/1791325433920-a079da73-image.png  This is almost good, but instead of having independent boxes, again make them look tabular so that they are connected to one another. Only the top and bottom element should have rounded corners. The intermediate quarters should not be rounded because these things are touching, like they're a table. Take away the text "Expand a file to inspect its complete contents." but keep the arrows which serve the purpose of indicating that they can be clicked on. Also, since everything that's clickable follows this kind of same r row tabular format it should be self-explanatory just by the shared UI. 
+
+
+## Revision round — branding, density, and URLs
+
+Added after the first implementation pass. The task is **not mergeable** until this round is complete and the show-me gate is repeated on the revised UI. The worker must re-read this document and `todos.md` before resuming, and treat later notes as superseding earlier ones.
+
+### Rook assets (brand)
+
+Copied from old Rook into `client/src/assets/rook/`:
+
+- `rook-logo-purple.svg` — the rook **bird** mark; this is the logo to use in the header.
+- `rook-logo-white.svg`, `rook-logo.svg`, `rook-logo-gradient.svg`, `rook-logo-gradient.png`, `rook-head.svg`, `rook-head-white.svg`, `taming-the-rook.svg` — additional brand marks kept for reuse.
+
+Palette derived from the bird: accent `#7c3aed` / `#8b5cf6`, ink `#2f263b`. Subdued overall; purple mainly in the header. Replace the current chess-piece glyph and the teal/slate palette.
+
+### Mockups
+
+Static HTML/CSS explorations live in `TASKS/WIP/rook-client-1/mockups/` (`.html` plus rendered `.png`), with the shared stylesheet and a copy of the bird asset. They are reference material for the worker, not committed application code: `01-environments`, `02-environment`, `03-skill`, `04-llms-txt`.

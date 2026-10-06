@@ -79,3 +79,59 @@ For each slice, write the behavior test first, run it and record its expected fa
 - [ ] Sync current main, resolve conflicts, and repeat affected validation; re-present any material post-approval UI changes.
 - [ ] After user approval and passing checks, integrate locally without pushing. Record outcome with evidence, limitations, and reproducible hands-on walkthrough; update shared task status and move artifacts to TASKS/COMPLETE/rook-client-1.
 - [ ] Stop only task-owned demo processes when finished, clean up the worker worktree, and report completion.
+
+## Revision round — visual identity, density, and artifact routing
+
+The first pass is implemented and QA'd but **not mergeable**. The user reviewed a live show-me and requested a substantial revision. Worker: re-read [brainstorm.md](brainstorm.md) (including the revision-round section), this plan in full, and the reference mockups in `mockups/` before resuming. Later notes supersede earlier ones; where this section conflicts with an earlier checklist item, this section wins.
+
+Approved reference mockups: `mockups/01-environments.html`, `02-environment.html`, `03-skill.html`, `04-llms-txt.html` (plus `.png` renders and `mock.css`).
+
+### Branding and shell
+
+- [ ] Replace the chess-piece glyph and teal/slate palette with the rook bird from `client/src/assets/rook/rook-logo-purple.svg`. Keep a light lavender header; overall subdued. Do not use the deep-purple gradient treatment.
+- [ ] Remove the footer entirely (including “Local to this device · Read-only inspection”), the “Read-only” badge, and every editorial caption: “Environment observer”, “What Rook sees right now…”, “Updates every 5 seconds · …”, “Capability snapshot”, “Supplied content is shown as plain text…”, and the standalone “Observer supplied” paragraph. Do not add new explanatory text unless asked.
+- [ ] Keep provenance, but inline as an unobtrusive right-aligned column on every artifact row (`observer supplied` for now) and on each artifact page. It returns as a real distinction when approvals land.
+- [ ] Reduce overall spacing to the mockup density: small breadcrumb-scale heading, compact rows (~44px), tight section spacing, no large empty regions. No page-title-size headings.
+
+### Environments list
+
+- [ ] Breadcrumb entry point: small `Environments` as the start of the breadcrumb, positioned near the top, serving as both breadcrumb and title. No separate large heading.
+- [ ] Render one compact row per environment: environment ID (use a display name once the environment service provides one; otherwise the ID) left, type-count chips right. Whole row clickable, not just the text. No headers, no cards, no per-row block layout.
+- [ ] Keep the existing five-second polling, no-flicker behavior, empty state, and retained-data-plus-banner behavior.
+
+### Environment detail
+
+- [ ] Replace the separate capability/reminder/metadata sections with two compact labeled tables — **Capabilities** (`agent skill`, `llms.txt`) and **Reminders** (`reminder`) — using the approved two-table layout. Columns: type, name, provenance. No paths and no artifact contents on this page.
+- [ ] Move metadata out of the page body to a separate footer link at the bottom that opens the metadata page.
+- [ ] Whole artifact row clickable.
+
+### Artifact routing (unique identifiers)
+
+- [ ] Drop the `id-` path prefix and the numeric capability index. Routes become kind-namespaced and name-based:
+  - `/rook/client/environments`
+  - `/rook/client/environments/:environmentId`
+  - `/rook/client/environments/:environmentId/skills/:skillName`
+  - `/rook/client/environments/:environmentId/llms.txt`
+  - `/rook/client/environments/:environmentId/reminders/:reminderName`
+  - `/rook/client/environments/:environmentId/metadata`
+- [ ] Skill identifier is the skill directory name; reminder identifier is its name; llms.txt and metadata are fixed. Names must be single URL segments. Preserve correct handling of environment IDs containing `:` and `/` (encoded segments); update the existing encoded-ID and dot-ID regression tests to the new routes rather than deleting the coverage.
+- [ ] Update direct-link/refresh tests for the new routes and remove the now-invalid numeric-index coverage.
+
+### Artifact pages
+
+- [ ] LLMS.TXT, **reminder**, and **metadata** pages: breadcrumb (`Environments / <environment> / <name>`), then the content as a plain, readable page of text (metadata as formatted JSON). Nothing else.
+- [ ] **Agent skill** page: breadcrumb, then the skill header, then the file list as one connected table-like accordion group — only the outer top and bottom corners rounded, intermediate rows square and touching. Keep the disclosure arrows; remove the “Expand a file…” caption. Expanded contents are scrollable plain text.
+- [ ] Show the artifact path only on artifact pages (not in lists or on the environment page), truncated with a `Copy path` control.
+
+### Verification for this round
+
+- [ ] Extend the existing TDD evidence with red/green for each revised behavior: row-clickability and compact tables, new name-based routes and direct links, accordion grouping, removal of the captions/footer/badge, and the branding swap.
+- [ ] Re-run the full suite (service, client typecheck/build, Playwright) and re-record evidence; update every affected Playwright test to the new routes and accessible names.
+- [ ] Confirm no remaining stale strings (“Active environments”, “Read-only”, “Inspection does not grant permission”, paths in list/detail) and no leftover teal palette or chess glyph.
+- [ ] Re-run independent product QA against an isolated seeded instance and capture fresh screenshots at list, environment, skill, and text-artifact screens.
+
+## Required user approval — second gate (revised UI)
+
+- [ ] Update the handoff with the new commit, bootstrap/seed commands, isolated home/port, URL, and a click-by-click walkthrough for the revised UI; do not reuse the first pass's walkthrough.
+- [ ] Orchestrator starts/verifies the revised demo and walks the user through the list, environment tables, skill accordions, and a text artifact, describing exactly what to click and watch for.
+- [ ] Wait for explicit user approval of the revised UI before any merge. Relay any feedback back to the worker and repeat this gate after fixes.
