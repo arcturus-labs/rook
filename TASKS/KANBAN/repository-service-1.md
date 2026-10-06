@@ -36,6 +36,8 @@ Use the backend's shared Pino logger, not a separate logging system. Cover repos
 
 ## Planning to-dos
 
+- [ ] Deeply consider **nested environments**: environments are often hierarchical, and artifacts hang off different levels independently. `https://example.org`, `https://example.org/project-x/`, and `https://example.org/project-x/sub` can each carry their own capabilities and reminders. Saved environments must retain artifacts at the level they arrived on, without being merged, flattened, or inferred from a parent/child. Resolve identity/normalization, inheritance vs. co-location, retrieval, and how saved sets compose when several levels are active.
+- [ ] Strongly consider **artifact** as the umbrella term for capabilities (skills, llms.txt, etc.), reminders, metadata, and future environment-associated content. Consider renaming this component **Artifact service** and aligning API/documentation terminology. This is a proposal to resolve during planning, not an approved rename.
 - [ ] Agree on this iteration's scope, exclusions, acceptance criteria, and product QA; carry deferred items into the future card.
 - [ ] Review and finalize the starter sketch in `ARCHITECTURE/repository-service.md`, including the longer-term design, MVP boundary, and unresolved decisions. Draft created and linked from the architecture index.
 

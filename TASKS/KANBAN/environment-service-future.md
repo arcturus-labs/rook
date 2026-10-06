@@ -19,6 +19,7 @@ Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
 
 ## Future candidates
 
+- Environment display names: accept a human-readable name through the activate API, persist it, and expose it in list/detail. Decide fallback to environment ID, update semantics on reactivation, and whether deactivate clears it. Coordinate with the client's list/detail presentation.
 - Saved capabilities/reminders/metadata integration, delivered with [repository-service-1](repository-service-1.md).
 - Retained inactive environments/history; define scope with persistence work.
 - Multiple observer sources.

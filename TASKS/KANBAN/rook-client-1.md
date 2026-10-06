@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in-progress
 board_order: 6000
 created: 2026-10-01
 touched: 2026-10-05
@@ -18,7 +18,7 @@ Future work: [rook-client-future](rook-client-future.md).
 
 Show the active website and its capabilities through list/detail API calls: list the active environment, open its detail, inspect capabilities/reminders/metadata. Read-only; ordering, search, approvals deferred.
 
-Architecture: [Rook client](../../ARCHITECTURE/rook-client.md). Brainstorming complete; agreed [brainstorm](../WIP/rook-client-1/brainstorm.md) and [execution plan](../WIP/rook-client-1/todos.md). Not yet dispatched.
+Architecture: [Rook client](../../ARCHITECTURE/rook-client.md). Brainstorming complete; agreed [brainstorm](../WIP/rook-client-1/brainstorm.md) and [execution plan](../WIP/rook-client-1/todos.md). Workflow launched: `24de65b9-79aa-48fb-9c53-8afdabdae337` (workspace check → implementation). Worktree `.worktrees/rook-client-1`, branch `rook-client-1`, base `62a887c`. Parent owns shared bookkeeping; worker must stop for user show-me approval before merge.
 
 Give the user a way to understand what Rook sees and does, inspect actual capability contents, and accept or reject capability access. Make relevant state-sharing and action permissions understandable without intruding on the user's existing application or agent experience. Automated safety review may help later but cannot guarantee safety or replace user authorization.
 
