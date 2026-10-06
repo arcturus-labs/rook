@@ -3,7 +3,7 @@ import { SavedArtifacts } from '../repository/index.js';
 import { activation, skillData } from './validation.js';
 import { MaterializedFiles } from './files.js';
 
-type Capability = { type: 'skill'; files: Record<string, string>; path: string } | { type: 'llms_txt'; text: string; path: string };
+type Capability = { type: 'skill'; name: string; files: Record<string, string>; path: string } | { type: 'llms_txt'; name: string; text: string; path: string };
 
 export class Environments {
   private active = new Set<string>();
@@ -30,8 +30,8 @@ export class Environments {
     return Object.fromEntries(this.saved.ids().filter(id => this.active.has(id) ? active : inactive).map(id => {
       const capabilities = this.saved.get(id)!.flatMap(artifact => {
         const path = this.files.path(id, artifact);
-        if (artifact.type === 'skill') return [{ type: 'skill', path, header: skillData(artifact.content).header }];
-        if (artifact.type === 'llms_txt') return [{ type: 'llms_txt', path }];
+        if (artifact.type === 'skill') return [{ type: 'skill', name: artifact.name, path, header: skillData(artifact.content).header }];
+        if (artifact.type === 'llms_txt') return [{ type: 'llms_txt', name: artifact.name, path }];
         return [];
       });
       return [id, capabilities];
@@ -42,8 +42,8 @@ export class Environments {
     if (!artifacts) return undefined;
     const capabilities = artifacts.flatMap<Capability>(artifact => {
       const path = this.files.path(id, artifact);
-      if (artifact.type === 'skill') return [{ type: 'skill', files: skillData(artifact.content).files, path }];
-      if (artifact.type === 'llms_txt') return [{ type: 'llms_txt', text: artifact.content as string, path }];
+      if (artifact.type === 'skill') return [{ type: 'skill', name: artifact.name, files: skillData(artifact.content).files, path }];
+      if (artifact.type === 'llms_txt') return [{ type: 'llms_txt', name: artifact.name, text: artifact.content as string, path }];
       return [];
     });
     const reminders = artifacts.filter(a => a.type === 'reminder').map(artifact => ({ name: artifact.name, personal: artifact.personal, text: artifact.content as string, path: this.files.path(id, artifact) }));

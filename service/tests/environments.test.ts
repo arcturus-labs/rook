@@ -42,12 +42,13 @@ test('upserts A after A+B retain B; empty/omitted values retain and metadata rep
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old', 'scripts/run.sh': 'touch NEVER_EXECUTED' }), skill('b'), { type: 'llms_txt', text: '# Site' }], reminders: 'Remember', metadata: { title: 'Before' } })).statusCode, 204);
   let detail = (await get()).json();
   assert.equal(detail.capabilities.length, 3);
+  assert.deepEqual(detail.capabilities.map((c: any) => c.name).sort(), ['a', 'b', 'llms.txt']);
   const a = detail.capabilities.find((c: any) => c.type === 'skill' && c.files['old.md']);
   assert.equal(readFileSync(join(a.path, 'old.md'), 'utf8'), 'old');
   assert.equal(existsSync(join(home, 'NEVER_EXECUTED')), false);
   assert.deepEqual(detail.reminders, [{ name: 'AGENTS.md', personal: false, text: 'Remember', path: join(home, 'reminders', 'web%3Aa%2Fb', 'AGENTS.md') }]);
   const listing = (await app.inject('/rook/environments')).json();
-  assert.deepEqual(listing['web:a/b'].find((c: any) => c.header?.includes('name: a\n')), { type: 'skill', path: a.path, header: header('a') });
+  assert.deepEqual(listing['web:a/b'].find((c: any) => c.header?.includes('name: a\n')), { type: 'skill', name: 'a', path: a.path, header: header('a') });
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })] })).statusCode, 204);
   assert.equal(existsSync(join(a.path, 'old.md')), false);
   assert.equal(existsSync(join(a.path, 'scripts')), false);
