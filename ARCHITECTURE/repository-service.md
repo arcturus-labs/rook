@@ -8,14 +8,19 @@ Business component in [`service/services/repository/`](../service/services/repos
 - Compare incoming external capabilities with previously received and approved versions. Changed content does not inherit approval.
 - Supply saved capabilities, reminders, metadata, and approval information during environment activation.
 - Preserve ownership boundaries between personal editable content and publisher artifacts.
-- Persist edits to writable personal skills exposed under `ROOK_HOME/skills/`.
+- Persist edits to writable personal skills exposed under `ROOK_HOME/capabilities/`.
 
 ## Data
 
-- **Environment:** stable identity associating capabilities, reminders, and metadata.
-- **Content:** environment association, kind, provenance, version, and editability.
-- **Approval:** user decision associated with the reviewed external content/version.
-- **Personal content:** capabilities, reminders, and metadata maintained independently of observer-supplied content.
+- `environments`: `environment_id` primary key; environments can exist without artifacts.
+- `artifacts`: `environment_id`, `type`, `name`, `personal`, `content_json`; primary key `(environment_id, type, name, personal)`.
+- Artifact types: `skill`, `llms_txt`, `reminder`, `metadata`. Skills contain file maps; other types contain their text or structured metadata.
+- `personal` identifies user-owned/editable artifacts. Observer upserts write nonpersonal rows without replacing personal artifacts.
+- Skill names come from frontmatter; llms.txt and observer reminders/metadata use fixed names.
+
+## Future approvals and authoring
+
+Approval decisions attach to reviewed content versions. Agents author personal capabilities and reminders through files on the user's behalf; no authoring UI form.
 
 ## File access
 

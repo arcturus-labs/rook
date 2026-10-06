@@ -3,7 +3,7 @@ type: task
 status: todo
 board_order: 2000
 created: 2026-10-01
-touched: 2026-10-04
+touched: 2026-10-05
 source_issue: ""
 tags: []
 status_history:
@@ -30,16 +30,21 @@ Choose a useful, impactful first demonstration of an existing agent equipped wit
 
 ## Component placeholders
 
-- [Environment service](environment-service.md)
-- [External observers](external-observers.md)
-- [Repository service](repository-service.md)
-- [Rook client](rook-client.md)
+- [Environment service — 1](environment-service-1.md)
+- [External observers — 1](external-observers-1.md)
+- [Repository service — 1](repository-service-1.md)
+- [Rook client — 1](rook-client-1.md)
+- [Agent plugins — 1](agent-plugins-1.md)
 
 These are contributing work areas, **not prerequisites that must be completed first**. This task defines the demo and the minimal implementation work needed; implementation follows agreement and planning.
 
 ## Candidates, not decisions
 
 The conversation raised a browser reading/context companion, game copilot, and tourism assistance. Generic browser context and interaction may address cold start. No candidate, browser extension, memory feature, or particular host is selected by this card.
+
+## Logging
+
+Include standard component logs in demo setup and troubleshooting. Document where logs are found and how to correlate a failed workflow across components, without exposing sensitive content. Confirm failures are diagnosable using existing logging rather than adding it piecemeal.
 
 ## Completion criteria
 

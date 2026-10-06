@@ -5,7 +5,7 @@ A simple inspection UI in [`client/`](../client/), not a chat application. Reads
 ## Responsibilities
 
 - Use the environment service's [list environments endpoint](environment-service.md#list-environments) to display environments; default to active environments.
-- Display their capabilities and reminders.
+- Use [get environment](environment-service.md#get-environment) to retrieve full capabilities, reminders, and metadata.
 - Give users visibility into what Rook sees and makes available to agents.
 
 ## Future behavior

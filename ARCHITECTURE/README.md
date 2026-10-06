@@ -2,7 +2,7 @@
 
 ## Structure
 
-- [`service/api/environments/`](../service/api/environments/): activation, deactivation, and listing endpoints.
+- [`service/api/environments/`](../service/api/environments/): activation, deactivation, listing, and environment-detail endpoints.
 - [`service/services/environment/`](../service/services/environment/): active environments and capability coordination.
 - [`service/services/repository/`](../service/services/repository/): saved capabilities, reminders, metadata, and approvals.
 - [`service/repositories/`](../service/repositories/): persistence access.
@@ -13,8 +13,12 @@
 - [`client/`](../client/): Rook client.
 - Layers: API adapters → business services → persistence repositories → shared SQLite data store.
 - Active environments live in memory; saved capabilities, reminders, and metadata live in repository storage.
-- `ROOK_HOME` (default `~/.rook`): runtime storage containing `rook.sqlite` and `skills/`. Configure through `.env`; `.env.example` documents the setting. Expand `~` to the user's home directory when resolving the path.
+- `ROOK_HOME` (default `~/.rook`): runtime storage containing `rook.sqlite`, `capabilities/`, `reminders/`, and `logs/`. Configure through `.env`; `.env.example` documents the setting. Expand `~` to the user's home directory when resolving the path.
 - Observers feed environment information into the service. Agent plugins integrate Rook with host harnesses. The client displays environments and their content.
+
+## Shared conventions
+
+- [Logging](logging.md) — structured diagnostics, rotating backend logs, and privacy boundaries.
 
 ## Components
 
