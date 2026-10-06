@@ -1,18 +1,21 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
-import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import { ApiError, diagnostic, environmentDetail, listEnvironments, type Capability, type EnvironmentDetail, type EnvironmentList } from './api';
+import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import birdUrl from './assets/rook/rook-logo-purple.svg';
+import { ApiError, diagnostic, environmentDetail, listEnvironments, type EnvironmentDetail, type EnvironmentList } from './api';
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch() { diagnostic('render', 'failure'); }
-  render() { return this.state.failed ? <main><Banner>Something went wrong displaying this page.</Banner><a href="/rook/client/">Back to active environments</a></main> : this.props.children; }
+  render() { return this.state.failed ? <main><Banner>Something went wrong displaying this page.</Banner><Link to="/environments">Back to environments</Link></main> : this.props.children; }
 }
 function Banner({ children }: { children: ReactNode }) { return <div role="alert" className="banner">{children}</div>; }
-function Text({ children }: { children: string }) { return <pre className="content">{children}</pre>; }
-// Prefix prevents valid IDs '.' and '..' from becoming browser path traversal segments.
-const environmentPath = (id: string) => `/environments/id-${encodeURIComponent(id)}`;
-function capabilityName(capability: Capability) { return capability.type === 'skill' ? `skill ${capability.path.split('/').at(-1)}` : 'llms.txt'; }
+function Text({ children, className }: { children: string; className?: string }) { return <pre className={className ?? 'doc'}>{children}</pre>; }
+
+const environmentPath = (id: string) => `/environments/${encodeURIComponent(id)}`;
+// React Router decodes params, conflating a literal %2F inside an ID with '/'.
+// Read the raw encoded segment and decode exactly once instead.
+function useEnvironmentId() { return decodeURIComponent(useLocation().pathname.split('/')[2] ?? ''); }
 
 function EnvironmentListPage() {
   const [data, setData] = useState<EnvironmentList | null>(null);
@@ -45,21 +48,28 @@ function EnvironmentListPage() {
     return () => { controller.abort(); clearInterval(timer); };
   }, []);
   return <>
-    <div className="page-heading"><div><p className="eyebrow">Environment observer</p><h1>Active environments</h1></div><span className="badge">Read-only</span></div>
-    <p className="intro">What Rook sees right now. Explore the capabilities and context available in each environment.</p>
-    <p className="subtle">Updates every 5 seconds · Inspection does not grant permission to execute capabilities.</p>
+    <nav aria-label="Breadcrumb" className="crumbs"><span className="here">Environments</span></nav>
     {failed && <Banner>Cannot connect to Rook. Retrying automatically.</Banner>}
-    {data === null && !failed && <p role="status">Loading environments…</p>}
-    {data && (Object.keys(data).length === 0 ? <div className="empty">No active environments</div> : <ul className="environment-list">{Object.entries(data).map(([id, capabilities]) => <li key={id} className="card">
-      <Link className="environment-link" to={environmentPath(id)}>{id}</Link>
-      <div className="chips">{(['skill', 'llms_txt'] as const).map(type => { const count = capabilities.filter(c => c.type === type).length; return count > 0 && <span className="chip" key={type}>{type === 'llms_txt' ? 'llms.txt' : type} · {count}</span>; })}{capabilities.length === 0 && <span className="subtle">No capabilities</span>}</div>
-    </li>)}</ul>)}
+    {data === null && !failed && <p role="status" className="status">Loading environments…</p>}
+    {data && (Object.keys(data).length === 0 ? <div className="empty">No active environments</div> : <ul className="panel">{Object.entries(data).map(([id, capabilities]) => {
+      const skills = capabilities.filter(c => c.type === 'skill').length;
+      const texts = capabilities.filter(c => c.type === 'llms_txt').length;
+      return <li key={id}>
+        <Link className="row env" to={environmentPath(id)}>
+          <span className="name mono">{id}</span>
+          <span className="chips">
+            {skills > 0 && <span className="chip">agent skill · {skills}</span>}
+            {texts > 0 && <span className="chip">llms.txt · {texts}</span>}
+            {capabilities.length === 0 && <span className="prov">No capabilities</span>}
+          </span>
+        </Link>
+      </li>;
+    })}</ul>)}
   </>;
 }
-function DetailPage() {
-  const { index } = useParams();
-  // Decode the raw segment once: Router params turn a literal %2F in an ID into '/'.
-  const id = decodeURIComponent((useLocation().pathname.split('/')[2] ?? '').slice(3));
+
+function useEnvironment() {
+  const id = useEnvironmentId();
   const [data, setData] = useState<EnvironmentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -71,35 +81,140 @@ function DetailPage() {
       setError(error instanceof ApiError && error.status === 404 ? 'Environment not found' : 'Could not load environment. Please try opening it again.');
     });
     return () => controller.abort();
-  }, [id, index]);
-  const capability = index !== undefined ? data?.capabilities[Number(index)] : undefined;
+  }, [id]);
+  return { id, data, error };
+}
+
+function Crumbs({ id, leaf }: { id: string; leaf?: string }) {
+  return <nav aria-label="Breadcrumb" className="crumbs">
+    <Link to="/environments">Environments</Link>
+    <span className="sep" aria-hidden="true">/</span>
+    {leaf === undefined
+      ? <span className="here mono">{id}</span>
+      : <><Link className="mono" to={environmentPath(id)}>{id}</Link><span className="sep" aria-hidden="true">/</span><span className="here">{leaf}</span></>}
+  </nav>;
+}
+
+function Pathline({ path }: { path: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const copy = () => {
+    if (!navigator.clipboard) return;
+    void navigator.clipboard.writeText(path).then(() => setCopied(true), () => setCopied(false));
+  };
+  return <p className="pathline">
+    <span className="path mono" title={path}>{path}</span>
+    <button type="button" className="copy" onClick={copy}>{copied ? 'Copied' : 'Copy path'}</button>
+    <span className="prov">observer supplied</span>
+  </p>;
+}
+
+function EnvironmentPage() {
+  const { id, data, error } = useEnvironment();
   return <>
-    <nav aria-label="Breadcrumb"><Link to="/">Active environments</Link>{index !== undefined && <> / <Link to={environmentPath(id)}>Back to environment</Link></>}</nav>
-    <p className="eyebrow">{index !== undefined ? 'Capability snapshot' : 'Environment snapshot'}</p>
-    <h1>{index !== undefined && capability ? capabilityName(capability) : id}</h1>
-    {index !== undefined && <p className="environment-id">{id}</p>}
-    {error ? <Banner>{error}</Banner> : !data ? <p role="status">Loading environment…</p> : index !== undefined ? capability ? <CapabilityView capability={capability} /> : <Banner>Capability not found</Banner> : <>
-      <section aria-labelledby="capabilities-heading"><h2 id="capabilities-heading">Capabilities <span className="count" aria-hidden="true">{data.capabilities.length}</span></h2>
-        {data.capabilities.length === 0 ? <p className="subtle">No capabilities</p> : <ul className="capability-list">{data.capabilities.map((capability, i) => <li className="card" key={capability.path}>
-          <Link to={`${environmentPath(id)}/capabilities/${i}`} aria-label={`Inspect ${capabilityName(capability)} at ${capability.path}`}>Inspect {capabilityName(capability)}</Link>
-          <p className="path">{capability.path}</p>
-        </li>)}</ul>}
-      </section>
-      <section aria-labelledby="reminders-heading"><h2 id="reminders-heading">Reminders <span className="count" aria-hidden="true">{data.reminders.length}</span></h2>
-        {data.reminders.length === 0 ? <p className="subtle">No reminders</p> : data.reminders.map(reminder => <article className="card" key={reminder.path}><h3>{reminder.name}</h3><p className="subtle">{reminder.personal ? 'Personal' : 'Observer supplied'}</p><p className="path">{reminder.path}</p><Text>{reminder.text}</Text></article>)}
-      </section>
-      <section aria-labelledby="metadata-heading"><h2 id="metadata-heading">Metadata</h2><Text>{JSON.stringify(data.metadata, null, 2)}</Text></section>
+    <Crumbs id={id} />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p> : <>
+      <div className="section-label">Capabilities</div>
+      {data.capabilities.length === 0 ? <p className="subtle">No capabilities</p> : <ul className="panel">
+        {data.capabilities.map(capability => <li key={`${capability.type}:${capability.name}`}>
+          <Link className="row artifact" to={capability.type === 'skill' ? `${environmentPath(id)}/skills/${capability.name}` : `${environmentPath(id)}/llms.txt`}>
+            <span className="type">{capability.type === 'skill' ? 'agent skill' : 'llms.txt'}</span>
+            <span className="name">{capability.name}</span>
+            <span className="prov">observer supplied</span>
+          </Link>
+        </li>)}
+      </ul>}
+      <div className="section-label">Reminders</div>
+      {data.reminders.length === 0 ? <p className="subtle">No reminders</p> : <ul className="panel">
+        {data.reminders.map(reminder => <li key={reminder.name}>
+          <Link className="row artifact" to={`${environmentPath(id)}/reminders/${encodeURIComponent(reminder.name)}`}>
+            <span className="type">reminder</span>
+            <span className="name">{reminder.name}</span>
+            <span className="prov">{reminder.personal ? 'personal' : 'observer supplied'}</span>
+          </Link>
+        </li>)}
+      </ul>}
+      <Link className="footer-link" to={`${environmentPath(id)}/metadata`}><span className="mono">Metadata</span><span className="arrow" aria-hidden="true">→</span></Link>
     </>}
   </>;
 }
-function CapabilityView({ capability }: { capability: Capability }) {
-  return <><p className="path">{capability.path}</p><p className="subtle">Supplied content is shown as plain text. Nothing is executed.</p>
-    {capability.type === 'llms_txt' ? <section><h2>llms.txt</h2><Text>{capability.text}</Text></section> : <>
-      <section><h2>Skill header</h2><Text>{capability.files['SKILL.md']?.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? 'No header'}</Text></section>
-      <section><h2>Files <span className="count" aria-hidden="true">{Object.keys(capability.files).length}</span></h2><p className="subtle">Expand a file to inspect its complete contents.</p>{Object.entries(capability.files).map(([path, text]) => <details key={path}><summary>{path}</summary><Text>{text}</Text></details>)}</section>
+
+function SkillPage() {
+  const { id, data, error } = useEnvironment();
+  const { skillName } = useParams();
+  const found = data?.capabilities.find(capability => capability.name === skillName);
+  const capability = found?.type === 'skill' ? found : undefined;
+  return <>
+    <Crumbs id={id} leaf={skillName ?? ''} />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
+      : !capability ? <Banner>Skill not found</Banner> : <>
+        <Pathline path={capability.path} />
+        <div className="meta-block">{capability.files['SKILL.md']?.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? 'No header'}</div>
+        <div className="section-label">Files</div>
+        <div className="files">{Object.entries(capability.files).map(([path, text]) => <details key={path}>
+          <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{path}</span></summary>
+          <Text className="file-text">{text}</Text>
+        </details>)}</div>
+      </>}
+  </>;
+}
+
+function LlmsPage() {
+  const { id, data, error } = useEnvironment();
+  const capability = data?.capabilities.find(capability => capability.type === 'llms_txt');
+  return <>
+    <Crumbs id={id} leaf="llms.txt" />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
+      : !capability ? <Banner>llms.txt not found</Banner> : <>
+        <Pathline path={capability.path} />
+        <Text>{capability.text}</Text>
+      </>}
+  </>;
+}
+
+function ReminderPage() {
+  const { id, data, error } = useEnvironment();
+  const { reminderName } = useParams();
+  const reminder = data?.reminders.find(reminder => reminder.name === reminderName);
+  return <>
+    <Crumbs id={id} leaf={reminderName ?? ''} />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
+      : !reminder ? <Banner>Reminder not found</Banner> : <>
+        <Pathline path={reminder.path} />
+        <Text>{reminder.text}</Text>
+      </>}
+  </>;
+}
+
+function MetadataPage() {
+  const { id, data, error } = useEnvironment();
+  return <>
+    <Crumbs id={id} leaf="metadata" />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p> : <>
+      <Text>{JSON.stringify(data.metadata, null, 2)}</Text>
     </>}
   </>;
 }
+
 export function App() {
-  return <><header className="site-header"><Link to="/" className="brand" aria-label="Rook home"><span aria-hidden="true">♜</span> Rook</Link><span>Environment explorer</span></header><main><Routes><Route path="/" element={<EnvironmentListPage />} /><Route path="/environments/:id" element={<DetailPage />} /><Route path="/environments/:id/capabilities/:index" element={<DetailPage />} /><Route path="*" element={<><Banner>Page not found</Banner><Link to="/">Active environments</Link></>} /></Routes></main><footer>Local to this device · Read-only inspection</footer></>;
+  return <>
+    <header className="site">
+      <Link to="/environments" className="brand" aria-label="Rook home"><img className="logo" src={birdUrl} alt="Rook" /><span>Rook</span></Link>
+      <span className="spacer" />
+    </header>
+    <main><Routes>
+      <Route path="/" element={<Navigate to="/environments" replace />} />
+      <Route path="/environments" element={<EnvironmentListPage />} />
+      <Route path="/environments/:id" element={<EnvironmentPage />} />
+      <Route path="/environments/:id/skills/:skillName" element={<SkillPage />} />
+      <Route path="/environments/:id/llms.txt" element={<LlmsPage />} />
+      <Route path="/environments/:id/reminders/:reminderName" element={<ReminderPage />} />
+      <Route path="/environments/:id/metadata" element={<MetadataPage />} />
+      <Route path="*" element={<><Banner>Page not found</Banner><Link to="/environments">Back to environments</Link></>} />
+    </Routes></main>
+  </>;
 }

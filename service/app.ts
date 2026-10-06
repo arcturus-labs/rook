@@ -31,9 +31,10 @@ export function buildApp(options: AppOptions) {
     app.get('/rook/client', async (_request, reply) => reply.redirect('/rook/client/'));
     app.get('/rook/client/*', async (request, reply) => {
       // Only browser routes receive the SPA fallback, never missing assets or APIs.
-      // Match the encoded URL: environment IDs themselves may contain slashes.
+      // Match the encoded URL: single segments, environment IDs, and kind-namespaced
+      // artifact routes. Environment IDs themselves may contain encoded slashes.
       const path = request.raw.url?.split('?')[0];
-      if (path === '/rook/client/' || /^\/rook\/client\/environments\/[^/]+(?:\/capabilities\/\d+)?$/.test(path ?? '')) return reply.sendFile('index.html');
+      if (path === '/rook/client/' || /^\/rook\/client\/environments\/[^/]+(?:\/(?:skills\/[^/]+|llms\.txt|reminders\/[^/]+|metadata))?$/.test(path ?? '')) return reply.sendFile('index.html');
       return reply.callNotFound();
     });
   }

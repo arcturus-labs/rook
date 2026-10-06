@@ -49,13 +49,13 @@ No capability or reminder edit/write endpoint. Content supplied during activatio
 - `active`: Boolean; include active environments. Defaults to `true`.
 - `inactive`: Boolean; include saved environments not currently active. Defaults to `false`.
 - With no arguments, return all active environments. Both flags true returns the union; both false returns `{}`.
-- Return a dictionary keyed by environment ID, with each value describing that environment's capabilities. For agent skills, include the skill-file headers. Detailed response schema belongs to implementation planning.
+- Return a dictionary keyed by environment ID, with each value describing that environment's capabilities. Capabilities carry their stored artifact `name` (skill directory name from `skillData`, or the fixed `llms.txt` name): `{type, name, path}` plus the SKILL.md `header` for agent skills. The detail response adds the full skill `files` or llms.txt `text` alongside `name` and `path`. The client routes name-based artifact pages from these names; the materialized directory is named after the same stored artifact name.
 
 Agents and the Rook client use this endpoint directly.
 
 ### Get environment
 
-`get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities include materialized paths; reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
+`get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities carry their stored artifact `name` plus materialized `path` (skill `files` or llms.txt `text` included); reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
 
 ## Behavior
 

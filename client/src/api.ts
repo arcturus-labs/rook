@@ -1,5 +1,5 @@
-export type Capability = { type: 'skill'; path: string; files: Record<string, string> } | { type: 'llms_txt'; path: string; text: string };
-export type EnvironmentList = Record<string, { type: 'skill' | 'llms_txt'; path: string; header?: string }[]>;
+export type Capability = { type: 'skill'; name: string; path: string; files: Record<string, string> } | { type: 'llms_txt'; name: string; path: string; text: string };
+export type EnvironmentList = Record<string, { type: 'skill' | 'llms_txt'; name: string; path: string; header?: string }[]>;
 export interface EnvironmentDetail {
   environment_id: string;
   capabilities: Capability[];
