@@ -1,4 +1,5 @@
 /.worktrees/
+/IGNORED/
 .DS_Store
 /.env
 /.pi/subagents/

@@ -34,3 +34,6 @@ Node >= 24 required (`service/package.json` engines). Service code lives in `ser
 
 ## When the orchestrator completes long tasks
 If the orchestrator performs any task, including planning tasks that take longer than 10 tool calls in series, then if on the mac, use the `say` command to update the user. `say "<sentence about task status or the work just completed>`
+
+## Etc.
+If the user refers to Old Rook, then this is what he is talking about: /Users/johnberryman/projects/github/arcturus-labs/old-rook. This was an earlier similar project to build an environment-aware environment-capable agent. Sometimes the user will ask you to look to it for examples and inspiration, but you should never copy. chunks out of that code base without making sure that it corresponds to the user's wishes, because there are also several very bad patterns in that code base that we will want to avoid.
