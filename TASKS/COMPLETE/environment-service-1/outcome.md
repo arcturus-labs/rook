@@ -34,6 +34,82 @@ Branch: `environment-service-1`, base `db431fa`. Prior worker run left all 7 tes
 - `.gitignore` (modified: `node_modules/`, `dist/`), `AGENTS.md` (modified: Build/QA + Logging sections)
 - `service/package-lock.json` (new)
 
+## Hands-on walkthrough
+
+Use a temporary home so the real `~/.rook` stays untouched. The service binds loopback only.
+
+```bash
+cd service && npm install
+ROOK_HOME=$(mktemp -d /tmp/rook-try-XXXXXX) ROOK_PORT=7340 npm run dev
+```
+
+Keep that terminal running; use a second terminal below. (`npm run build && ... npm start` also works.)
+
+Activate an environment (skills A+B, llms.txt, reminder, metadata; expect 204):
+
+```bash
+curl -s -X POST localhost:7340/environments/activate \
+  -H 'content-type: application/json' -d '{
+    "environment_id": "web:example.com",
+    "capabilities": [
+      {"type":"skill","files":{"SKILL.md":"---\nname: alpha\ndescription: Alpha demo skill\n---\nUse this for foo."}},
+      {"type":"skill","files":{"SKILL.md":"---\nname: beta\ndescription: Beta demo skill\n---\nUse this for bar."}},
+      {"type":"llms_txt","text":"# Example site\nSite information"}
+    ],
+    "reminders": "Use the user'\''s preferred terminology.",
+    "metadata": {"title":"Example site"}
+  }' -o /dev/null -w '%{http_code}\n'
+```
+
+List and inspect:
+
+```bash
+curl -s 'localhost:7340/environments' | python3 -m json.tool
+curl -s 'localhost:7340/environments?active=true&inactive=true' | python3 -m json.tool
+curl -s 'localhost:7340/environments/detail?environment_id=web:example.com' | python3 -m json.tool
+```
+
+Read materialized files and the database (substitute the mktemp path from the first step):
+
+```bash
+find $ROOK_HOME/capabilities $ROOK_HOME/reminders -type f
+cat "$ROOK_HOME/capabilities/web%3Aexample.com/alpha/SKILL.md"
+sqlite3 "$ROOK_HOME/rook.sqlite" 'select * from environments;'
+sqlite3 "$ROOK_HOME/rook.sqlite" 'select environment_id,type,name,personal from artifacts;'
+```
+
+Update only skill A (B survives; stale files disappear):
+
+```bash
+curl -s -X POST localhost:7340/environments/activate \
+  -H 'content-type: application/json' -d '{
+    "environment_id":"web:example.com",
+    "capabilities":[{"type":"skill","files":{"SKILL.md":"---\nname: alpha\ndescription: Alpha demo skill\n---\nUpdated instructions.","new.md":"Extra"}}]
+  }' -o /dev/null -w '%{http_code}\n'
+curl -s 'localhost:7340/environments/detail?environment_id=web:example.com' | python3 -m json.tool
+```
+
+Deactivate, restart, and error cases:
+
+```bash
+curl -s -X POST localhost:7340/environments/deactivate \
+  -H 'content-type: application/json' -d '{"environment_id":"web:example.com"}' -o /dev/null -w '%{http_code}\n'
+curl -s 'localhost:7340/environments'                                    # → {}
+curl -s 'localhost:7340/environments?active=false&inactive=true'         # saved data still there
+# restart the server process, then:
+curl -s 'localhost:7340/environments'                                    # active starts empty
+curl -s 'localhost:7340/environments/detail?environment_id=web:example.com'  # saved data survives
+curl -s -X POST localhost:7340/environments/activate -H 'content-type: application/json' -d '{"environment_id":""}' -w '\n%{http_code}\n'
+curl -s 'localhost:7340/environments/detail?environment_id=nope' -w '\n%{http_code}\n'   # → 404
+```
+
+Inspect logs (substitute the temp path):
+
+```bash
+ls -la /tmp/rook-try-*/logs/
+grep -o '"reqId":"[^"]*"' /tmp/rook-try-*/logs/service.log | sort -u | head
+```
+
 ## Residual risks / notes for reviewer
 
 - Database↔filesystem is not atomic by design (documented): failed materialization retains SQLite rows for retry and clears active presence; concurrent-process SQLite contention relies on WAL + `busy_timeout=5000` (single local process assumed; cross-process races untested).
