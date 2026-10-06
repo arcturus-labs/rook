@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildApp } from '../app.js';
+
+test('client deep links serve HTML; APIs and removed routes stay JSON 404; request IDs are exposed', async t => {
+  const home = mkdtempSync(join(tmpdir(), 'rook-host-'));
+  const clientRoot = join(home, 'client');
+  mkdirSync(join(clientRoot, 'assets'), { recursive: true });
+  writeFileSync(join(clientRoot, 'index.html'), '<html>Rook client</html>');
+  writeFileSync(join(clientRoot, 'assets/app.js'), 'console.info("startup")');
+  const app = buildApp({ home, clientRoot, logLevel: 'silent' });
+  t.after(async () => { await app.close(); rmSync(home, { recursive: true, force: true }); });
+  for (const url of ['/rook/client/', '/rook/client/environments/web%3Ahttps%3A%2F%2Fexample.test/capabilities/0']) {
+    const response = await app.inject(url);
+    assert.equal(response.statusCode, 200);
+    assert.match(response.headers['content-type']!, /text\/html/);
+    assert.match(response.body, /Rook client/);
+  }
+  assert.equal((await app.inject('/rook/client/assets/app.js')).statusCode, 200);
+  for (const url of ['/environments', '/environments/detail', '/rook/missing', '/rook/client/assets/missing.js']) {
+    const response = await app.inject(url);
+    assert.equal(response.statusCode, 404);
+    assert.match(response.headers['content-type']!, /application\/json/);
+    assert.ok(response.headers['x-request-id']);
+  }
+  for (const url of ['/environments/activate', '/environments/deactivate']) assert.equal((await app.inject({ method: 'POST', url, payload: {} })).statusCode, 404);
+});

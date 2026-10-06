@@ -1,0 +1,74 @@
+
+> @rook/client@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 42 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.39 kB │ gzip:  0.28 kB
+dist/assets/index-CRWt9Yf6.css   14.39 kB │ gzip:  3.31 kB
+dist/assets/index-K5kjzBl3.js   267.81 kB │ gzip: 84.96 kB
+✓ built in 845ms
+
+> @rook/environment-service@0.1.0 build
+> tsc
+
+Ready: http://127.0.0.1:54439/rook/client/
+Home: /private/tmp/rook-client-qa-1fzhuP
+Logs: /private/tmp/rook-client-qa-1fzhuP/logs/service.log (launcher.log for startup)
+Seeded 3 example environments (repeat-safe upserts).
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/client.spec.ts:130:1 › encoded environment IDs stay distinct through navigation and direct links (5.4s)
+
+
+  1) tests/client.spec.ts:130:1 › encoded environment IDs stay distinct through navigation and direct links 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('heading', { level: 1 })
+    Expected: "web:qa%2Fa"
+    Received: "web:qa/a"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+        - locator resolved to <h1>Active environments</h1>
+        - unexpected value "Active environments"
+        13 × locator resolved to <h1>web:qa/a</h1>
+           - unexpected value "web:qa/a"
+
+
+      135 |       await page.goto('/rook/client/');
+      136 |       await page.getByRole('link', { name: id, exact: true }).click();
+    > 137 |       await expect(page.getByRole('heading', { level: 1 })).toHaveText(id);
+          |                                                             ^
+      138 |       await expect(page.getByText(`"identity": "${id}"`, { exact: false })).toBeVisible();
+      139 |       await page.reload();
+      140 |       await expect(page.getByRole('heading', { level: 1 })).toHaveText(id);
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/client/tests/client.spec.ts:137:61
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/client-encoded-environment-32b32-navigation-and-direct-links/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/client-encoded-environment-32b32-navigation-and-direct-links/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/client-encoded-environment-32b32-navigation-and-direct-links/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/client-encoded-environment-32b32-navigation-and-direct-links/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/client.spec.ts:130:1 › encoded environment IDs stay distinct through navigation and direct links 
+Stopped selected managed service.
+QA evidence home: /tmp/rook-client-qa-1fzhuP

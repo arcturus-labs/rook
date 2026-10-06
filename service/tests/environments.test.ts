@@ -10,9 +10,9 @@ test('activate persists metadata through HTTP, business services and real SQLite
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-test-')));
   const app = buildApp({ home, logLevel: 'silent' });
   try {
-    const response = await app.inject({ method: 'POST', url: '/environments/activate', payload: { environment_id: 'web:example.com', metadata: { title: 'Example' } } });
+    const response = await app.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:example.com', metadata: { title: 'Example' } } });
     assert.equal(response.statusCode, 204);
-    const detail = await app.inject('/environments/detail?environment_id=web%3Aexample.com');
+    const detail = await app.inject('/rook/environments/detail?environment_id=web%3Aexample.com');
     assert.equal(detail.statusCode, 200);
     assert.deepEqual(detail.json(), { environment_id: 'web:example.com', capabilities: [], reminders: [], metadata: { title: 'Example' } });
     const db = new DatabaseSync(join(home, 'rook.sqlite'), { readOnly: true });
@@ -30,8 +30,8 @@ function fixture(t: TestContext, options = {}) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-test-')));
   const app = buildApp({ home, logLevel: 'silent', ...options });
   t.after(async () => { await app.close(); rmSync(home, { recursive: true, force: true }); });
-  const post = (payload: unknown, route = 'activate') => app.inject({ method: 'POST', url: `/environments/${route}`, payload: payload as object });
-  const get = (id = 'web:a/b') => app.inject(`/environments/detail?environment_id=${encodeURIComponent(id)}`);
+  const post = (payload: unknown, route = 'activate') => app.inject({ method: 'POST', url: `/rook/environments/${route}`, payload: payload as object });
+  const get = (id = 'web:a/b') => app.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`);
   return { home, app, post, get };
 }
 const header = (name: string) => `name: ${name}\ndescription: Example\ncustom:\n  nested: [one, two]\n`;
@@ -46,7 +46,7 @@ test('upserts A after A+B retain B; empty/omitted values retain and metadata rep
   assert.equal(readFileSync(join(a.path, 'old.md'), 'utf8'), 'old');
   assert.equal(existsSync(join(home, 'NEVER_EXECUTED')), false);
   assert.deepEqual(detail.reminders, [{ name: 'AGENTS.md', personal: false, text: 'Remember', path: join(home, 'reminders', 'web%3Aa%2Fb', 'AGENTS.md') }]);
-  const listing = (await app.inject('/environments')).json();
+  const listing = (await app.inject('/rook/environments')).json();
   assert.deepEqual(listing['web:a/b'].find((c: any) => c.header?.includes('name: a\n')), { type: 'skill', path: a.path, header: header('a') });
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })] })).statusCode, 204);
   assert.equal(existsSync(join(a.path, 'old.md')), false);
@@ -72,17 +72,17 @@ test('four endpoints, all filters, deactivation and restart keep saved data/file
   const path = (await get()).json().capabilities[0].path;
   assert.equal((await post({ environment_id: 'web:a/b' }, 'deactivate')).statusCode, 204);
   for (const [query, ids] of [ ['', ['empty']], ['?active=true&inactive=false', ['empty']], ['?active=false&inactive=true', ['web:a/b']], ['?active=true&inactive=true', ['empty', 'web:a/b']], ['?active=false&inactive=false', []] ] as const) {
-    assert.deepEqual(Object.keys((await app.inject('/environments' + query)).json()).sort(), [...ids]);
+    assert.deepEqual(Object.keys((await app.inject('/rook/environments' + query)).json()).sort(), [...ids]);
   }
   assert.equal(existsSync(join(path, 'SKILL.md')), true);
   assert.equal((await get()).statusCode, 200);
   await app.close();
   const restarted = buildApp({ home, logLevel: 'silent' });
   t.after(() => restarted.close());
-  assert.deepEqual((await restarted.inject('/environments')).json(), {});
-  assert.equal(Object.keys((await restarted.inject('/environments?active=false&inactive=true')).json()).length, 2);
-  assert.equal((await restarted.inject('/environments/detail?environment_id=web%3Aa%2Fb')).json().capabilities.length, 1);
-  assert.equal((await restarted.inject({ method: 'POST', url: '/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+  assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
+  assert.equal(Object.keys((await restarted.inject('/rook/environments?active=false&inactive=true')).json()).length, 2);
+  assert.equal((await restarted.inject('/rook/environments/detail?environment_id=web%3Aa%2Fb')).json().capabilities.length, 1);
+  assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
 });
 
 test('invalid payloads and paths are rejected before saving anything', async t => {
@@ -104,7 +104,7 @@ test('invalid payloads and paths are rejected before saving anything', async t =
     assert.equal(response.json().error.code, 'INVALID_INPUT');
   }
   assert.equal((await get('x')).statusCode, 404);
-  for (const url of ['/environments?active=1', '/environments?inactive=yes', '/environments?active=true&active=false', '/environments/detail', '/environments?unknown=yes']) assert.equal((await app.inject(url)).statusCode, 400, url);
+  for (const url of ['/rook/environments?active=1', '/rook/environments?inactive=yes', '/rook/environments?active=true&active=false', '/rook/environments/detail', '/rook/environments?unknown=yes']) assert.equal((await app.inject(url)).statusCode, 400, url);
   assert.equal((await post({ environment_id: 'x', metadata: {} }, 'deactivate')).statusCode, 400);
 });
 
@@ -130,7 +130,7 @@ test('materialization failure preserves SQLite for retry, keeps last-good active
   const payload = { environment_id: 'web:a/b', capabilities: [skill('a')] };
   assert.equal((await post(payload)).statusCode, 500);
   assert.equal((await get()).statusCode, 200);
-  assert.deepEqual((await app.inject('/environments')).json(), {});
+  assert.deepEqual((await app.inject('/rook/environments')).json(), {});
   assert.equal(existsSync(join(outside, 'a')), false);
   rmSync(target);
   assert.equal((await post({ environment_id: 'web:a/b' })).statusCode, 204);
@@ -138,7 +138,7 @@ test('materialization failure preserves SQLite for retry, keeps last-good active
   symlinkSync(outside, join(path, 'escape'));
   // Re-activation failure of an already-active env keeps last-good presence.
   assert.equal((await post(payload)).statusCode, 500);
-  assert.deepEqual(Object.keys((await app.inject('/environments')).json()), ['web:a/b']);
+  assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['web:a/b']);
   assert.equal((await get()).statusCode, 200);
   rmSync(join(path, 'escape'));
   assert.equal((await post(payload)).statusCode, 204);

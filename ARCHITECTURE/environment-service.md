@@ -4,7 +4,30 @@ Business logic in [`service/services/environment/`](../service/services/environm
 
 Local TypeScript service using Node.js, Fastify, HTTP, and JSON.
 
+## Configuration
+
+Node >=24; loopback `127.0.0.1` only. Defaults: `ROOK_HOME=~/.rook`, `ROOK_PORT=7665`, `LOG_LEVEL=info`. JSON bodies are limited to 1 MiB.
+
+Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports only `ROOK_PORT` and `LOG_LEVEL`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent. Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents).
+
+```yaml
+ROOK_PORT: 17665
+LOG_LEVEL: info
+```
+
+[Scripts](../scripts/README.md) manage owned instances and isolated public seeds. Built browser assets are served at `/rook/client/`; no old API routes or compatibility redirects remain. Managed instances additionally expose `/rook/managed-instance` only to their private instance token, for startup/seed identity verification; it is not an environment API.
+
 ## API
+
+| Method | Route |
+| --- | --- |
+| POST | `/rook/environments/activate` |
+| POST | `/rook/environments/deactivate` |
+| GET | `/rook/environments?active=true&inactive=false` |
+| GET | `/rook/environments/detail?environment_id=...` |
+
+Responses include `x-request-id` for log correlation. Activation/deactivation return 204; invalid input 400; missing details 404.
+
 
 `activate(environment_id, capabilities?, reminders?, metadata?)`
 

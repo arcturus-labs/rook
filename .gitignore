@@ -5,3 +5,8 @@
 
 node_modules/
 dist/
+
+/.rook-dev/
+/.rook-demo/
+client/test-results/
+client/playwright-report/

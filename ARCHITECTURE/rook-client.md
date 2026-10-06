@@ -1,13 +1,21 @@
 # Rook client
 
-A simple inspection UI in [`client/`](../client/), not a chat application. Reads the backend environment view through its API rather than accessing SQLite or maintaining a separate source of truth.
+Read-only browser inspection in [`client/`](../client/), not chat. Vite, React, TypeScript, React Router, Tailwind; plain typed fetch. Fastify serves the build at `/rook/client/`, including nested direct links. APIs remain JSON outside that client route; no CORS or browser service configuration.
 
-## Responsibilities
+## Views and data
 
-- Use the environment service's [list environments endpoint](environment-service.md#list-environments) to display environments; default to active environments.
-- Use [get environment](environment-service.md#get-environment) to retrieve full capabilities, reminders, and metadata.
-- Give users visibility into what Rook sees and makes available to agents.
+- List: `GET /rook/environments?active=true&inactive=false`; environment ID, capability types/counts, links. Poll every five seconds, no overlapping requests; cancel on leaving. Stable ID keys and equal-payload suppression retain rows/focus. Keep last successful data during failures with a connection banner until recovery. Empty success says “No active environments”.
+- Environment: `/rook/client/environments/id-:id` uses `GET /rook/environments/detail?environment_id=...`; grouped capabilities, full reminders/provenance/paths, formatted metadata.
+- Capability: `/rook/client/environments/id-:id/capabilities/:index` uses the full environment response; skill header, exposed path and file-path accordions with scrollable plain text, or complete llms.txt text. IDs are URL encoded after a fixed `id-` prefix to preserve even `.`/`..` IDs without browser path normalization; decode the original URL segment exactly once (Router params otherwise conflate literal `%2F` with `/`). Index identifies a capability within the retrieved snapshot, not a durable artifact ID.
+- Detail loads on navigation only: no polling or refresh controls. Missing content/request failures show an error banner and back navigation.
+- All supplied content is text, never executable markup. Inspection does not confer permission. No browser SQLite/filesystem access or separate source of truth.
+
+## Interaction and diagnostics
+
+Light, restrained styling; semantic links/headings/landmarks and native disclosure controls usable by keyboard and Playwright. Plain-text paths/content wrap on narrow screens.
+
+Browser Console records startup, API failure/recovery, and rendering failures with operation/status/request ID when available. Repeated list failures are suppressed until recovery; no payload, environment URL, or raw exception logging; no log upload. Correlate with Fastify logs as described in [logging](logging.md). [Scripts](../scripts/README.md) provide isolated startup, seeds and live Chromium QA.
 
 ## Future behavior
 
-Environment ordering, recently active environments, richer lookup such as search, richer content inspection, and capability approval/rejection workflows. External capability delivery requires user authorization; automated review supplements rather than replaces it.
+Ordering, recently active environments, search, richer inspection, authoring, and capability approval/rejection workflows. A dedicated per-capability API may replace full-environment reads. Authorization remains separate from content delivery; automated review cannot replace user consent.
