@@ -6,4 +6,4 @@ Drop rough ideas here without interrupting work to create a fully specified offi
 - [ ] Flesh out basic architecture (Create directory structure and And add basic details to the architecture directory files Including links to the implementation directories.)
 - [ ] Add the ability to take state updates in the agent.
 - [ ] Add hooks that inject information into user messages.
-- [ ] 
+- [ ] Consider sticking all the code in a src dir

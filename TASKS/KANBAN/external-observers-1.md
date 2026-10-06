@@ -3,7 +3,7 @@ type: task
 status: todo
 board_order: 4000
 created: 2026-10-01
-touched: 2026-10-05
+touched: 2026-10-06
 source_issue: ""
 tags: []
 status_history:
@@ -15,6 +15,8 @@ status_history:
 Future work: [external-observers-future](external-observers-future.md).
 
 Starter design: [External observers](../../ARCHITECTURE/external-observers.md). MVP needs discussion before implementation.
+
+Planning: agreed [brainstorm](../WIP/external-observers-1/brainstorm.md) and [execution plan](../WIP/external-observers-1/todos.md). Brainstorming in progress; not dispatched.
 
 Start with Chrome and Mac accessibility observers, likely under `observers/`. Both call activation/deactivation using environment identity, independent of which observer detected it. Chrome reports `web:<URL>` environments and discovers published capabilities (e.g. llms.txt, well-known agent files, A2A cards); URL granularity and formats remain open. Mac reports applications using accessibility. App-specific observers may follow.
 
