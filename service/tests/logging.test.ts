@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildApp } from '../app.js';
+
+const SECRET = 'SECRET-marker-reminder-text';
+const META_SECRET = 'SECRET-marker-metadata-value';
+
+function readLogs(home: string): string[] {
+  const directory = join(home, 'logs');
+  return readdirSync(directory)
+    .filter(name => name.endsWith('.log'))
+    .flatMap(name => readFileSync(join(directory, name), 'utf8').trim().split('\n').filter(Boolean));
+}
+
+test('failed requests are correlatable by request id with redacted, useful diagnostics', async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-log-test-')));
+  const app = buildApp({ home, logLevel: 'info' });
+  try {
+    await app.inject({
+      method: 'POST',
+      url: '/environments/activate',
+      payload: { environment_id: 'web:example.com', reminders: SECRET, metadata: { note: META_SECRET } },
+    });
+    const bad = await app.inject({ method: 'POST', url: '/environments/activate', payload: { environment_id: '' } });
+    assert.equal(bad.statusCode, 400);
+    await app.close();
+    const lines = readLogs(home);
+    assert.ok(lines.length >= 4);
+    const parsed = lines.map(line => JSON.parse(line));
+    const failures = parsed.filter(entry => entry.outcome === 'failure' && entry.msg === 'Request failed');
+    assert.equal(failures.length, 1);
+    const failedId = failures[0].reqId;
+    assert.ok(typeof failedId === 'string' && failedId.length > 0);
+    const completed = parsed.filter(entry => entry.msg === 'request completed' && entry.reqId === failedId);
+    assert.equal(completed.length, 1);
+    assert.equal(completed[0].res.statusCode, 400);
+    const failure = failures[0];
+    assert.ok(failure.err && typeof failure.err.stack === 'string' && failure.err.stack.includes('at '));
+    assert.ok(failure.operation && failure.component === 'environment-service');
+    const raw = lines.join('\n');
+    assert.equal(raw.includes(SECRET), false);
+    assert.equal(raw.includes(META_SECRET), false);
+    assert.equal(raw.includes('web:example.com'), false);
+  } finally {
+    try { await app.close(); } catch { /* already closed */ }
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('rotating log files stay bounded under volume', async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-log-test-')));
+  const app = buildApp({ home, logLevel: 'info', logSize: '1K', logMaxFiles: 3 });
+  try {
+    for (let i = 0; i < 60; i++) {
+      await app.inject({
+        method: 'POST',
+        url: '/environments/activate',
+        payload: { environment_id: `web:example-${i}.com`, metadata: { n: i } },
+      });
+    }
+    await app.close();
+    const files = readdirSync(join(home, 'logs')).filter(name => name.endsWith('.log'));
+    assert.ok(files.length > 1, `expected rotation, saw: ${files.join(',')}`);
+    assert.ok(files.length <= 4, `expected bounded retention, saw: ${files.join(',')}`);
+    for (const line of readLogs(home)) assert.doesNotThrow(() => JSON.parse(line));
+  } finally {
+    try { await app.close(); } catch { /* already closed */ }
+    rmSync(home, { recursive: true, force: true });
+  }
+});
