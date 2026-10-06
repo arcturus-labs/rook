@@ -76,9 +76,9 @@ For each slice, write the behavior test first, run it and record its expected fa
 ## Integration and completion
 
 - [x] Update terse authoritative architecture, current API examples, root/project instructions, and runnable walkthroughs for the agreed routes, configuration, scripts, UI, and logging. Preserve historical evidence as historical; correct active instructions. Keep deferred work in future cards.
-- [ ] Sync current main, resolve conflicts, and repeat affected validation; re-present any material post-approval UI changes.
-- [ ] After user approval and passing checks, integrate locally without pushing. Record outcome with evidence, limitations, and reproducible hands-on walkthrough; update shared task status and move artifacts to TASKS/COMPLETE/rook-client-1.
-- [ ] Stop only task-owned demo processes when finished, clean up the worker worktree, and report completion.
+- [x] Sync current main, resolve conflicts, and repeat affected validation; re-present any material post-approval UI changes. ~ Merged main d20712c into branch (88a6397, additive planning files only, no conflicts); service 12/12, typechecks, client build all pass. No post-approval UI changes.
+- [ ] After user approval and passing checks, integrate locally without pushing. Record outcome with evidence, limitations, and reproducible hands-on walkthrough; update shared task status and move artifacts to TASKS/COMPLETE/rook-client-1. ~ In progress: approval received; outcome artifact and main-checkout completion records next, then local merge.
+- [ ] Stop only task-owned demo processes when finished, clean up the worker worktree, and report completion. ~ Demo stop pending after merge validation; worktree removal is orchestrator-owned (not done by worker).
 
 ## Worker evidence and gate status
 
@@ -140,6 +140,6 @@ Approved reference mockups: `mockups/01-environments.html`, `02-environment.html
 
 ## Required user approval — second gate (revised UI)
 
-- [ ] Update the handoff with the new commit, bootstrap/seed commands, isolated home/port, URL, and a click-by-click walkthrough for the revised UI; do not reuse the first pass's walkthrough.
-- [ ] Orchestrator starts/verifies the revised demo and walks the user through the list, environment tables, skill accordions, and a text artifact, describing exactly what to click and watch for.
-- [ ] Wait for explicit user approval of the revised UI before any merge. Relay any feedback back to the worker and repeat this gate after fixes.
+- [x] Update the handoff with the new commit, bootstrap/seed commands, isolated home/port, URL, and a click-by-click walkthrough for the revised UI; do not reuse the first pass's walkthrough. ~ Handoff written to subagent-artifacts output path; walkthrough rewritten for revised routes/tables.
+- [x] Orchestrator starts/verifies the revised demo and walks the user through the list, environment tables, skill accordions, and a text artifact, describing exactly what to click and watch for. ~ Orchestrator presented the running demo; user inspected the revised UI.
+- [x] Wait for explicit user approval of the revised UI before any merge. Relay any feedback back to the worker and repeat this gate after fixes. ~ User approved the revised UI; wrap-up and integration authorized.
