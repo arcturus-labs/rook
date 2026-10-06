@@ -121,7 +121,7 @@ test('reversible IDs do not collide, including on case-insensitive filesystems',
   assert.equal(new Set(paths).size, ids.length);
 });
 
-test('materialization failure preserves SQLite for retry, removes active presence, and rejects symlink escapes', async t => {
+test('materialization failure preserves SQLite for retry, keeps last-good active env, and rejects symlink escapes', async t => {
   const { post, get, app, home } = fixture(t);
   const outside = mkdtempSync(join(tmpdir(), 'rook-outside-'));
   t.after(() => rmSync(outside, { recursive: true, force: true }));
@@ -136,8 +136,10 @@ test('materialization failure preserves SQLite for retry, removes active presenc
   assert.equal((await post({ environment_id: 'web:a/b' })).statusCode, 204);
   const path = (await get()).json().capabilities[0].path;
   symlinkSync(outside, join(path, 'escape'));
+  // Re-activation failure of an already-active env keeps last-good presence.
   assert.equal((await post(payload)).statusCode, 500);
-  assert.deepEqual((await app.inject('/environments')).json(), {});
+  assert.deepEqual(Object.keys((await app.inject('/environments')).json()), ['web:a/b']);
+  assert.equal((await get()).statusCode, 200);
   rmSync(join(path, 'escape'));
   assert.equal((await post(payload)).statusCode, 204);
 });

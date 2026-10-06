@@ -25,7 +25,7 @@ export function buildApp(options: AppOptions) {
   environmentRoutes(app, environments);
   app.setNotFoundHandler((request, reply) => {
     request.log.warn({ operation: 'request', outcome: 'failure' }, 'Unknown route');
-    reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Environment not found' } });
+    reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found' } });
   });
   app.setErrorHandler((err, request, reply) => {
     const status = (err instanceof Error && 'statusCode' in err && typeof err.statusCode === 'number') ? err.statusCode : undefined;

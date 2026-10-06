@@ -12,10 +12,13 @@ export class Environments {
   // requests cannot interleave within this single local service process.
   activate(input: unknown, log: FastifyBaseLogger) {
     const { id, artifacts } = activation(input);
+    // A failed re-activation must not hide the last-good env: only clear
+    // active presence on failure when this call did not start from active.
+    const wasActive = this.active.has(id);
     this.files.validate(id, artifacts);
     this.saved.save(id, artifacts, log);
     try { this.files.materialize(id, this.saved.get(id)!, log); }
-    catch (error) { this.active.delete(id); throw error; }
+    catch (error) { if (!wasActive) this.active.delete(id); throw error; }
     this.active.add(id);
     log.info({ operation: 'environment.activate', outcome: 'success' }, 'Environment activated');
   }
