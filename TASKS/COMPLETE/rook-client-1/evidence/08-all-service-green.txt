@@ -1,0 +1,24 @@
+
+> @rook/environment-service@0.1.0 test
+> tsx --test tests/*.test.ts
+
+✔ client deep links serve HTML; APIs and removed routes stay JSON 404; request IDs are exposed (73.936ms)
+✔ configuration defaults and env > root dotenv > YAML precedence (7.92725ms)
+✔ activate persists metadata through HTTP, business services and real SQLite (70.275041ms)
+✔ upserts A after A+B retain B; empty/omitted values retain and metadata replaces (25.840791ms)
+✔ four endpoints, all filters, deactivation and restart keep saved data/files (14.110875ms)
+✔ invalid payloads and paths are rejected before saving anything (11.516625ms)
+✔ reversible IDs do not collide, including on case-insensitive filesystems (29.391709ms)
+✔ materialization failure preserves SQLite for retry, keeps last-good active env, and rejects symlink escapes (18.213083ms)
+✔ observer writes preserve and separately materialize seeded personal artifacts (10.071292ms)
+✔ failed requests are correlatable by request id with redacted, useful diagnostics (73.375625ms)
+✔ rotating log files stay bounded under volume (58.011667ms)
+✔ managed lifecycle, repeat seed, isolation, stale records and production seed guards (3994.314084ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4089.527584

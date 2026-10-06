@@ -1,13 +1,14 @@
 ---
 type: task
-status: in-progress
+status: done
 board_order: 6000
 created: 2026-10-01
-touched: 2026-10-05
+touched: 2026-10-06
 source_issue: ""
 tags: []
 status_history:
   - "2026-10-01 | created -> todo"
+  - "2026-10-06 | in-progress -> done"
 ---
 
 # Rook client — 1
@@ -32,6 +33,10 @@ Use the selected UI platform's standard logging/error facilities from the start.
 
 - [x] Agree on this iteration's basic list/detail UI, exclusions, acceptance criteria, and product QA. ~ Four brainstorming rounds completed; execution checklist populated.
 - [ ] Review and finalize the starter sketch in `ARCHITECTURE/rook-client.md`, including the longer-term design, MVP boundary, and unresolved decisions. Draft created and linked from the architecture index.
+
+## Completion
+
+Completed 2026-10-06 with user approval at both gates (first pass + revised UI). Outcome, final brainstorm/todos, full evidence, and reference mockups: [TASKS/COMPLETE/rook-client-1/](../COMPLETE/rook-client-1/outcome.md).
 
 ## Related work
 

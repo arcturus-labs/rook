@@ -1,0 +1,9 @@
+✔ managed lifecycle, repeat seed, isolation, stale records and production seed guards (4207.82675ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4317.712291
