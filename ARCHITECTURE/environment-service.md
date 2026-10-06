@@ -40,7 +40,7 @@ Agents and the Rook client use this endpoint directly.
 - Omitted fields, empty capability arrays, and empty reminder strings leave saved artifacts unchanged. Nonempty reminders replace the observer reminder; supplied metadata replaces its object, including `{}`.
 - Environment directories use reversible encoding of the environment ID, not lossy slugs or hash suffixes.
 - Combine incoming capabilities, reminders, and metadata with their saved counterparts, preserving provenance and approval status.
-- Expose capabilities and reminders under `ROOK_HOME/{capabilities|reminders}` for agent filesystem access. Edits to writable personal skills propagate to durable storage.
+- Expose capabilities and reminders under `ROOK_HOME/{capabilities|reminders}` for agent filesystem access.
 - Deactivation removes active presence without deleting exposed capability or reminder files.
 - Restart retains database and files; the active set starts empty until observers reactivate environments.
 - SQLite is the source of truth; files are generated copies. Activation succeeds only after persistence and materialization succeed. Materialization failure retains saved data for retry and does not newly advertise an incomplete environment.
@@ -48,6 +48,7 @@ Agents and the Rook client use this endpoint directly.
 
 ## Future behavior
 
+- Propagate edits to writable personal skills back to durable storage.
 - Add richer environment lookup, including search.
 
 - Track timestamps and stale observations to determine which environments remain active.

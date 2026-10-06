@@ -1,0 +1,52 @@
+import type { FastifyBaseLogger } from 'fastify';
+import { SavedArtifacts } from '../repository/index.js';
+import { activation, skillData } from './validation.js';
+import { MaterializedFiles } from './files.js';
+
+type Capability = { type: 'skill'; files: Record<string, string>; path: string } | { type: 'llms_txt'; text: string; path: string };
+
+export class Environments {
+  private active = new Set<string>();
+  constructor(private saved: SavedArtifacts, private files: MaterializedFiles) {}
+  // All validation, transactions and replacement writes are synchronous: conflicting
+  // requests cannot interleave within this single local service process.
+  activate(input: unknown, log: FastifyBaseLogger) {
+    const { id, artifacts } = activation(input);
+    // A failed re-activation must not hide the last-good env: only clear
+    // active presence on failure when this call did not start from active.
+    const wasActive = this.active.has(id);
+    this.files.validate(id, artifacts);
+    this.saved.save(id, artifacts, log);
+    try { this.files.materialize(id, this.saved.get(id)!, log); }
+    catch (error) { if (!wasActive) this.active.delete(id); throw error; }
+    this.active.add(id);
+    log.info({ operation: 'environment.activate', outcome: 'success' }, 'Environment activated');
+  }
+  deactivate(id: string, log: FastifyBaseLogger) {
+    this.active.delete(id);
+    log.info({ operation: 'environment.deactivate', outcome: 'success' }, 'Environment deactivated');
+  }
+  list(active: boolean, inactive: boolean) {
+    return Object.fromEntries(this.saved.ids().filter(id => this.active.has(id) ? active : inactive).map(id => {
+      const capabilities = this.saved.get(id)!.flatMap(artifact => {
+        const path = this.files.path(id, artifact);
+        if (artifact.type === 'skill') return [{ type: 'skill', path, header: skillData(artifact.content).header }];
+        if (artifact.type === 'llms_txt') return [{ type: 'llms_txt', path }];
+        return [];
+      });
+      return [id, capabilities];
+    }));
+  }
+  detail(id: string) {
+    const artifacts = this.saved.get(id);
+    if (!artifacts) return undefined;
+    const capabilities = artifacts.flatMap<Capability>(artifact => {
+      const path = this.files.path(id, artifact);
+      if (artifact.type === 'skill') return [{ type: 'skill', files: skillData(artifact.content).files, path }];
+      if (artifact.type === 'llms_txt') return [{ type: 'llms_txt', text: artifact.content as string, path }];
+      return [];
+    });
+    const reminders = artifacts.filter(a => a.type === 'reminder').map(artifact => ({ name: artifact.name, personal: artifact.personal, text: artifact.content as string, path: this.files.path(id, artifact) }));
+    return { environment_id: id, capabilities, reminders, metadata: artifacts.find(a => a.type === 'metadata' && !a.personal)?.content ?? {} };
+  }
+}
