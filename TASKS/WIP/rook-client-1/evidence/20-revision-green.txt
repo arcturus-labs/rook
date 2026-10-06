@@ -1,0 +1,14 @@
+=== service tests ===
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+=== service typecheck ===
+
+=== client typecheck+build ===
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ built in 799ms
+=== playwright full suite (isolated ROOK_HOME+port) ===
+  ✓  12 tests/revision.spec.ts:66:1 › revision routing: an encoded ID survives the new routes (178ms)
+
+  12 passed (1.0m)
