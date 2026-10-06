@@ -21,10 +21,10 @@ test('failed requests are correlatable by request id with redacted, useful diagn
   try {
     await app.inject({
       method: 'POST',
-      url: '/environments/activate',
+      url: '/rook/environments/activate',
       payload: { environment_id: 'web:example.com', reminders: SECRET, metadata: { note: META_SECRET } },
     });
-    const bad = await app.inject({ method: 'POST', url: '/environments/activate', payload: { environment_id: '' } });
+    const bad = await app.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: '' } });
     assert.equal(bad.statusCode, 400);
     await app.close();
     const lines = readLogs(home);
@@ -33,6 +33,7 @@ test('failed requests are correlatable by request id with redacted, useful diagn
     const failures = parsed.filter(entry => entry.outcome === 'failure' && entry.msg === 'Request failed');
     assert.equal(failures.length, 1);
     const failedId = failures[0].reqId;
+    assert.equal(bad.headers['x-request-id'], failedId);
     assert.ok(typeof failedId === 'string' && failedId.length > 0);
     const completed = parsed.filter(entry => entry.msg === 'request completed' && entry.reqId === failedId);
     assert.equal(completed.length, 1);
@@ -57,7 +58,7 @@ test('rotating log files stay bounded under volume', async () => {
     for (let i = 0; i < 60; i++) {
       await app.inject({
         method: 'POST',
-        url: '/environments/activate',
+        url: '/rook/environments/activate',
         payload: { environment_id: `web:example-${i}.com`, metadata: { n: i } },
       });
     }

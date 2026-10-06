@@ -1,0 +1,200 @@
+
+> @rook/environment-service@0.1.0 test
+> tsx --test tests/*.test.ts
+
+✖ client deep links serve HTML; APIs and removed routes stay JSON 404; request IDs are exposed (52.248375ms)
+✖ configuration defaults and env > root dotenv > YAML precedence (2.464208ms)
+✖ activate persists metadata through HTTP, business services and real SQLite (54.258667ms)
+✖ upserts A after A+B retain B; empty/omitted values retain and metadata replaces (5.86775ms)
+✖ four endpoints, all filters, deactivation and restart keep saved data/files (4.285625ms)
+✖ invalid payloads and paths are rejected before saving anything (4.37875ms)
+✖ reversible IDs do not collide, including on case-insensitive filesystems (4.070958ms)
+✖ materialization failure preserves SQLite for retry, keeps last-good active env, and rejects symlink escapes (4.569875ms)
+✖ observer writes preserve and separately materialize seeded personal artifacts (4.529792ms)
+✖ failed requests are correlatable by request id with redacted, useful diagnostics (56.61825ms)
+✔ rotating log files stay bounded under volume (30.56725ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.142542
+
+✖ failing tests:
+
+test at tests/client-host.test.ts:8:1
+✖ client deep links serve HTML; APIs and removed routes stay JSON 404; request IDs are exposed (52.248375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/client-host.test.ts:18:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/config.test.ts:8:1
+✖ configuration defaults and env > root dotenv > YAML precedence (2.464208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  7340 !== 7665
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/config.test.ts:13:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7340,
+    expected: 7665,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:9:1
+✖ activate persists metadata through HTTP, business services and real SQLite (54.258667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:14:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:40:1
+✖ upserts A after A+B retain B; empty/omitted values retain and metadata replaces (5.86775ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:42:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:66:1
+✖ four endpoints, all filters, deactivation and restart keep saved data/files (4.285625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:69:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:88:1
+✖ invalid payloads and paths are rejected before saving anything (4.37875ms)
+  AssertionError [ERR_ASSERTION]: null
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:103:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:111:1
+✖ reversible IDs do not collide, including on case-insensitive filesystems (4.070958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:116:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:124:1
+✖ materialization failure preserves SQLite for retry, keeps last-good active env, and rejects symlink escapes (4.569875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 500
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:131:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 500,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/environments.test.ts:147:1
+✖ observer writes preserve and separately materialize seeded personal artifacts (4.529792ms)
+  Error: FOREIGN KEY constraint failed
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/environments.test.ts:152:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 787,
+    errstr: 'constraint failed'
+  }
+
+test at tests/logging.test.ts:18:1
+✖ failed requests are correlatable by request id with redacted, useful diagnostics (56.61825ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client-1/service/tests/logging.test.ts:28:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

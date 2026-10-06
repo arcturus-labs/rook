@@ -217,3 +217,7 @@ Palette derived from the bird: accent `#7c3aed` / `#8b5cf6`, ink `#2f263b`. Subd
 ### Mockups
 
 Static HTML/CSS explorations live in `TASKS/WIP/rook-client-1/mockups/` (`.html` plus rendered `.png`), with the shared stylesheet and a copy of the bird asset. They are reference material for the worker, not committed application code: `01-environments`, `02-environment`, `03-skill`, `04-llms-txt`.
+
+### Revision decisions (built as recorded)
+
+- Skill identifier in routes is the service's stored skill name (`name` added to list/detail capability payloads, additive only; existing fields kept). Verified in `service/services/environment/files.ts` that the materialized skill directory is named after that same stored name, so name and directory cannot diverge.

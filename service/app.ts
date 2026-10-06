@@ -1,5 +1,6 @@
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyBaseLogger } from 'fastify';
-import { mkdirSync, realpathSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { createLogger } from './logging.js';
 import { openDatabase } from './datastore/sqlite.js';
@@ -9,9 +10,9 @@ import { MaterializedFiles, assertSafePath } from './services/environment/files.
 import { Environments } from './services/environment/index.js';
 import { InputError } from './services/environment/validation.js';
 import { environmentRoutes } from './api/environments/index.js';
-import { resolveHome } from './config.js';
+import { projectRoot, resolveHome } from './config.js';
 
-export interface AppOptions { home: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
+export interface AppOptions { home: string; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
 export function buildApp(options: AppOptions) {
   const requestedHome = resolveHome(options.home);
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
@@ -22,7 +23,21 @@ export function buildApp(options: AppOptions) {
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);
   const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), new MaterializedFiles(home));
+  app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);
+  const clientRoot = options.clientRoot ?? join(projectRoot, 'client/dist');
+  if (existsSync(join(clientRoot, 'index.html'))) {
+    app.register(fastifyStatic, { root: clientRoot, prefix: '/rook/client/', wildcard: false });
+    app.get('/rook/client', async (_request, reply) => reply.redirect('/rook/client/'));
+    app.get('/rook/client/*', async (request, reply) => {
+      // Only browser routes receive the SPA fallback, never missing assets or APIs.
+      // Match the encoded URL: single segments, environment IDs, and kind-namespaced
+      // artifact routes. Environment IDs themselves may contain encoded slashes.
+      const path = request.raw.url?.split('?')[0];
+      if (path === '/rook/client/' || /^\/rook\/client\/environments(?:\/[^/]+(?:\/(?:skills\/[^/]+|llms\.txt|reminders\/[^/]+|metadata))?)?\/?$/.test(path ?? '')) return reply.sendFile('index.html');
+      return reply.callNotFound();
+    });
+  }
   app.setNotFoundHandler((request, reply) => {
     request.log.warn({ operation: 'request', outcome: 'failure' }, 'Unknown route');
     reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found' } });

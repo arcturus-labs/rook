@@ -8,12 +8,13 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p ../scripts/tsconfig.json",
     "start": "node dist/main.js",
     "dev": "tsx main.ts",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@fastify/static": "^10.1.5",
     "dotenv": "^18.0.5",
     "fastify": "^5.12.5",
     "pino": "^10.4.0",
