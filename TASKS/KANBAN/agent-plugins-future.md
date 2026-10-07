@@ -21,7 +21,7 @@ Architecture: [Agent plugins](../../ARCHITECTURE/agent-plugins.md).
 
 - Additional hosts beyond the first selected plugin.
 - Expanded Rook usage instructions as functionality grows.
-- Teach agents to author personal capabilities and reminders for a given environment by writing to its personal directory. Coordinate with [repository-service-future](repository-service-future.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
+- Teach agents to author personal capabilities and reminders for a given environment by writing to its personal directory. Coordinate with [artifact-service-future](artifact-service-future.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
 - Host hooks presenting activations, deactivations, and state changes as user-message-like context, subject to host support and user authorization.
 
 ## Hunter Phillips idea — session fork triage

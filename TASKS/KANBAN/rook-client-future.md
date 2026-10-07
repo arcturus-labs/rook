@@ -19,9 +19,9 @@ Architecture: [Rook client](../../ARCHITECTURE/rook-client.md).
 
 ## Future candidates
 
-- Present **nested environments**: artifacts can hang off different levels independently (e.g. `https://example.org`, `https://example.org/project-x/`). Show hierarchy and per-level artifacts, and decide whether the client renders a tree, grouped siblings, or an explicit parent/child relationship. Coordinate with [repository-service-1](repository-service-1.md) and [environment-service-future](environment-service-future.md).
+- Present **nested environments**: artifacts can hang off different levels independently (e.g. `https://example.org`, `https://example.org/project-x/`). Show hierarchy and per-level artifacts, and decide whether the client renders a tree, grouped siblings, or an explicit parent/child relationship. Coordinate with [artifact-service-1](artifact-service-1.md) and [environment-service-future](environment-service-future.md).
 - Environment ordering and recently active environments.
 - Search and richer environment lookup.
 - Show all capabilities, including those not approved for agent use, with their approval status.
 - Present [environment offers](environment-service-future.md#environment-offers): capabilities and reminders, temporary/permanent acceptance or rejection, and changed items needing renewed approval.
-- Richer capability inspection and approval/rejection workflows; use repository-backed decisions.
+- Richer capability inspection and approval/rejection workflows; use artifact-service-backed decisions.

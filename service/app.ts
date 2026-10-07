@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createLogger } from './logging.js';
 import { openDatabase } from './datastore/sqlite.js';
 import { ArtifactRepository } from './repositories/artifacts.js';
-import { SavedArtifacts } from './services/repository/index.js';
+import { SavedArtifacts } from './services/artifact/index.js';
 import { MaterializedFiles, assertSafePath } from './services/environment/files.js';
 import { Environments } from './services/environment/index.js';
 import { InputError } from './services/environment/validation.js';

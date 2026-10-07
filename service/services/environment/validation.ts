@@ -1,6 +1,6 @@
 import { parseDocument } from 'yaml';
 import type { Artifact } from '../../repositories/artifacts.js';
-import { FIXED_NAMES } from '../repository/index.js';
+import { FIXED_NAMES } from '../artifact/index.js';
 
 export class InputError extends Error {}
 export function object(value: unknown): value is Record<string, unknown> {
