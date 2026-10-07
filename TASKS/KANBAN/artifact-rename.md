@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: done
 board_order: 5500
 created: 2026-10-07
 touched: 2026-10-07
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-07 | created -> todo"
+  - "2026-10-07 | todo -> done"
 ---
 
 # Rename repository service to artifact service
@@ -18,7 +19,12 @@ Rename everything called "repository" (service, docs, code paths, task cards) to
 
 This is not a find-and-replace. Prose must read naturally in the new parlance, not merely substitute a word. Artifact does not need to be redefined at every mention; it needs to make sense everywhere.
 
-Planning: agreed [brainstorm](../WIP/artifact-rename/brainstorm.md) and [execution plan](../WIP/artifact-rename/todos.md). Brainstorming complete; dispatch-ready.
+Complete. Implementation branch merged as `1e5f694`; worker branch and worktree removed. No remote push.
+
+- Commit: `9a23d08`. 12/12 service tests, typecheck, and build green.
+- Harness note: `pi-subagents` could not launch a worker (`subagent` tool never surfaces despite `subagents_enable` reporting success), so the orchestrator executed the task directly inside the provisioned worktree. Branch isolation was preserved. Resolve before the next dispatch.
+
+Completed: [brainstorm](../COMPLETE/artifact-rename/brainstorm.md) · [todos](../COMPLETE/artifact-rename/todos.md).
 
 ## Settled terminology
 
