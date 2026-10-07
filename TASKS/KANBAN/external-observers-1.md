@@ -16,7 +16,32 @@ Future work: [external-observers-future](external-observers-future.md).
 
 Starter design: [External observers](../../ARCHITECTURE/external-observers.md). MVP needs discussion before implementation.
 
-Planning: agreed [brainstorm](../WIP/external-observers-1/brainstorm.md) and [execution plan](../WIP/external-observers-1/todos.md). Brainstorming in progress; not dispatched.
+Planning: agreed [brainstorm](../WIP/external-observers-1/brainstorm.md) and [execution plan](../WIP/external-observers-1/todos.md). Brainstorming complete; dispatch-ready.
+
+## Agreed scope
+
+Unpacked Manifest V3 Chrome extension in `observers/chrome/`, plain TypeScript, libraries allowed where they keep it simple. No Mac observer, no page text or selections, no page actions, and no environment- or artifact-service changes.
+
+- Identity `web:<normalized URL>`; trailing slash stripped, query and fragment dropped.
+- Full page URL always activates; ancestor levels activate only when `<level>/llms.txt` is found. One activate call per environment ID.
+- Background service worker fetches with credentials included by default, switchable to anonymous. Parallel probes, 5s timeout, 256 KiB cap, 1h TTL cache of hits and misses.
+- Dwell-based activation and deactivation (defaults 0s and 10s, capped at 30s), reference-counted per environment ID, state persisted in session storage.
+- Metadata is exactly `{url, title, favicon_url?}`. No reminders.
+- `<all_urls>` host permission; hard skips for non-`http(s)`, the Rook loopback origin, and incognito, plus a user-editable denylist.
+- Service unreachable: log and drop, no retry queue.
+- Options page backed by `chrome.storage` holds all settings.
+
+## Acceptance criteria
+
+- Visiting a nested fixture page activates the full URL plus only those ancestors carrying `llms.txt`, verified through a real service and real Chrome.
+- SQLite and the Rook client both show the expected environments, capabilities, and metadata.
+- Deactivation respects the dwell window; a shared ancestor survives while a sibling tab remains open.
+- Diagnostics expose no page content, capability content, or metadata.
+- Service tests, typecheck, and build stay green; extension typecheck and build green.
+
+## Known limitation
+
+Chrome quitting or crashing sends no deactivation, so affected environments stay active until the service restarts. The service-side inactivity timeout is deferred to [environment-service-future](environment-service-future.md).
 
 Start with Chrome and Mac accessibility observers, likely under `observers/`. Both call activation/deactivation using environment identity, independent of which observer detected it. Chrome reports `web:<URL>` environments and discovers published capabilities (e.g. llms.txt, well-known agent files, A2A cards); URL granularity and formats remain open. Mac reports applications using accessibility. App-specific observers may follow.
 
@@ -30,8 +55,8 @@ Use standard platform logging from the start (Chrome extension diagnostics; macO
 
 ## Planning to-dos
 
-- [ ] Select a basic observer for this iteration; agree scope, exclusions, acceptance criteria, and product QA. Carry deferred work into the future card.
-- [ ] Review and finalize the starter sketch in `ARCHITECTURE/external-observers.md`, including the longer-term design, MVP boundary, and unresolved decisions. Draft created and linked from the architecture index.
+- [x] Select a basic observer for this iteration; agree scope, exclusions, acceptance criteria, and product QA. Carry deferred work into the future card. ~ Chrome selected; four brainstorming rounds plus two in-chat resolutions.
+- [x] Review and finalize the starter sketch in `ARCHITECTURE/external-observers.md`. ~ Nested observation and Chrome behavior documented; general observation model added to `PRODUCT/`.
 
 ## Related work
 

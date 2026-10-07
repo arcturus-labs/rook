@@ -2,6 +2,8 @@
 
 Business logic in [`service/services/environment/`](../service/services/environment/); endpoints in [`service/api/environments/`](../service/api/environments/). Maintains active environments in memory and coordinates saved capabilities, reminders, and metadata through the [repository service](repository-service.md).
 
+**Boundary:** active presence, activation/deactivation semantics, and composition of incoming + saved content live here. Durable storage, versioning/comparison, approvals, and personal-content write-back live in the repository (artifact) service. Ambiguous cases get a matching note in both docs.
+
 Local TypeScript service using Node.js, Fastify, HTTP, and JSON.
 
 ## Configuration
@@ -71,7 +73,8 @@ Agents and the Rook client use this endpoint directly.
 
 ## Future behavior
 
-- Propagate edits to writable personal skills back to durable storage.
+- Persist only environments that have attached artifacts; activation-only visits with no content are transient state, not durable records. (Matches repository-service-future retention scoping.)
+- Propagate edits to writable personal skills back to durable storage. (Storage owned by the repository service; this service triggers, does not implement.)
 - Add richer environment lookup, including search.
 
 - Track timestamps and stale observations to determine which environments remain active.

@@ -9,3 +9,14 @@ Much of the work we do here will be patterned after the learnings from an earlie
 - Agent plugins — provide instructions for using Rook in Claude Code, Claude Cowork, Codex, and other agents, starting with the environment service's list environments endpoint; future hooks will present environment updates as user-message-like context.
 - Repository service — stores capabilities, reminders/memories, and metadata by environment; tracks external capability versions and approval decisions.
 - Rook client — read-only browser views of active environments, capabilities, reminders, and metadata. Future access approval/rejection will fit around the existing app/agent experience.
+
+## How observation works
+
+Observers watch the surfaces a user actually works in and report which environments are present. The same model applies to every observer, whatever the platform.
+
+- **Identity is independent of the observer.** An environment is named by what it is, not by what noticed it. Two observers seeing the same thing report the same identity and the same metadata.
+- **Environments are hierarchical.** A web address, a project inside a workspace, and a document inside that project are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment, even when nothing is attached to it. Ancestor levels become environments only when they carry artifacts of their own.
+- **Observers discover, they do not decide.** An observer looks for published artifacts at each level and reports what it finds. Deciding what the combination means, what to retain, and what an agent may use belongs to the environment and artifact services.
+- **Presence is dwell-based and reference-counted.** An environment activates once the user has genuinely settled on it and deactivates once they have genuinely left, with brief glances filtered out. Environments shared by several open surfaces stay active until the last one is gone.
+- **Discovery respects the user's own access.** Observers see what the signed-in user can see, so published material behind a login is discoverable. This is configurable, and sensitive surfaces can be excluded.
+- **Reporting is best-effort.** If Rook is not running, observations are dropped rather than queued; a missing environment is better than a stale one.

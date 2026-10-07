@@ -18,12 +18,12 @@
 
 ## Shared conventions
 
-- [Logging](logging.md) — structured diagnostics, rotating backend logs, and privacy boundaries.
+- [Platform](platform.md) — service mounting, logging, and other cross-cutting decisions.
 
 ## Components
 
 - [Environment service](environment-service.md) — activation, deactivation, active state, and environment content.
-- [Repository service](repository-service.md) — saved capabilities, reminders, metadata, and approval records.
+- [Repository service](repository-service.md) — saved capabilities, reminders, metadata, and approval records. Planned rename to artifact service.
 - [External observers](external-observers.md) — Chrome and Mac observations feeding the environment API.
 - [Agent plugins](agent-plugins.md) — host-specific integration and future hook-driven updates.
 - [Rook client](rook-client.md) — environment and capability inspection, not chat.

@@ -25,6 +25,6 @@ Architecture: [Repository service](../../ARCHITECTURE/repository-service.md).
 - Persist temporary/permanent accept/reject decisions for [environment offers](environment-service-future.md#environment-offers) through the repository layer to SQLite. Define temporary-decision expiry when scoped.
 - Store content hashes for every capability type; skill hashes cover the complete skill contents. Compare incoming versions at item granularity so only changed capabilities need renewed approval.
 - Coordinate reminder decisions/versioning with environment offers, and expose approval status for the Rook client.
-- Retained inactive environments/history: clarify meaning and ownership before scheduling.
+- Retained inactive environments/history: clarify meaning and ownership before scheduling. Working direction: persist only environments with attached artifacts (see environment-service-future); artifact-less activations are not durable records.
 
 Saved-content integration into the environment service belongs to iteration 1, not an unspecified later task.

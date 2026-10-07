@@ -23,3 +23,7 @@ Architecture: [External observers](../../ARCHITECTURE/external-observers.md).
 - Richer app context and capability discovery formats.
 - Publish state changes alongside activations/deactivations.
 - Observation/data-sharing access controls and review boundaries.
+- Additional artifact probes beyond `llms.txt`: well-known agent files, A2A agent cards, `AGENTS.md`. Each is a new probe entry on the existing hierarchy traversal.
+- Observer-supplied reminders; iteration 1 deliberately sends none.
+- Encrypted or otherwise protected storage for artifacts fetched with user credentials, if the database ever leaves the local machine.
+- Packaged (non-unpacked) distribution of the Chrome extension.

@@ -1,28 +1,113 @@
-# Task execution: <task title>
+# Task execution: External observers — 1 (Chrome)
 
-Official task: <path or URL>
-Planning directory: `TASKS/WIP/<task>/`
+Official task: `TASKS/KANBAN/external-observers-1.md`
+Planning directory: `TASKS/WIP/external-observers-1/`
 Worker/session: <assigned identity>
-Worktree: `<repo>/.worktrees/<task-name>` (provisioned by orchestrator)
-Branch: `<task-name>`
+Worktree: `<repo>/.worktrees/external-observers-1` (provisioned by orchestrator)
+Branch: `external-observers-1`
 Base commit: <committed main SHA>
 
-Orchestrator: copy this template unchanged to `TASKS/WIP/<task>/todos.md` when planning begins. Only after the user explicitly indicates brainstorming is complete, replace placeholders and fill in a descriptive, ordered checkbox plan, including nested steps where useful. Worker: track progress directly in the checklist. Check off completed items and append a short update after ` ~ `, for example: `- [x] Add activation endpoint. ~ Validation tests pass.` Add a separate details section only when needed and reference it from the checklist item. The orchestrator and user should already have clearly outlined the requirements. Work within that agreed scope; escalate requirement questions only when a requirement has obviously been omitted.
+Worker: track progress directly in the checklist. Check off completed items and append a short update after ` ~ `. Rationale lives in [brainstorm.md](brainstorm.md); do not reopen settled decisions. Escalate only when a requirement has obviously been omitted.
+
+## Agreed shape
+
+Unpacked Manifest V3 Chrome extension in `observers/chrome/`, plain TypeScript, libraries allowed where they keep things simple. No Mac observer, no page text or selections, no page actions, no environment- or artifact-service changes.
 
 ## Checklist
 
-- [ ] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/.
-- [ ] Create TASKS/WIP/<task>/brainstorm.md and TASKS/WIP/<task>/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator).
-- [ ] Review all TASKS/WIP/<task> documents (worker).
-- [ ] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator).
+- [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/.
+- [x] Create planning documents and perform brainstorming and todo generation (orchestrator). ~ Four rounds plus two in-chat resolutions.
+- [ ] Review all `TASKS/WIP/external-observers-1/` documents (worker).
+- [ ] Before worker launch: verify clean, committed main; create the matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
 - [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).
 - [ ] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
-- [ ] <Implement each vertical slice using test-driven development, with acceptance criteria and nested checkboxes as needed.>
-- [ ] <Relevant tests and checks.>
-- [ ] <Independent product QA steps and expected observable results.>
+
+### 1. Test fixture site
+
+- [ ] Add a self-contained static fixture server used only by tests and local QA, never referenced from production code or endpoints.
+  - [ ] Serve a nested tree exercising the hierarchy: `llms.txt` at the root and at one nested path, with at least one intermediate level deliberately lacking one.
+  - [ ] Include a page whose URL is deeper than any level carrying an artifact.
+  - [ ] Bind an ephemeral port like `scripts/qa.sh` does; no fixed port, no production port.
+  - [ ] Keep the layout extensible for future artifact types (well-known agent files, A2A cards).
+
+### 2. URL normalization and hierarchy (TDD)
+
+- [ ] Write failing tests first for normalization: lowercase scheme and host, drop default ports, drop query string and fragment, strip trailing slash so `…/project-x/` and `…/project-x` are one environment. Environment ID is `web:<normalized URL>`.
+- [ ] Write failing tests for ancestor enumeration: `https://example.org/project-x/doc-y` yields origin, `/project-x`, and `/project-x/doc-y`, in that order, with no duplicates.
+- [ ] Write failing tests for hard skips: non-`http(s)` schemes, the Rook service's own loopback origin, and incognito windows are never observed.
+- [ ] Implement until green.
+
+### 3. Artifact discovery (TDD)
+
+- [ ] Define the probe abstraction: one traversal walking the hierarchy once, plus a small list of probes, each knowing its relative path and how to convert a response into a capability. Today exactly one entry for `llms.txt`; adding a type later means appending an entry, not editing the traversal.
+- [ ] Probe URL for each level is `<level>/llms.txt`.
+- [ ] Fetch from the background service worker with `fetch(url, {credentials: 'include'})` by default; honor the credentials setting to switch to `'omit'`.
+- [ ] Run probes in parallel; apply a per-probe timeout (default 5s) so a deep URL costs roughly one timeout total.
+- [ ] Skip and log responses over the size cap (default 256 KiB); never send a body that risks the service's 1 MiB JSON limit.
+- [ ] Cache hits and misses in `chrome.storage.session`, keyed by probe URL, with a configurable TTL (default 1 hour).
+
+### 4. Activation lifecycle (TDD)
+
+- [ ] Dwell-based triggering: activate after the activation dwell (default 0s), deactivate after the deactivation dwell (default 10s) once focus is lost. Both configurable, both capped at 30s.
+- [ ] Always activate the full normalized page URL, with or without artifacts. Activate an ancestor only when its own probe found an artifact.
+- [ ] One `POST /rook/environments/activate` per environment ID; no batch endpoint and no service change.
+- [ ] Send `{environment_id, capabilities?, metadata}`; metadata is exactly `{url, title, favicon_url?}`. No reminders, no `observer`/`fetch_mode`/`discovered_at` fields, no tab or window IDs.
+- [ ] Reference-count active environments per environment ID, not per tab or page URL, so a shared ancestor stays active while any tab still implies it and deactivates only when the last one leaves.
+- [ ] Persist reference counts and pending-deactivation deadlines in `chrome.storage.session`; reconcile expired deadlines on every wake-up, since the MV3 worker is terminated after roughly 30s idle.
+- [ ] `POST /rook/environments/deactivate` per environment ID when its count reaches zero.
+- [ ] Service unavailable: attempt the call, log one diagnostic line, drop the observation, recover on the next navigation or focus event. No retry queue, no backlog replay.
+
+### 5. Options page and settings
+
+- [ ] Standard Chrome options page backed by `chrome.storage`: activation dwell, deactivation dwell, credentials toggle, service port, cache TTL, probe timeout, size cap, denylist.
+- [ ] Service base URL defaults to `http://127.0.0.1:7665/rook`, port overridable to match `ROOK_PORT`.
+- [ ] Reject dwell values above 30s with a short inline explanation of the platform limit; clamp out-of-range stored values on read and log one diagnostic line.
+- [ ] User-editable denylist, empty by default, applied on top of the hard skips.
+- [ ] Surface a visible service-unreachable indicator.
+
+### 6. Manifest and permissions
+
+- [ ] Manifest V3 with `<all_urls>` host permission; document in the extension README why narrower scope does not work for artifact discovery.
+- [ ] Declare only the permissions actually used.
+
+### 7. Logging
+
+- [ ] Structured one-line diagnostics in the service worker console covering lifecycle, probes attempted, activations and deactivations sent, API results, and errors.
+- [ ] Correlate with the backend using returned `x-request-id`.
+- [ ] Never log page text, capability or reminder contents, or metadata. Strip query strings and fragments before logging any URL.
+- [ ] Verify a failed activation is diagnosable without adding ad hoc logging.
+
+### 8. Tests and checks
+
+- [ ] Unit tests for normalization, ancestor enumeration, skips, denylist, probe selection, caching, size cap, reference counting, and dwell clamping.
+- [ ] Playwright end-to-end test launching Chromium with the unpacked extension against an isolated real service and the fixture site: visiting a nested fixture page activates the full URL plus only those ancestors carrying `llms.txt`, and the service lists and materializes them.
+  - [ ] Confirm MV3 extension loading under Playwright's persistent context early. If extension automation proves unreliable, mark the task blocked rather than substituting unit tests for product QA.
+- [ ] Test deactivation after the dwell window, and reference counting across two tabs sharing an ancestor.
+- [ ] `cd service && npm test && npm run typecheck && npm run build` stays green.
+- [ ] Extension typecheck and build green.
+
+### 9. Independent product QA
+
+- [ ] Run an isolated service with a nonproduction home and port, e.g. `ROOK_HOME="$PWD/.rook-demo" ROOK_PORT=17665`. Never touch `~/.rook` or port 7665.
+- [ ] Load the unpacked extension in a real Chrome profile and visit the fixture site. Expected: full page URL active, plus only ancestors with `llms.txt`.
+- [ ] Inspect SQLite directly and confirm the environments and their `llms_txt` artifacts.
+- [ ] Open the Rook client and confirm the same environments, capabilities, and metadata appear.
+- [ ] Switch away and confirm deactivation after the dwell window; confirm a shared ancestor survives while a sibling tab remains open.
+- [ ] Visit a real public site with an `llms.txt` and confirm activation end to end.
+- [ ] Stop the service, browse, and confirm the extension degrades quietly and recovers when it returns.
+- [ ] Verify privacy: `grep -r '<secret-marker>' ROOK_HOME/logs/ || echo redacted`, and confirm no page content or metadata in extension diagnostics.
+- [ ] Capture screenshots and console evidence.
+
+### 10. Documentation
+
+- [ ] Extension README: install unpacked, configure, inspect diagnostics, and the `<all_urls>` rationale.
+- [ ] Reconcile `ARCHITECTURE/external-observers.md` with what was actually built.
+
+### Wrap-up
+
 - [ ] Sync current main, resolve conflicts, and repeat relevant validation.
 - [ ] Record outcome and evidence in main; update shared task state/artifacts.
-- [ ] Merge locally when ready.
+- [ ] Merge locally when ready. No remote push.
 - [ ] Clean up worktree.
 
 ## Blockers (only when truly blocked)

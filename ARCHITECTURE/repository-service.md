@@ -1,6 +1,8 @@
 # Repository service
 
-Business component in [`service/services/repository/`](../service/services/repository/). Uses [persistence repositories](../service/repositories/) and shared [SQLite setup and migrations](../service/datastore/). Distinct from the lower-level repository layer that encapsulates database access.
+Business component in [`service/services/repository/`](../service/services/repository/). Uses [persistence repositories](../service/repositories/) and shared [SQLite setup and migrations](../service/datastore/). Distinct from the lower-level repository layer that encapsulates database access. Planned rename to artifact service, where artifact covers capabilities, reminders, and metadata.
+
+**Boundary:** durable storage, version comparison, approval records, and personal-content write-back live here. Active presence and activation/deactivation semantics live in the [environment service](environment-service.md). Ambiguous cases get a matching note in both docs.
 
 ## Responsibilities
 

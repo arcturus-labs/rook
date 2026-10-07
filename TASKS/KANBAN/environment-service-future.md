@@ -19,13 +19,14 @@ Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
 
 ## Future candidates
 
-- Environment display names: accept a human-readable name through the activate API, persist it, and expose it in list/detail. Decide fallback to environment ID, update semantics on reactivation, and whether deactivate clears it. Coordinate with the client's list/detail presentation.
+- Environment display names: every environment ID needs one; source undecided. Working assumption: observer-supplied `display_name` on activate (page title for web, app name for Mac), server fallback to environment ID. Decide update semantics on reactivation and whether deactivate clears it. Coordinate with the client's list/detail presentation.
 - Saved capabilities/reminders/metadata integration, delivered with [repository-service-1](repository-service-1.md).
-- Retained inactive environments/history; define scope with persistence work.
+- Retained inactive environments/history; define scope with persistence work. Working direction: durably persist only environments with attached artifacts; artifact-less activations stay transient.
 - Multiple observer sources.
 - Additional capability types, including MCP server details.
 - State changes, search, and hook-facing updates.
-- Inactivity timeout (roughly ten minutes) and richer freshness tracking; deferred from iteration 1.
+- Inactivity timeout (roughly ten minutes) and richer freshness tracking; deferred from iteration 1. Now also the fix for observer processes that die without deactivating: a browser quit or crash sends nothing, so those environments stay active until the service restarts.
+- Hierarchical environment composition: when a deep identity activates, query saved artifacts for each ancestor level and update active state accordingly. Observers report levels they find artifacts on; composing across levels belongs here. Coordinate with the artifact service.
 - Capability/reminder file-edit handling, possibly file watchers; no edit/write API endpoint.
 - Revisit per-agent/session capability views if needed; iteration 1 uses shared directories.
 - Per-capability get endpoint (from rook-client-1 planning): `GET /rook/environments/capability?environment_id=...&type=...&name=...` returning one artifact + path. Iteration 1 uses the full detail response; revisit size/need later.
