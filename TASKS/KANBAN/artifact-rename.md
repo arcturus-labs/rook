@@ -22,7 +22,7 @@ This is not a find-and-replace. Prose must read naturally in the new parlance, n
 Complete. Implementation branch merged as `1e5f694`; worker branch and worktree removed. No remote push.
 
 - Commit: `9a23d08`. 12/12 service tests, typecheck, and build green.
-- Harness note: `pi-subagents` could not launch a worker (`subagent` tool never surfaces despite `subagents_enable` reporting success), so the orchestrator executed the task directly inside the provisioned worktree. Branch isolation was preserved. Resolve before the next dispatch.
+- Harness note: executed by the orchestrator directly inside the provisioned worktree because no worker could be launched at the time. Branch isolation was preserved. Since resolved — the `subagent` tool surfaces a turn after `subagents_enable`, and children must be given an explicit non-`claude-bridge` model. See the dispatch constraint in `AGENTS.md`.
 
 Completed: [brainstorm](../COMPLETE/artifact-rename/brainstorm.md) · [todos](../COMPLETE/artifact-rename/todos.md).
 
