@@ -103,11 +103,34 @@ Unpacked Manifest V3 Chrome extension in `observers/chrome/`, plain TypeScript, 
 - [ ] Extension README: install unpacked, configure, inspect diagnostics, and the `<all_urls>` rationale.
 - [ ] Reconcile `ARCHITECTURE/external-observers.md` with what was actually built.
 
+### 11. User show-me QA gate (blocking)
+
+Only after every check above is green and the worker's own product QA in section 9 is complete. The worker does not merge on the strength of its own QA alone.
+
+- [ ] Notify the orchestrator that the task is ready for the user to see it, and stop. Do not merge, do not clean up the worktree.
+- [ ] Leave the isolated service and seeded nonproduction home running, or provide the exact commands to bring them back up, so the user can drive the real product rather than read a report.
+- [ ] Provide a short walkthrough the user can follow directly: how to load the unpacked extension, which fixture and real pages to visit, and what to expect at each step.
+- [ ] Point at the concrete evidence from section 9 (screenshots, console output, SQLite contents, Rook client views).
+- [ ] Address whatever the user finds, then re-run the affected checks and return to this gate.
+- [ ] Record the user's explicit approval here before continuing.
+
+### 12. Pattern review and docs reconciliation (blocking)
+
+A final back-and-forth with the user after the work is done. The point is the patterns that actually emerged while building the first observer, which future observers will follow.
+
+- [ ] Write up the patterns that emerged in practice: hierarchy traversal and the probe abstraction, dwell and reference counting, session-storage reconciliation under MV3 worker termination, caching and fetch limits, best-effort reporting when the service is down, and the observer/service boundary. Include anything the plan got wrong or that worked out differently than expected.
+- [ ] Discuss that write-up with the user and agree which parts are durable product or architecture behavior versus incidental to Chrome.
+- [ ] Update `ARCHITECTURE/external-observers.md` with the agreed architectural patterns; keep it terse and noun-based per `AGENTS.md`.
+- [ ] Update `PRODUCT/README.md` ("How observation works") where the agreed patterns change or sharpen the product-level description, so later observers inherit them.
+- [ ] Reconcile any other architecture docs the work touched, notably the environment service boundary.
+- [ ] Move genuinely deferred findings into `external-observers-future`; do not let them vanish into this write-up.
+- [ ] Get the user's confirmation that the docs capture the patterns before merging.
+
 ### Wrap-up
 
 - [ ] Sync current main, resolve conflicts, and repeat relevant validation.
 - [ ] Record outcome and evidence in main; update shared task state/artifacts.
-- [ ] Merge locally when ready. No remote push.
+- [ ] Merge locally only after both the section 11 show-me approval and the section 12 docs confirmation. No remote push.
 - [ ] Clean up worktree.
 
 ## Blockers (only when truly blocked)

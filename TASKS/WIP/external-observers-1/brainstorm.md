@@ -7,6 +7,8 @@ Status: planning; no implementation authorized.
 
 Orchestrator: gather initial details, inspect relevant code, and append numbered Q&A rounds at the end. User: answer questions inline. Preserve prior rounds, user wording, and unresolved concerns; a messy chronological record is fine. Continue until both parties agree implementation can proceed in isolation, then populate todos.md.
 
+**Terminology note.** A separate task, [artifact-rename](../../KANBAN/artifact-rename.md), renames the repository service to the **artifact service** across code and docs. Where rounds below say "repository service", read "artifact service"; the recorded wording is left as written. Expect this to surface in merge conflicts if the two tasks overlap.
+
 ## Initial user details
 
 User instruction: start with the Chrome observer as the first external observer, using the existing `external-observers-1` and `external-observers-future` cards, and get rolling.

@@ -39,6 +39,13 @@ Unpacked Manifest V3 Chrome extension in `observers/chrome/`, plain TypeScript, 
 - Diagnostics expose no page content, capability content, or metadata.
 - Service tests, typecheck, and build stay green; extension typecheck and build green.
 
+## Blocking gates before merge
+
+Both gates come after the worker's own checks and product QA are complete. Neither may be self-certified.
+
+1. **User show-me QA.** The worker stops and hands the running product to the user to drive directly, with a walkthrough and the evidence from its own QA. Merge waits on explicit user approval.
+2. **Pattern review and docs reconciliation.** A final back-and-forth on the patterns that actually emerged building the first observer, followed by updates to `ARCHITECTURE/external-observers.md` and the product-level observation model in `PRODUCT/README.md`, so later observers inherit them. Genuinely deferred findings go to [external-observers-future](external-observers-future.md).
+
 ## Known limitation
 
 Chrome quitting or crashing sends no deactivation, so affected environments stay active until the service restarts. The service-side inactivity timeout is deferred to [environment-service-future](environment-service-future.md).
