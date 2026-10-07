@@ -1,6 +1,6 @@
 # External observers
 
-Observers identify environments and report activations/deactivations through the common environment API. Reports identify the environment and can include capabilities, reminders, and metadata; environment identity is independent of the observer. Observers do not own durable repository content or approval decisions.
+Observers identify environments and report activations/deactivations through the common environment API. Reports identify the environment and can include capabilities, reminders, and metadata; environment identity is independent of the observer. Observers do not own durable artifact storage or approval decisions.
 
 ## Nested observation
 

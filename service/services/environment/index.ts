@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger } from 'fastify';
-import { SavedArtifacts } from '../repository/index.js';
+import { SavedArtifacts } from '../artifact/index.js';
 import { activation, skillData } from './validation.js';
 import { MaterializedFiles } from './files.js';
 

@@ -1,0 +1,41 @@
+# Vocabulary
+
+The shared terms used across Rook's product and architecture documentation. One spelling per concept.
+
+## Environments
+
+**Environment** — a surface the user is actually working in: a web page, an application, a project, a document. Environments are what Rook observes, remembers, and makes available to agents.
+
+**Environment identity** — the name of an environment, derived from what it is rather than from what noticed it. Two observers seeing the same thing report the same identity. Web environments are `web:<normalized URL>`; Mac environments are `mac:<application>`.
+
+**Environment hierarchy** — environments nest. A site, a project inside it, and a document inside that are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment; ancestor levels become environments only when they carry artifacts of their own.
+
+**Activation / deactivation** — an environment activates once the user has settled on it and deactivates once they have left. Active environments are the set Rook currently considers present.
+
+## Artifacts
+
+**Artifact** — anything attached to an environment. The umbrella term covering capabilities, reminders, and metadata.
+
+**Capability** — an artifact an agent can put to work: an agent skill, an `llms.txt` file, an MCP server, an A2A agent card, or another agent.
+
+**Reminder** — notes carried along with an environment. A to-do list, things worth remembering next time, standing instructions for working here.
+
+**Metadata** — descriptive facts about the environment itself, such as its URL, title, and icon.
+
+**Personal** and **public** artifacts — personal artifacts are authored by the user and editable by them; public artifacts are published by whoever owns the environment. Rook keeps the two separate: incoming public content never overwrites personal content.
+
+## Components
+
+**Observer** — discovers environments and their artifacts and reports them to Rook. Observers discover; they do not decide what the findings mean or what an agent may use. Reporting is best-effort: if Rook is not running, observations are dropped rather than queued.
+
+**Environment service** — maintains the active environments, combines incoming artifacts with saved ones, and makes permitted capabilities available to agents.
+
+**Artifact service** — stores artifacts by environment, tracks versions of public content and the user's approval decisions, and supplies saved artifacts when an environment activates.
+
+**Rook client** — the browser views showing what Rook currently sees: active environments and their artifacts.
+
+## Runtime
+
+**`ROOK_HOME`** — the directory holding Rook's runtime state: the SQLite database, materialized capability and reminder files, and logs. Defaults to `~/.rook`.
+
+**`ROOK_PORT`** — the port the local service listens on. Defaults to `7665`.

@@ -9,7 +9,7 @@
 - Repeat for `-3`, `-4`, etc. Keep completed numbered cards and their outcomes; do not rename the future card into an iteration or discard its remaining ideas.
 - Future-card items are candidates, not implementation commitments. Agree scope, schemas, acceptance criteria, and product QA during each iteration's planning.
 
-Components: environment service, repository service, external observers, agent plugins, and Rook client. Cross-cutting tasks such as defining a demo remain separate.
+Components: environment service, artifact service, external observers, agent plugins, and Rook client. Cross-cutting tasks such as defining a demo remain separate.
 
 ## Layout and planning
 

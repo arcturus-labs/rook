@@ -41,5 +41,5 @@ Completed 2026-10-06 with user approval at both gates (first pass + revised UI).
 ## Related work
 
 - [Environment service — 1](environment-service-1.md)
-- [Repository service — 1](repository-service-1.md)
+- [Artifact service — 1](artifact-service-1.md)
 - [Demo — 1](demo-1.md) will choose the smallest sufficient feedback/permission surface, not require a complete standalone application.

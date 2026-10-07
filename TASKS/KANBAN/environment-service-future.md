@@ -20,7 +20,7 @@ Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
 ## Future candidates
 
 - Environment display names: every environment ID needs one; source undecided. Working assumption: observer-supplied `display_name` on activate (page title for web, app name for Mac), server fallback to environment ID. Decide update semantics on reactivation and whether deactivate clears it. Coordinate with the client's list/detail presentation.
-- Saved capabilities/reminders/metadata integration, delivered with [repository-service-1](repository-service-1.md).
+- Saved capabilities/reminders/metadata integration, delivered with [artifact-service-1](artifact-service-1.md).
 - Retained inactive environments/history; define scope with persistence work. Working direction: durably persist only environments with attached artifacts; artifact-less activations stay transient.
 - Multiple observer sources.
 - Additional capability types, including MCP server details.
@@ -35,7 +35,7 @@ Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
 
 - Present observer-supplied capabilities and reminders as an **environment offer**, not automatic acceptance.
 - User accepts or rejects use temporarily or permanently; temporary lifetime to define during that iteration.
-- Persist decisions through the repository layer into the database; coordinate with [repository-service-future](repository-service-future.md).
+- Persist decisions through the persistence layer into the database; coordinate with [artifact-service-future](artifact-service-future.md).
 - Hash the complete contents of each capability, including all files in a skill. Re-offer only changed items when new content arrives; unchanged approvals remain applicable. Define reminder identity/version handling alongside offers.
 - Coordinate approval visibility with [rook-client-future](rook-client-future.md).
 

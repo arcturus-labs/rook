@@ -32,7 +32,7 @@ Future work: [environment-service-future](environment-service-future.md).
 - Multiple agent skills and/or llms.txt; reminders behave like AGENTS.md. Expose files under `ROOK_HOME/{capabilities|reminders}`; no session/agent arguments. Use reversibly encoded environment folders and contained skill-file paths.
 - Listing returns capability summaries, full skill YAML headers, and filesystem locations. Get returns full capabilities, reminders, and metadata.
 - No capability/reminder edit or write endpoint. Activation can supply content; subsequent editing is a separate concern.
-- Real persistence replaces the earlier empty-stub-only scope. Coordinate this minimal database path with repository-service-1; advanced repository behavior, inactivity timeout, and environment offers remain separate work. Restart retains SQLite/files but clears active IDs. Inactive listing queries saved environments outside the active set; get supports any saved environment. Use reversible ID encoding for folders. Unified artifacts are keyed by environment/type/name/personal; observer writes are nonpersonal. Get returns reminders as an array of named text/path records.
+- Real persistence replaces the earlier empty-stub-only scope. Coordinate this minimal database path with artifact-service-1; advanced artifact-service behavior, inactivity timeout, and environment offers remain separate work. Restart retains SQLite/files but clears active IDs. Inactive listing queries saved environments outside the active set; get supports any saved environment. Use reversible ID encoding for folders. Unified artifacts are keyed by environment/type/name/personal; observer writes are public. Get returns reminders as an array of named text/path records.
 - Verify through automated tests and a running API walkthrough.
 
 ## Logging
@@ -48,7 +48,7 @@ Use Fastify's built-in Pino structured logging from the start. Cover startup/shu
 ## Related work
 
 - [External observers — 1](external-observers-1.md)
-- [Repository service — 1](repository-service-1.md)
+- [Artifact service — 1](artifact-service-1.md)
 - [Agent plugins — 1](agent-plugins-1.md)
 - [Rook client — 1](rook-client-1.md)
 - [Demo — 1](demo-1.md)
