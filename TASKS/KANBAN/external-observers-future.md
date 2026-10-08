@@ -26,4 +26,5 @@ Architecture: [External observers](../../ARCHITECTURE/external-observers.md).
 - Additional artifact probes beyond `llms.txt`: well-known agent files, A2A agent cards, `AGENTS.md`. Each is a new probe entry on the existing hierarchy traversal.
 - Observer-supplied reminders; iteration 1 deliberately sends none.
 - Encrypted or otherwise protected storage for artifacts fetched with user credentials, if the database ever leaves the local machine.
+- Scheme-less web identity (`web:stripe.com/x` rather than `web:https://stripe.com/x`): coordinate extension identity and tests, service seed fixtures, client test links, and existing SQLite environment/artifact rows plus capability paths. `environmentId()` already accepts it, but changing IDs in-place risks duplicates/orphans, and HTTP vs HTTPS collisions need a product decision before migration.
 - Packaged (non-unpacked) distribution of the Chrome extension.
