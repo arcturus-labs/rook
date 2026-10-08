@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
-const id = 'web:https://docs.example.test';
+const id = 'web:docs.example.test';
 const enc = encodeURIComponent(id);
 const envUrl = `/rook/client/environments/${enc}`;
 const run = (...args: string[]) => execFileSync(resolve('../scripts/run.sh'), args, { env: process.env, timeout: 90000 });
@@ -43,7 +43,7 @@ test('list, environment tables, every artifact page, safe accordions and direct 
   page.on('request', r => { if (r.url().includes('/rook/environments')) requests++; });
   await page.waitForTimeout(5600); expect(requests).toBe(0);
   await page.getByRole('link', { name: 'Environments', exact: true }).first().click();
-  await page.getByRole('link', { name: /web:https:\/\/empty\.example\.test/ }).click();
+  await page.getByRole('link', { name: /web:empty\.example\.test/ }).click();
   await expect(page.getByText('No capabilities')).toBeVisible();
   await expect(page.getByText('No reminders')).toBeVisible();
   await page.goto('/rook/client/environments/missing');

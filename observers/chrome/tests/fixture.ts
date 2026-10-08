@@ -8,6 +8,7 @@ export async function fixture() {
     if (path === '/project/no-file/llms.txt') { res.setHeader('content-type', 'text/plain'); res.end('# Project fixture capability\n'); return; }
     if (path === '/html/llms.txt') { res.setHeader('content-type', 'text/html'); res.end('<h1>Not a capability</h1>'); return; }
     if (path === '/redirect/llms.txt') { res.writeHead(302, { location: '/llms.txt' }); res.end(); return; }
+    if (path === '/project/no-file/notes.txt') { res.setHeader('content-type', 'text/plain'); res.end('Visible plain-text fixture, not an HTML page.\n'); return; }
     if (path === '/project/no-file/file.pdf') { res.setHeader('content-type', 'application/pdf'); res.end('%PDF-1.4 fixture'); return; }
     if (path === '/project/no-file/missing') { res.setHeader('content-type', 'text/html'); res.writeHead(404); res.end('<h1>Not found</h1>'); return; }
     if (path === '/project/no-file/doc' || path === '/project/no-file/other' || path === '/html/doc' || path === '/redirect/doc') {

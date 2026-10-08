@@ -1,1 +1,25 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Rook observer settings</title><style>body{font:16px system-ui;max-width:38rem;margin:2rem auto}label{display:block;margin:1rem 0}label small{display:block;color:#555}input,textarea{display:block;width:100%;font:inherit}input[type=checkbox]{width:auto;display:inline}#error,#status{color:#a00}</style><h1>Rook Chrome observer</h1><p id="status" role="status"></p><form id="settings"><label>Activation dwell (seconds, max 30)<small>Wait this long before reporting a focused page; zero reports immediately.</small><input name="activationDwell" type="number" min="0" step="0.1" required></label><label>Attention threshold (seconds, max 30)<small>Pages viewed for less than this are removed on leaving; longer views remain active.</small><input name="attentionThreshold" type="number" min="0" step="0.1" required></label><label><input name="credentials" type="checkbox"> Include site credentials in capability discovery<small>Send cookies with llms.txt requests; turning this off clears the capability cache.</small></label><label>Rook service port<small>Port for the local Rook service (default 7665).</small><input name="servicePort" type="number" min="1" max="65535" step="1" required></label><label>Capability cache TTL (seconds)<small>Reuse discovered capabilities and misses for up to one day.</small><input name="capabilityCacheTtl" type="number" min="0" max="86400" step="1" required></label><label>Denylist (one hostname or URL prefix per line)<small>Skip these sites in addition to any restrictions set in Chrome's site access controls.</small><textarea name="denylist" rows="5"></textarea></label><p id="error" role="alert"></p><button type="submit">Save settings</button></form><script type="module" src="dist/options.js"></script></html>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rook observer settings</title>
+<style>
+  body { margin:0; font:14px/1.45 ui-sans-serif,system-ui,sans-serif; background:#faf9fc; color:#2f263b; -webkit-font-smoothing:antialiased; }
+  .site { background:#f7f5ff; border-bottom:1px solid #e6e3ee; padding:9px 22px; display:flex; align-items:center; gap:9px; font-size:15px; font-weight:640; }
+  .site img { width:26px; height:26px; }
+  main { max-width:680px; padding:14px 22px 44px; margin:0 auto; }
+  h1 { font-size:20px; margin:12px 0 18px; }
+  .panel { background:#fff; border:1px solid #e6e3ee; border-radius:10px; padding:20px; box-shadow:0 1px 2px rgba(47,38,59,.04); }
+  label { display:block; margin-bottom:20px; font-size:13.5px; font-weight:600; }
+  label small { display:block; margin:4px 0 7px; color:#8a8398; font-size:12px; font-weight:400; }
+  input { display:block; width:100%; box-sizing:border-box; border:1px solid #e6e3ee; border-radius:6px; padding:8px 10px; font:inherit; color:#2f263b; background:#fcfbfe; }
+  input:focus-visible,button:focus-visible { outline:2px solid #8b5cf6; outline-offset:2px; }
+  button { background:#7c3aed; color:#fff; border:0; border-radius:6px; padding:8px 16px; font:inherit; cursor:pointer; }
+  button:hover { background:#6d28d9; }
+  #status { color:#6b6478; font-size:13px; }
+  #error { color:#7f1d1d; font-size:13px; }
+</style>
+<div class="site"><img src="icons/rook-32.png" alt="">Rook Chrome observer</div>
+<main><h1>Observer settings</h1><p id="status" role="status"></p><form id="settings" class="panel">
+<label>Activation dwell (seconds, max 30)<small>Wait this long before reporting a focused page; zero reports immediately.</small><input name="activationDwell" type="number" min="0" step="0.1" required></label>
+<label>Attention threshold (seconds, max 30)<small>Pages viewed for less than this are removed on leaving; longer views remain active.</small><input name="attentionThreshold" type="number" min="0" step="0.1" required></label>
+<label>Rook service port<small>Port for the local Rook service (default 7665).</small><input name="servicePort" type="number" min="1" max="65535" step="1" required></label>
+<label>Capability cache TTL (seconds)<small>Reuse discovered capabilities and misses for up to one day.</small><input name="capabilityCacheTtl" type="number" min="0" max="86400" step="1" required></label>
+<p id="error" role="alert"></p><button type="submit">Save settings</button></form></main><script type="module" src="dist/options.js"></script></html>

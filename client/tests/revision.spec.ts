@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Revision-round TDD spec: brand, density, name-based artifact routing.
 // Written BEFORE implementation; expected to FAIL against the first-pass build.
-const id = 'web:https://docs.example.test';
+const id = 'web:docs.example.test';
 const enc = encodeURIComponent(id);
 const envUrl = `/rook/client/environments/${enc}`;
 

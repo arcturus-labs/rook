@@ -1,3 +1,4 @@
+import { webId } from '../src/core.js';
 import { strict as assert } from 'node:assert';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -20,20 +21,20 @@ try {
   const second = fixture + '/project/no-file/other';
   const list = async () => (await (await fetch(`http://127.0.0.1:${port}/rook/environments`)).json()) as Record<string, unknown>;
   await page.goto(first);
-  await eventually(async () => 'web:' + first in await list());
+  await eventually(async () => webId(first) in await list());
   let active = await list();
-  assert.ok(['web:' + first, 'web:' + fixture, 'web:' + fixture + '/project/no-file'].every(id => id in active));
-  assert.ok(!('web:' + fixture + '/project' in active));
+  assert.ok([webId(first), webId(fixture), webId(fixture) + '/project/no-file'].every(id => id in active));
+  assert.ok(!(webId(fixture) + '/project' in active));
   const sibling = await browser.newPage();
   await sibling.goto(second);
-  await eventually(async () => 'web:' + second in await list());
+  await eventually(async () => webId(second) in await list());
   await page.close();
-  await eventually(async () => !('web:' + first in await list()));
-  assert.ok('web:' + fixture in await list());
+  await eventually(async () => !(webId(first) in await list()));
+  assert.ok(webId(fixture) in await list());
   const client = await browser.newPage();
   await client.goto(`http://127.0.0.1:${port}/rook/client/`);
   await client.screenshot({ path: join(evidence, 'client-list.png'), fullPage: true });
-  const detailUrl = `http://127.0.0.1:${port}/rook/client/environments/${encodeURIComponent('web:' + fixture)}`;
+  const detailUrl = `http://127.0.0.1:${port}/rook/client/environments/${encodeURIComponent(webId(fixture))}`;
   await client.goto(detailUrl);
   await client.screenshot({ path: join(evidence, 'client-detail.png'), fullPage: true });
   await client.goto(detailUrl + '/metadata');
@@ -44,8 +45,8 @@ try {
   // Public-site availability varies by network: an actual visit and capability assertion are required.
   const publicPage = await browser.newPage();
   await publicPage.goto('https://stripe.com/', { waitUntil: 'domcontentloaded', timeout: 20000 });
-  await eventually(async () => 'web:https://stripe.com' in await list());
-  const publicDetail = await (await fetch(`http://127.0.0.1:${port}/rook/environments/detail?environment_id=${encodeURIComponent('web:https://stripe.com')}`)).json() as { capabilities: { type: string }[] };
+  await eventually(async () => 'web:stripe.com' in await list());
+  const publicDetail = await (await fetch(`http://127.0.0.1:${port}/rook/environments/detail?environment_id=${encodeURIComponent('web:stripe.com')}`)).json() as { capabilities: { type: string }[] };
   assert.ok(publicDetail.capabilities.some(capability => capability.type === 'llms_txt'));
   await client.reload();
   await client.screenshot({ path: join(evidence, 'client-public.png'), fullPage: true });

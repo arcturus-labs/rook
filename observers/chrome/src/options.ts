@@ -7,13 +7,11 @@ async function render() {
   const stored = await chrome.storage.local.get(null);
   const settings = settingsFrom(stored);
   for (const name of names) (form.elements.namedItem(name) as HTMLInputElement).value = String(settings[name]);
-  (form.elements.namedItem('credentials') as HTMLInputElement).checked = settings.credentials;
-  (form.elements.namedItem('denylist') as HTMLTextAreaElement).value = settings.denylist.join('\n');
   status.textContent = stored.serviceUnreachable ? 'Rook service unreachable. Observations are dropped until the next browsing event.' : '';
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const values: Record<string, number | boolean | string[]> = {};
+  const values: Record<string, number> = {};
   for (const name of names) {
     const input = form.elements.namedItem(name) as HTMLInputElement;
     const number = Number(input.value);
@@ -24,8 +22,6 @@ form.addEventListener('submit', event => {
     }
     values[name] = number;
   }
-  values.credentials = (form.elements.namedItem('credentials') as HTMLInputElement).checked;
-  values.denylist = (form.elements.namedItem('denylist') as HTMLTextAreaElement).value.split('\n').map(line => line.trim()).filter(Boolean);
   error.textContent = '';
   void chrome.storage.local.set(values).then(() => { status.textContent = 'Settings saved.'; });
 });

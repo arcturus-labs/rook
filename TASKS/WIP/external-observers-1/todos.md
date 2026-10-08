@@ -116,6 +116,33 @@ Do all of these, re-run affected checks + own product QA, then return to the sec
 - [x] Size the scheme-less identity change (`web:stripe.com/...`): confirm `environmentId()` validation, stored-row/SQLite migration, client routes, seed data, and test updates across extension + service + client. Fold in if small; if it ripples, split to a follow-up task and record in `external-observers-future`. ~ Validation accepts arbitrary well-formed IDs, client routes encode them, but seeded IDs and service/client tests rely on scheme; existing SQLite environment/artifact IDs and on-disk paths require migration, HTTP/HTTPS collision policy unresolved. Deferred explicitly to future card.
 - [x] Docs: extension README gains the `<all_urls>` vs. denylist note; add a one-line description under every remaining options field; revisit the options-page connection-error banner only if reproducible from the real Options entry point. ~ README clarifies independent Chrome controls; all remaining fields described. Real extension options in Chromium e2e displayed status and inline validation without a connection banner.
 
+### 11b. Show-me round 2 findings fix-ups (blocking — see brainstorm Round 6)
+
+Round 6 was held directly in the previous worker's session; its turn was aborted mid-flight and it committed nothing. `HEAD` is `ae6b144`. The work below is **partially present as uncommitted working-tree changes made by that worker** — verify each item against the actual code rather than trusting this list.
+
+Already applied in the working tree (confirm, do not redo):
+
+- [ ] `attentionThreshold` default 10s → 5s (default, `bounded`, and test).
+- [ ] Denylist removed from `Settings`, `observable()` signature, options page, and `core.test.ts`.
+- [ ] Credentials setting removed from `Settings` and options page; `discovery.ts` now hardcodes `credentials: 'include'`; test updated.
+- [ ] `webId()` added to `core.ts` (strips `https?://`), wired through `worker.ts` and `e2e.test.ts`.
+- [ ] Fixture `/project/no-file/file.pdf` replaced with `/project/no-file/notes.txt` (`text/plain`).
+- [ ] `options.html` rewritten to repeat the client's CSS.
+- [ ] Extension icons re-rendered (4 PNGs).
+- [ ] Startup `reconcileServicePresence()` added to `worker.ts` as the observer-scoped stuck-presence fix.
+
+Not started or incomplete:
+
+- [ ] Finish scheme-less `web:` IDs. Scheme-ful IDs still appear in `observers/chrome/tests/product-qa.ts`, `observers/chrome/tests/e2e.test.ts`, `service/dev/seed.ts`, `client/tests/client.spec.ts`, `client/tests/revision.spec.ts`. The database may be discarded — including the so-called production database — so no migration is required.
+- [ ] Verify the stuck-presence fix actually clears the orphaned `web:stripe.com` entry against the running isolated service.
+- [ ] Fix and restart the fixture so `/html/doc` and `/redirect/doc` stop returning 404; confirm every fixture URL in the walkthrough actually serves.
+- [ ] Answer the user's open question: is there a good way to make the area around the Rook icon's circle transparent?
+- [ ] Run the full gate: extension tests, service tests, client tests, typecheck, build. None have been run since these changes.
+- [ ] Commit the work; nothing has been committed since `ae6b144`.
+- [ ] Produce the updated walkthrough the user asked for.
+
+Round 8 correction (supersedes the erroneous Round 7 identity interpretation): the user requires scheme-less IDs. Observer, seed, service/client tests, and product QA now use `web:host/path`. All successful loaded URLs, including text/PDF and cached or in-page navigations, activate; known HTTP failures and load errors do not. The fixture was restarted at the last URL in `.rook-demo/fixture.log`; all walkthrough URLs were checked. Icons have transparent exteriors and white circle interiors. Extension/service tests and typecheck/build, isolated client QA, fresh-site checks (example.com, LinkedIn, signed-out Google Docs redirect), and isolated product QA passed. Show-me service: `ROOK_HOME=/tmp/rook-observer-showme-47s9uM ROOK_PORT=17668`, client `/rook/client/`; evidence `/tmp/rook-observer-showme-47s9uM/evidence/`. Do not treat this as user show-me or pattern-review approval.
+
 ### 11. User show-me QA gate (blocking)
 
 Only after every check above is green and the worker's own product QA in section 9 is complete. The worker does not merge on the strength of its own QA alone.

@@ -4,7 +4,7 @@ import { defaults } from '../src/core.js';
 import { boundCache, probe, probeTimeoutMs } from '../src/discovery.js';
 import { fixture } from './fixture.js';
 
-test('parallel probes, credentials, hits/misses capability cache and fixed timeout', async () => {
+test('parallel probes include credentials, cache hits/misses and use a fixed timeout', async () => {
   const seen: {url: string; credentials: RequestCredentials; redirect: RequestRedirect}[] = [];
   const fetcher: typeof fetch = async (input, init) => {
     seen.push({ url: String(input), credentials: init?.credentials ?? 'same-origin', redirect: init?.redirect ?? 'follow' });
@@ -18,8 +18,6 @@ test('parallel probes, credentials, hits/misses capability cache and fixed timeo
   assert.equal(Object.keys(result.cache).length, 2);
   await probe(['https://test.local', 'https://test.local/a'], defaults, result.cache, fetcher);
   assert.equal(seen.length, 2, 'hit and miss both cached');
-  await probe(['https://test.local/a'], { ...defaults, credentials: false }, {}, fetcher);
-  assert.equal(seen[2].credentials, 'omit');
 });
 test('per-probe timeout drops errors rather than caching', async () => {
   const result = await probe(['https://test.local'], defaults, {}, async () => { throw new Error('unreachable'); });

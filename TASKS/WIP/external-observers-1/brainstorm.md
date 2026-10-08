@@ -219,3 +219,43 @@ UPDATE I think if there is a text document at that location, then we use it. If 
 7. Size the `web:` scheme-less identity change (item 9); fold in or split out.
 8. Docs: extension README (`<all_urls>` vs. denylist note, item 5); revisit options-page connection-error banner if reproducible (item 6).
 
+
+## Round 6 — second show-me, held directly in the worker's session (2026-10-08)
+
+Recorded from the worker's session transcript after the fact. This round happened as a direct user↔worker conversation rather than through the orchestrator, so nothing was captured here while it ran; the content below is recovered verbatim in substance from that exchange so it is not lost with the session.
+
+### Worker's concerns presented at the gate
+
+- **Presence accumulates.** A page viewed past the threshold stays active after the user leaves. No cap added: evicting an older page would contradict the requested behavior.
+- **Stripe already stuck active.** Service reports it; the reopened extension profile has no Stripe entry in saved presence. Consistent with session-state loss orphaning service presence. Safe fix needs observer-scoped service reconciliation, proposed only.
+- **An already-open tab needs a reload after extension reload.** The worker needs a new main-frame response to verify HTTP status and HTML MIME type; tab completion alone establishes neither.
+- **Scheme-less IDs deferred.** ID remains `web:https://stripe.com`; changing it needs stored-data migration and an HTTP/HTTPS collision decision.
+- **16px icon needs visual approval.** Worker chose the flat Rook head.
+
+### User's answers and new instructions
+
+1. **Eviction is not the observer's job.** The service can carry that logic; it is a separate detail, out of scope for this implementation. The rule stands: dwell for the required time → not deactivated; leave before it → deactivated.
+2. **Attention threshold default becomes 5 seconds**, not 10.
+3. **Fix the stuck Stripe presence by whatever reasonable means**, including modifying the server code if needed. If it turns out to be a big job, report back and it becomes a separate task.
+4. **No special handling for extension reloads.** Assume the extension is loaded once. Reloading is rare enough to be negligible, and is not worth added code complexity.
+5. **Implement scheme-less `web:` IDs.** The database may be blown away for this, including the so-called production database — none of the data is meaningful; this is all pre-public code. This reverses the Round 5 deferral, which was grounded entirely in migration cost.
+6. **Icon is acceptable.** Open question from the user, not a directive: is there a good way to make the area around the circle transparent?
+7. **Fixture is broken and must be fixed and restarted.** `/project/no-file/file.pdf`, `/html/doc`, and `/redirect/doc` all appear to 404, so those checks tested nothing. Replace the PDF example with an HTML file or similar. User suspects the fixture app was never restarted.
+8. **Options screen takes the client app's styling by repeating its CSS.** Explicitly no shared stylesheet or other clever cross-cutting mechanism yet.
+9. **Remove the denylist** from the options screen and from the code. This reverses the Round 4 decision that chose a user-editable denylist over an allowlist; `<all_urls>` remains in the manifest, so no in-extension site exclusion remains.
+10. **Remove the "Include site credentials in capability discovery" setting.** Probe credential behavior is no longer user-configurable.
+11. **Return with an updated walkthrough.**
+
+### Status when the session ended
+
+The worker began implementing immediately and did not commit: `HEAD` remained at `ae6b144` with the icons, `options.html`, `core.ts`, `discovery.ts`, `options.ts`, `worker.ts`, and all four test files modified in the working tree. Last file written was `observers/chrome/options.html` — options page restyled to match the client, with the credentials and denylist fields removed.
+
+## Round 7 — takeover assessment concerns (2026-10-08; awaiting user decisions)
+
+1. **Stuck-presence fix is unsafe.** Startup reconciliation deactivates *every* active `web:` ID missing from this extension's session state: it may erase another observer's presence and, after session-state loss, pages intentionally retained after a long view. The E2E test only proves it removes a synthetic stale Stripe ID. Without durable ownership, stale and retained presence cannot reliably be distinguished. **Choose:** observer-scoped service ownership/leases (recommended; medium-to-large, eligible for the separate task authorized in Round 6), or leave orphans until service restart (small, but Stripe remains unfixed). Do not ship blanket deactivation. A: Go ahead and deactivate even though you think it's unsafe. I'll deal with the repercussions later when it becomes obvious that it's a important thing.
+
+2. **Scheme-less IDs collide.** HTTP and HTTPS versions of a host/path become one ID, potentially combining different capabilities, metadata, or trust contexts. This is uncommon but real; discarding the database does not resolve it. **Choose:** intentionally merge and define which observation wins (smallest), encode scheme in the ID (small, but differs from the requested form), or define HTTP→HTTPS canonicalization (more work and site assumptions). A: I don't care remove the schemaless ids.
+
+3. **Privacy reversal.** With the denylist and credentials toggle removed, `<all_urls>` permits authenticated probes on sensitive/internal sites. Chrome's site-access controls remain, but no in-extension exclusion does. **Confirm** this is intentional; the README must stop recommending removed controls. A:I don't care. Remove the deny list. Here's what you do. Just make it so that if Chrome's site access controls have it so that permission is denied, just make that not error out. If for some reason this will always out then help me understand why, but I figure like we can do like a fallback, like, try to do the signed-in version, and if that errors, then do the fallback version.
+
+4. **Still incomplete.** Product-QA script, service seed, and client tests retain scheme-ful IDs; README retains old settings and PDF path. Restart/check all fixture URLs; inspect icon transparency. Extension/service tests (12 each) and extension/service/client typechecks/builds pass. Client tests require isolated `scripts/qa.sh`; live QA is outstanding. No Round 6 commit exists. Finish it

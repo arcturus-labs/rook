@@ -1,6 +1,6 @@
 export const examples = [
   {
-    environment_id: 'web:https://docs.example.test',
+    environment_id: 'web:docs.example.test',
     capabilities: [
       { type: 'skill', files: {
         'SKILL.md': '---\nname: documentation\ndescription: Explore example documentation\n---\nRead the reference before suggesting changes.',
@@ -16,7 +16,7 @@ export const examples = [
     'SKILL.md': '---\nname: notes\ndescription: Navigate a sample notebook\n---\nSummarize notes only when asked.',
     'references/conventions.md': '# Notebook conventions\nKeep private notes private.',
   } }], reminders: 'Ask before sharing notes.', metadata: { title: 'Example notebook', workspace: 'Demo' } },
-  { environment_id: 'web:https://empty.example.test', metadata: { title: 'An environment without capabilities' } },
+  { environment_id: 'web:empty.example.test', metadata: { title: 'An environment without capabilities' } },
 ];
 export async function seed(base: string) {
   for (const example of examples) {

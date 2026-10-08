@@ -29,7 +29,7 @@ export async function probe(levels: string[], settings: Settings, cache: Record<
     else {
       log('probe', 'attempt');
       try {
-        const response = await fetcher(url, { credentials: settings.credentials ? 'include' : 'omit', redirect: 'manual', signal: AbortSignal.timeout(probeTimeoutMs) });
+        const response = await fetcher(url, { credentials: 'include', redirect: 'manual', signal: AbortSignal.timeout(probeTimeoutMs) });
         capability = textDocument(response) ? definition.convert(await response.text()) : null;
         updated[url] = { capability, expires: Date.now() + settings.capabilityCacheTtl * 1000 };
         log('probe', capability ? 'hit' : 'miss');
