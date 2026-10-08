@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 4000
 created: 2026-10-01
 touched: 2026-10-06
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-01 | created -> todo"
+  - "2026-10-08 | todo -> in_progress"
 ---
 
 # External observers — 1
@@ -17,6 +18,10 @@ Future work: [external-observers-future](external-observers-future.md).
 Starter design: [External observers](../../ARCHITECTURE/external-observers.md). MVP needs discussion before implementation.
 
 Planning: agreed [brainstorm](../WIP/external-observers-1/brainstorm.md) and [execution plan](../WIP/external-observers-1/todos.md). Brainstorming complete; dispatch-ready.
+
+Worker: `worker` run 82dffe96 (model openai-codex/gpt-6-sol), dispatched 2026-10-08. Worktree `.worktrees/external-observers-1` on branch `external-observers-1`, base `ad0253a`.
+
+Round 2: `worker` run 08cb9c8a (model openai-codex/gpt-6-sol), dispatched 2026-10-08 for section 11a show-me findings fix-ups (brainstorm Round 5 + user UPDATEs).
 
 ## Agreed scope
 
