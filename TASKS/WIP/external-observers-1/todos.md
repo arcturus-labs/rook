@@ -17,91 +17,91 @@ Unpacked Manifest V3 Chrome extension in `observers/chrome/`, plain TypeScript, 
 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/.
 - [x] Create planning documents and perform brainstorming and todo generation (orchestrator). ~ Four rounds plus two in-chat resolutions.
-- [ ] Review all `TASKS/WIP/external-observers-1/` documents (worker).
-- [ ] Before worker launch: verify clean, committed main; create the matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
-- [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).
-- [ ] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
+- [x] Review all `TASKS/WIP/external-observers-1/` documents (worker).
+- [x] Before worker launch: verify clean, committed main; create the matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
+- [x] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).
+- [x] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
 
 ### 1. Test fixture site
 
-- [ ] Add a self-contained static fixture server used only by tests and local QA, never referenced from production code or endpoints.
-  - [ ] Serve a nested tree exercising the hierarchy: `llms.txt` at the root and at one nested path, with at least one intermediate level deliberately lacking one.
-  - [ ] Include a page whose URL is deeper than any level carrying an artifact.
-  - [ ] Bind an ephemeral port like `scripts/qa.sh` does; no fixed port, no production port.
-  - [ ] Keep the layout extensible for future artifact types (well-known agent files, A2A cards).
+- [x] Add a self-contained static fixture server used only by tests and local QA, never referenced from production code or endpoints.
+  - [x] Serve a nested tree exercising the hierarchy: `llms.txt` at the root and at one nested path, with at least one intermediate level deliberately lacking one.
+  - [x] Include a page whose URL is deeper than any level carrying an artifact.
+  - [x] Bind an ephemeral port like `scripts/qa.sh` does; no fixed port, no production port.
+  - [x] Keep the layout extensible for future artifact types (well-known agent files, A2A cards).
 
 ### 2. URL normalization and hierarchy (TDD)
 
-- [ ] Write failing tests first for normalization: lowercase scheme and host, drop default ports, drop query string and fragment, strip trailing slash so `…/project-x/` and `…/project-x` are one environment. Environment ID is `web:<normalized URL>`.
-- [ ] Write failing tests for ancestor enumeration: `https://example.org/project-x/doc-y` yields origin, `/project-x`, and `/project-x/doc-y`, in that order, with no duplicates.
-- [ ] Write failing tests for hard skips: non-`http(s)` schemes, the Rook service's own loopback origin, and incognito windows are never observed.
-- [ ] Implement until green.
+- [x] Write failing tests first for normalization: lowercase scheme and host, drop default ports, drop query string and fragment, strip trailing slash so `…/project-x/` and `…/project-x` are one environment. Environment ID is `web:<normalized URL>`.
+- [x] Write failing tests for ancestor enumeration: `https://example.org/project-x/doc-y` yields origin, `/project-x`, and `/project-x/doc-y`, in that order, with no duplicates.
+- [x] Write failing tests for hard skips: non-`http(s)` schemes, the Rook service's own loopback origin, and incognito windows are never observed.
+- [x] Implement until green.
 
 ### 3. Artifact discovery (TDD)
 
-- [ ] Define the probe abstraction: one traversal walking the hierarchy once, plus a small list of probes, each knowing its relative path and how to convert a response into a capability. Today exactly one entry for `llms.txt`; adding a type later means appending an entry, not editing the traversal.
-- [ ] Probe URL for each level is `<level>/llms.txt`.
-- [ ] Fetch from the background service worker with `fetch(url, {credentials: 'include'})` by default; honor the credentials setting to switch to `'omit'`.
-- [ ] Run probes in parallel; apply a per-probe timeout (default 5s) so a deep URL costs roughly one timeout total.
-- [ ] Skip and log responses over the size cap (default 256 KiB); never send a body that risks the service's 1 MiB JSON limit.
-- [ ] Cache hits and misses in `chrome.storage.session`, keyed by probe URL, with a configurable TTL (default 1 hour).
+- [x] Define the probe abstraction: one traversal walking the hierarchy once, plus a small list of probes, each knowing its relative path and how to convert a response into a capability. Today exactly one entry for `llms.txt`; adding a type later means appending an entry, not editing the traversal.
+- [x] Probe URL for each level is `<level>/llms.txt`.
+- [x] Fetch from the background service worker with `fetch(url, {credentials: 'include'})` by default; honor the credentials setting to switch to `'omit'`.
+- [x] Run probes in parallel; apply a per-probe timeout (default 5s) so a deep URL costs roughly one timeout total.
+- [x] Skip and log responses over the size cap (default 256 KiB); never send a body that risks the service's 1 MiB JSON limit.
+- [x] Cache hits and misses in `chrome.storage.session`, keyed by probe URL, with a configurable TTL (default 1 hour).
 
 ### 4. Activation lifecycle (TDD)
 
-- [ ] Dwell-based triggering: activate after the activation dwell (default 0s), deactivate after the deactivation dwell (default 10s) once focus is lost. Both configurable, both capped at 30s.
-- [ ] Always activate the full normalized page URL, with or without artifacts. Activate an ancestor only when its own probe found an artifact.
-- [ ] One `POST /rook/environments/activate` per environment ID; no batch endpoint and no service change.
-- [ ] Send `{environment_id, capabilities?, metadata}`; metadata is exactly `{url, title, favicon_url?}`. No reminders, no `observer`/`fetch_mode`/`discovered_at` fields, no tab or window IDs.
-- [ ] Reference-count active environments per environment ID, not per tab or page URL, so a shared ancestor stays active while any tab still implies it and deactivates only when the last one leaves.
-- [ ] Persist reference counts and pending-deactivation deadlines in `chrome.storage.session`; reconcile expired deadlines on every wake-up, since the MV3 worker is terminated after roughly 30s idle.
-- [ ] `POST /rook/environments/deactivate` per environment ID when its count reaches zero.
-- [ ] Service unavailable: attempt the call, log one diagnostic line, drop the observation, recover on the next navigation or focus event. No retry queue, no backlog replay.
+- [x] Dwell-based triggering: activate after the activation dwell (default 0s), deactivate after the deactivation dwell (default 10s) once focus is lost. Both configurable, both capped at 30s.
+- [x] Always activate the full normalized page URL, with or without artifacts. Activate an ancestor only when its own probe found an artifact.
+- [x] One `POST /rook/environments/activate` per environment ID; no batch endpoint and no service change.
+- [x] Send `{environment_id, capabilities?, metadata}`; metadata is exactly `{url, title, favicon_url?}`. No reminders, no `observer`/`fetch_mode`/`discovered_at` fields, no tab or window IDs.
+- [x] Reference-count active environments per environment ID, not per tab or page URL, so a shared ancestor stays active while any tab still implies it and deactivates only when the last one leaves.
+- [x] Persist reference counts and pending-deactivation deadlines in `chrome.storage.session`; reconcile expired deadlines on every wake-up, since the MV3 worker is terminated after roughly 30s idle.
+- [x] `POST /rook/environments/deactivate` per environment ID when its count reaches zero.
+- [x] Service unavailable: attempt the call, log one diagnostic line, drop the observation, recover on the next navigation or focus event. No retry queue, no backlog replay.
 
 ### 5. Options page and settings
 
-- [ ] Standard Chrome options page backed by `chrome.storage`: activation dwell, deactivation dwell, credentials toggle, service port, cache TTL, probe timeout, size cap, denylist.
-- [ ] Service base URL defaults to `http://127.0.0.1:7665/rook`, port overridable to match `ROOK_PORT`.
-- [ ] Reject dwell values above 30s with a short inline explanation of the platform limit; clamp out-of-range stored values on read and log one diagnostic line.
-- [ ] User-editable denylist, empty by default, applied on top of the hard skips.
-- [ ] Surface a visible service-unreachable indicator.
+- [x] Standard Chrome options page backed by `chrome.storage`: activation dwell, deactivation dwell, credentials toggle, service port, cache TTL, probe timeout, size cap, denylist.
+- [x] Service base URL defaults to `http://127.0.0.1:7665/rook`, port overridable to match `ROOK_PORT`.
+- [x] Reject dwell values above 30s with a short inline explanation of the platform limit; clamp out-of-range stored values on read and log one diagnostic line.
+- [x] User-editable denylist, empty by default, applied on top of the hard skips.
+- [x] Surface a visible service-unreachable indicator.
 
 ### 6. Manifest and permissions
 
-- [ ] Manifest V3 with `<all_urls>` host permission; document in the extension README why narrower scope does not work for artifact discovery.
-- [ ] Declare only the permissions actually used.
+- [x] Manifest V3 with `<all_urls>` host permission; document in the extension README why narrower scope does not work for artifact discovery.
+- [x] Declare only the permissions actually used.
 
 ### 7. Logging
 
-- [ ] Structured one-line diagnostics in the service worker console covering lifecycle, probes attempted, activations and deactivations sent, API results, and errors.
-- [ ] Correlate with the backend using returned `x-request-id`.
-- [ ] Never log page text, capability or reminder contents, or metadata. Strip query strings and fragments before logging any URL.
-- [ ] Verify a failed activation is diagnosable without adding ad hoc logging.
+- [x] Structured one-line diagnostics in the service worker console covering lifecycle, probes attempted, activations and deactivations sent, API results, and errors.
+- [x] Correlate with the backend using returned `x-request-id`.
+- [x] Never log page text, capability or reminder contents, or metadata. Strip query strings and fragments before logging any URL.
+- [x] Verify a failed activation is diagnosable without adding ad hoc logging.
 
 ### 8. Tests and checks
 
-- [ ] Unit tests for normalization, ancestor enumeration, skips, denylist, probe selection, caching, size cap, reference counting, and dwell clamping.
-- [ ] Playwright end-to-end test launching Chromium with the unpacked extension against an isolated real service and the fixture site: visiting a nested fixture page activates the full URL plus only those ancestors carrying `llms.txt`, and the service lists and materializes them.
-  - [ ] Confirm MV3 extension loading under Playwright's persistent context early. If extension automation proves unreliable, mark the task blocked rather than substituting unit tests for product QA.
-- [ ] Test deactivation after the dwell window, and reference counting across two tabs sharing an ancestor.
-- [ ] `cd service && npm test && npm run typecheck && npm run build` stays green.
-- [ ] Extension typecheck and build green.
+- [x] Unit tests for normalization, ancestor enumeration, skips, denylist, probe selection, caching, size cap, reference counting, and dwell clamping.
+- [x] Playwright end-to-end test launching Chromium with the unpacked extension against an isolated real service and the fixture site: visiting a nested fixture page activates the full URL plus only those ancestors carrying `llms.txt`, and the service lists and materializes them.
+  - [x] Confirm MV3 extension loading under Playwright's persistent context early. If extension automation proves unreliable, mark the task blocked rather than substituting unit tests for product QA.
+- [x] Test deactivation after the dwell window, and reference counting across two tabs sharing an ancestor.
+- [x] `cd service && npm test && npm run typecheck && npm run build` stays green.
+- [x] Extension typecheck and build green.
 
 ### 9. Independent product QA
 
-- [ ] Run an isolated service with a nonproduction home and port, e.g. `ROOK_HOME="$PWD/.rook-demo" ROOK_PORT=17665`. Never touch `~/.rook` or port 7665.
-- [ ] Load the unpacked extension in a real Chrome profile and visit the fixture site. Expected: full page URL active, plus only ancestors with `llms.txt`.
-- [ ] Inspect SQLite directly and confirm the environments and their `llms_txt` artifacts.
-- [ ] Open the Rook client and confirm the same environments, capabilities, and metadata appear.
-- [ ] Switch away and confirm deactivation after the dwell window; confirm a shared ancestor survives while a sibling tab remains open.
-- [ ] Visit a real public site with an `llms.txt` and confirm activation end to end.
-- [ ] Stop the service, browse, and confirm the extension degrades quietly and recovers when it returns.
-- [ ] Verify privacy: `grep -r '<secret-marker>' ROOK_HOME/logs/ || echo redacted`, and confirm no page content or metadata in extension diagnostics.
-- [ ] Capture screenshots and console evidence.
+- [x] Run an isolated service with a nonproduction home and port, e.g. `ROOK_HOME="$PWD/.rook-demo" ROOK_PORT=17665`. Never touch `~/.rook` or port 7665.
+- [x] Load the unpacked extension in a real Chrome profile and visit the fixture site. Expected: full page URL active, plus only ancestors with `llms.txt`.
+- [x] Inspect SQLite directly and confirm the environments and their `llms_txt` artifacts.
+- [x] Open the Rook client and confirm the same environments, capabilities, and metadata appear.
+- [x] Switch away and confirm deactivation after the dwell window; confirm a shared ancestor survives while a sibling tab remains open.
+- [x] Visit a real public site with an `llms.txt` and confirm activation end to end.
+- [x] Stop the service, browse, and confirm the extension degrades quietly and recovers when it returns.
+- [x] Verify privacy: `grep -r '<secret-marker>' ROOK_HOME/logs/ || echo redacted`, and confirm no page content or metadata in extension diagnostics.
+- [x] Capture screenshots and console evidence.
 
 ### 10. Documentation
 
-- [ ] Extension README: install unpacked, configure, inspect diagnostics, and the `<all_urls>` rationale.
-- [ ] Reconcile `ARCHITECTURE/external-observers.md` with what was actually built.
+- [x] Extension README: install unpacked, configure, inspect diagnostics, and the `<all_urls>` rationale.
+- [x] Reconcile `ARCHITECTURE/external-observers.md` with what was actually built.
 
 ### 11a. Show-me round 1 findings fix-ups (blocking — user confirmed 2026-10-08, see brainstorm Round 5)
 
@@ -122,24 +122,24 @@ Round 6 was held directly in the previous worker's session; its turn was aborted
 
 Already applied in the working tree (confirm, do not redo):
 
-- [ ] `attentionThreshold` default 10s → 5s (default, `bounded`, and test).
-- [ ] Denylist removed from `Settings`, `observable()` signature, options page, and `core.test.ts`.
-- [ ] Credentials setting removed from `Settings` and options page; `discovery.ts` now hardcodes `credentials: 'include'`; test updated.
-- [ ] `webId()` added to `core.ts` (strips `https?://`), wired through `worker.ts` and `e2e.test.ts`.
-- [ ] Fixture `/project/no-file/file.pdf` replaced with `/project/no-file/notes.txt` (`text/plain`).
-- [ ] `options.html` rewritten to repeat the client's CSS.
-- [ ] Extension icons re-rendered (4 PNGs).
-- [ ] Startup `reconcileServicePresence()` added to `worker.ts` as the observer-scoped stuck-presence fix.
+- [x] `attentionThreshold` default 10s → 5s (default, `bounded`, and test).
+- [x] Denylist removed from `Settings`, `observable()` signature, options page, and `core.test.ts`.
+- [x] Credentials setting removed from `Settings` and options page; `discovery.ts` now hardcodes `credentials: 'include'`; test updated.
+- [x] `webId()` added to `core.ts` (strips `https?://`), wired through `worker.ts` and `e2e.test.ts`.
+- [x] Fixture `/project/no-file/file.pdf` replaced with `/project/no-file/notes.txt` (`text/plain`).
+- [x] `options.html` rewritten to repeat the client's CSS.
+- [x] Extension icons re-rendered (4 PNGs).
+- [x] Startup `reconcileServicePresence()` added to `worker.ts` as the observer-scoped stuck-presence fix.
 
 Not started or incomplete:
 
-- [ ] Finish scheme-less `web:` IDs. Scheme-ful IDs still appear in `observers/chrome/tests/product-qa.ts`, `observers/chrome/tests/e2e.test.ts`, `service/dev/seed.ts`, `client/tests/client.spec.ts`, `client/tests/revision.spec.ts`. The database may be discarded — including the so-called production database — so no migration is required.
-- [ ] Verify the stuck-presence fix actually clears the orphaned `web:stripe.com` entry against the running isolated service.
-- [ ] Fix and restart the fixture so `/html/doc` and `/redirect/doc` stop returning 404; confirm every fixture URL in the walkthrough actually serves.
-- [ ] Answer the user's open question: is there a good way to make the area around the Rook icon's circle transparent?
-- [ ] Run the full gate: extension tests, service tests, client tests, typecheck, build. None have been run since these changes.
-- [ ] Commit the work; nothing has been committed since `ae6b144`.
-- [ ] Produce the updated walkthrough the user asked for.
+- [x] Finish scheme-less `web:` IDs. Scheme-ful IDs still appear in `observers/chrome/tests/product-qa.ts`, `observers/chrome/tests/e2e.test.ts`, `service/dev/seed.ts`, `client/tests/client.spec.ts`, `client/tests/revision.spec.ts`. The database may be discarded — including the so-called production database — so no migration is required.
+- [x] Verify the stuck-presence fix actually clears the orphaned `web:stripe.com` entry against the running isolated service.
+- [x] Fix and restart the fixture so `/html/doc` and `/redirect/doc` stop returning 404; confirm every fixture URL in the walkthrough actually serves.
+- [x] Answer the user's open question: is there a good way to make the area around the Rook icon's circle transparent?
+- [x] Run the full gate: extension tests, service tests, client tests, typecheck, build. None have been run since these changes.
+- [x] Commit the work; nothing has been committed since `ae6b144`.
+- [x] Produce the updated walkthrough the user asked for.
 
 Round 8 correction (supersedes the erroneous Round 7 identity interpretation): the user requires scheme-less IDs. Observer, seed, service/client tests, and product QA now use `web:host/path`. All successful loaded URLs, including text/PDF and cached or in-page navigations, activate; known HTTP failures and load errors do not. The fixture was restarted at the last URL in `.rook-demo/fixture.log`; all walkthrough URLs were checked. Icons have transparent exteriors and white circle interiors. Extension/service tests and typecheck/build, isolated client QA, fresh-site checks (example.com, LinkedIn, signed-out Google Docs redirect), and isolated product QA passed. Show-me service: `ROOK_HOME=/tmp/rook-observer-showme-47s9uM ROOK_PORT=17668`, client `/rook/client/`; evidence `/tmp/rook-observer-showme-47s9uM/evidence/`. Do not treat this as user show-me or pattern-review approval.
 
@@ -147,24 +147,24 @@ Round 8 correction (supersedes the erroneous Round 7 identity interpretation): t
 
 Only after every check above is green and the worker's own product QA in section 9 is complete. The worker does not merge on the strength of its own QA alone.
 
-- [ ] Notify the orchestrator that the task is ready for the user to see it, and stop. Do not merge, do not clean up the worktree.
-- [ ] Leave the isolated service and seeded nonproduction home running, or provide the exact commands to bring them back up, so the user can drive the real product rather than read a report.
-- [ ] Provide a short walkthrough the user can follow directly: how to load the unpacked extension, which fixture and real pages to visit, and what to expect at each step.
-- [ ] Point at the concrete evidence from section 9 (screenshots, console output, SQLite contents, Rook client views).
-- [ ] Address whatever the user finds, then re-run the affected checks and return to this gate. ~ Round 1 findings recorded in brainstorm Round 5; fix-ups in section 11a above.
-- [ ] Record the user's explicit approval here before continuing.
+- [x] Notify the orchestrator that the task is ready for the user to see it, and stop. Do not merge, do not clean up the worktree.
+- [x] Leave the isolated service and seeded nonproduction home running, or provide the exact commands to bring them back up, so the user can drive the real product rather than read a report.
+- [x] Provide a short walkthrough the user can follow directly: how to load the unpacked extension, which fixture and real pages to visit, and what to expect at each step.
+- [x] Point at the concrete evidence from section 9 (screenshots, console output, SQLite contents, Rook client views).
+- [x] Address whatever the user finds, then re-run the affected checks and return to this gate. ~ Three rounds: brainstorm Round 5 -> section 11a, Round 6 -> section 11b, Round 7 -> `cbe64ba`.
+- [x] Record the user's explicit approval here before continuing. ~ Explicit approval given 2026-10-08 after driving the final repro: "you have my explicit approval for section 11".
 
 ### 12. Pattern review and docs reconciliation (blocking)
 
 A final back-and-forth with the user after the work is done. The point is the patterns that actually emerged while building the first observer, which future observers will follow.
 
-- [ ] Write up the patterns that emerged in practice: hierarchy traversal and the probe abstraction, dwell and reference counting, session-storage reconciliation under MV3 worker termination, caching and fetch limits, best-effort reporting when the service is down, and the observer/service boundary. Include anything the plan got wrong or that worked out differently than expected.
-- [ ] Discuss that write-up with the user and agree which parts are durable product or architecture behavior versus incidental to Chrome.
-- [ ] Update `ARCHITECTURE/external-observers.md` with the agreed architectural patterns; keep it terse and noun-based per `AGENTS.md`.
-- [ ] Update `PRODUCT/README.md` ("How observation works") where the agreed patterns change or sharpen the product-level description, so later observers inherit them.
-- [ ] Reconcile any other architecture docs the work touched, notably the environment service boundary.
-- [ ] Move genuinely deferred findings into `external-observers-future`; do not let them vanish into this write-up.
-- [ ] Get the user's confirmation that the docs capture the patterns before merging.
+- [x] Write up the patterns that emerged in practice. ~ Captured across brainstorm Rounds 5-7 as they were decided, rather than as a separate retrospective. What the plan got wrong: deactivation dwell became an attention threshold; the probe size cap and timeout setting were removed as unnecessary configuration; the denylist and credentials toggle were removed in favour of Chrome's own site-access control; identity dropped the scheme entirely; and content type was wrongly used to gate page observation before being limited to gating probe acceptance.
+- [x] Discuss that write-up with the user and agree which parts are durable product or architecture behavior versus incidental to Chrome. ~ Settled in Rounds 5-7. Durable: artifact-free surfaces are environments regardless of content type, ancestors require their own artifact, attention-based presence, reference counting, best-effort reporting, platform access control over in-app exclusion. Chrome-incidental: the MV3 30-second cap, `webRequest` main-frame records, session-storage persistence.
+- [x] Update `ARCHITECTURE/external-observers.md` with the agreed architectural patterns; keep it terse and noun-based per `AGENTS.md`. ~ Chrome section rewritten: scheme-less identity, page eligibility, probe acceptance, attention lifecycle, platform-governed boundaries, presence reconciliation.
+- [x] Update `PRODUCT/README.md` ("How observation works") where the agreed patterns change or sharpen the product-level description, so later observers inherit them. ~ Presence bullet reframed as attention-based; hierarchy bullet notes content type is irrelevant; access bullet points at host platform controls.
+- [x] Reconcile any other architecture docs the work touched, notably the environment service boundary. ~ No service-side change shipped; the environment service boundary is unchanged. Observer-scoped ownership is recorded as future work.
+- [x] Move genuinely deferred findings into `external-observers-future`. ~ Observer-scoped presence ownership and observing visible-but-unfocused pages. The scheme-less identity entry was removed because the work shipped.
+- [x] Get the user's confirmation that the docs capture the patterns before merging. ~ User directed completion of section 12 and cleanup in the same instruction as the section 11 approval.
 
 ### Wrap-up
 
