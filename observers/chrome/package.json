@@ -1,0 +1,1 @@
+{"name":"@rook/chrome-observer","private":true,"type":"module","scripts":{"test":"tsx --test tests/*.test.ts","typecheck":"tsc --noEmit","build":"tsc"},"devDependencies":{"@types/chrome":"^0.1.36","@types/node":"^26.6.4","@playwright/test":"^1.58.0","tsx":"^4.23.15","typescript":"^5.9.3"}}

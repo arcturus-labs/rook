@@ -8,17 +8,22 @@ Environment identities are often hierarchical. The observer activates the full n
 
 Observers reference-count active environments by environment ID rather than by surface, so an ancestor shared by several surfaces stays active until the last one leaves.
 
+Discovering an artifact is never a precondition for reporting the surface the user is actually on. Whether a surface carries artifacts determines only whether its ancestors are activated.
+
 ## Chrome observer behavior
 
-- **Identity:** `web:<normalized URL>`. Normalization lowercases scheme and host, drops default ports, query strings, and fragments, and strips the trailing slash, so `…/project-x/` and `…/project-x` are one environment.
+- **Identity:** `web:<host>/<path>`. The scheme is never part of the identity, so `http` and `https` for the same host and path are one environment. Normalization lowercases the host, drops default ports, query strings, and fragments, and strips the trailing slash, so `…/project-x/` and `…/project-x` are one environment.
 - **Hierarchy:** for `https://example.org/project-x/doc-y`, the levels are the origin, `/project-x`, and `/project-x/doc-y`. Each level is probed at `<level>/llms.txt`.
+- **Page eligibility:** the visited URL activates whatever its content type — HTML, plain text, and PDF all count as environments. A load that failed activates nothing. Eligibility comes from the main-frame request record: a completed tab whose recorded response was `2xx` or `304`, or for which no record exists because the navigation was served from cache or happened in-page. A pending or errored request is not eligible.
 - **Discovery:** a single traversal drives a list of probes, each owning its relative path and its conversion into a capability. Additional artifact types are added as probe entries. `llms_txt` is the only type currently implemented.
-- **Fetching:** the background service worker fetches with credentials included by default, so logged-in users discover what they can actually see; a setting switches to anonymous fetching. Probes run in parallel under a per-probe timeout, with a response size cap and a TTL cache covering both hits and misses.
-- **Lifecycle:** configurable activation and deactivation dwell times, capped at 30 seconds because Chrome terminates an idle Manifest V3 service worker after roughly that long. Reference counts and pending deactivations persist in session storage and are reconciled on each wake-up.
-- **Boundaries:** non-`http(s)` schemes, the Rook service's own loopback origin, and incognito windows are never observed; a user-editable denylist applies on top.
+- **Probe acceptance:** only a direct, non-redirected `2xx` response whose content type is `text/*` other than `text/html` becomes a capability. HTML served at a probe path, redirects, and errors yield nothing, so sign-in pages and soft 404s are not mistaken for artifacts.
+- **Fetching:** the background service worker always fetches with credentials included, so logged-in users discover what they can actually see. Probes run in parallel under a fixed timeout. Capability results are cached by probe URL, hits and misses alike, under a configurable TTL bounded by the session-storage budget.
+- **Lifecycle:** a surface activates as soon as it is observed. On leaving it, the observer compares how long it was focused against the attention threshold: shorter is a passing glance and is dropped, longer is retained and stays active. Both the activation dwell and the attention threshold are capped at 30 seconds because Chrome terminates an idle Manifest V3 service worker after roughly that long. Memberships persist in session storage.
+- **Boundaries:** non-`http(s)` schemes, the Rook service's own loopback origin, and incognito windows are never observed. Chrome's own per-site access control is authoritative: a host the user has not granted is skipped silently rather than probed. The extension holds no separate exclusion list.
+- **Presence reconciliation:** on startup and on service-port changes, the observer deactivates every active `web:` environment it does not currently hold a membership for. This clears presence orphaned by lost session state, and deliberately accepts that it also clears retained surfaces and any `web:` presence reported by another observer. Observer-scoped ownership in the service would remove that tradeoff.
 - **Degradation:** when the service is unreachable the observation is logged and dropped. There is no retry queue, because a stale activation is worse than a missing one.
 
-Chrome quitting or crashing sends no deactivation, leaving affected environments active until the service restarts. The planned service-side inactivity timeout addresses this.
+Chrome quitting or crashing sends no deactivation, leaving affected environments active until the service restarts or the observer next reconciles.
 
 ## Chrome observer
 

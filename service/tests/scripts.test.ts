@@ -36,7 +36,7 @@ test('managed lifecycle, repeat seed, isolation, stale records and production se
   await run('run.sh'); assert.equal(readFileSync(recordPath, 'utf8'), record);
   await run('seed.sh'); await run('seed.sh');
   const list = () => fetch(`http://127.0.0.1:${first.port}/rook/environments`).then(r => r.json());
-  assert.equal(Object.keys(await list()).length, 3);
+  assert.deepEqual(Object.keys(await list()).sort(), ['mac:example-notes', 'web:docs.example.test', 'web:empty.example.test']);
   await run('run.sh', second); await run('seed.sh', second);
   const secondRecord = readFileSync(join(second.home, 'run/instance.json'), 'utf8');
   writeFileSync(recordPath, secondRecord);
