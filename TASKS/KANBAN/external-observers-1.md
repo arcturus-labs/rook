@@ -1,27 +1,28 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 4000
 created: 2026-10-01
-touched: 2026-10-06
+touched: 2026-10-08
 source_issue: ""
 tags: []
 status_history:
   - "2026-10-01 | created -> todo"
   - "2026-10-08 | todo -> in_progress"
+  - "2026-10-08 | in_progress -> done"
 ---
 
 # External observers — 1
 
+Complete. Merged as `b354050`; branch and worktree removed. No remote push.
+
+- Commits: `ae6b144` implementation plus round 1 fixes, `cbe64ba` rounds 2 and 3 revisions, `0ef67be` docs reconciliation.
+- Extension 13/13, service 12/12, isolated client QA 12/12; typechecks and builds green on merged `main`.
+- Three show-me rounds driven by the user, with explicit approval recorded.
+
+Outcome and artifacts: [external-observers-1](../COMPLETE/external-observers-1/outcome.md).
 Future work: [external-observers-future](external-observers-future.md).
-
-Starter design: [External observers](../../ARCHITECTURE/external-observers.md). MVP needs discussion before implementation.
-
-Planning: agreed [brainstorm](../WIP/external-observers-1/brainstorm.md) and [execution plan](../WIP/external-observers-1/todos.md). Brainstorming complete; dispatch-ready.
-
-Worker: `worker` run 82dffe96 (model openai-codex/gpt-6-sol), dispatched 2026-10-08. Worktree `.worktrees/external-observers-1` on branch `external-observers-1`, base `ad0253a`.
-
-Round 2: `worker` run 08cb9c8a (model openai-codex/gpt-6-sol), dispatched 2026-10-08 for section 11a show-me findings fix-ups (brainstorm Round 5 + user UPDATEs).
+Architecture: [External observers](../../ARCHITECTURE/external-observers.md).
 
 ## Agreed scope
 
