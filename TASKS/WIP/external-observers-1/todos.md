@@ -103,6 +103,19 @@ Unpacked Manifest V3 Chrome extension in `observers/chrome/`, plain TypeScript, 
 - [ ] Extension README: install unpacked, configure, inspect diagnostics, and the `<all_urls>` rationale.
 - [ ] Reconcile `ARCHITECTURE/external-observers.md` with what was actually built.
 
+### 11a. Show-me round 1 findings fix-ups (blocking — user confirmed 2026-10-08, see brainstorm Round 5)
+
+Do all of these, re-run affected checks + own product QA, then return to the section 11 gate for a second show-me. Rationale lives in brainstorm Round 5 (including user UPDATEs); do not reopen settled decisions.
+
+- [ ] Skip failed/non-HTML page loads: do not observe or activate a URL whose own load failed (404, error surface, non-HTML document). Decide which `chrome.tabs` signals are reliable from the MV3 worker. Add fixture 404 page + non-HTML asset and pin with tests.
+- [ ] Extension icons: add Rook-head icons (worker's choice, flat `rook-head.svg` recommended for 16px legibility) at 16/32/48/128 from `client/src/assets/rook/`, wire `action.default_icon` + top-level `icons` in the manifest. User vetoes at next show-me if wrong.
+- [ ] Settings rework: probe timeout becomes a code constant (remove from `Settings` and options page); rename probe cache to capability cache with default TTL 1 day; remove `sizeCap` from `Settings` and options page (fetch whole body, rely on service rejection + `http_4xx`/`x-request-id` logging as the diagnostic; keep `boundCache`'s 4 MiB session-storage hygiene bound). Update all affected tests.
+- [ ] Probe acceptance: capture a body as `llms.txt` ONLY when the response is a text document at that location (text-ish `Content-Type`); 404, redirect, or non-text means no capability. Worker decides redirect handling and valid artifact MIME; add fixture HTML-at-`llms.txt` + redirecting cases.
+- [ ] Dwell semantics rework (replaces deactivation-dwell): activate immediately on focus (activation dwell stays, default 0s). On leaving a page, compare focused duration against the attention threshold (default 10s, configurable, still capped at 30s by MV3): focused SHORTER than threshold = drive-by, deactivate; focused LONGER = keep active indefinitely. Rename `deactivationDwell` to something attention-indicative (e.g. `attentionThreshold`). OPEN QUESTION — answer with reasoning and evidence, do not unilaterally add a cap: long-viewed pages never deactivate within a session, so the active set grows all day until Chrome quit/service restart. Acceptable, or is a cap (e.g. keep N most recent) needed?
+- [ ] Diagnose stuck `web:https://stripe.com` presence with console/log evidence (isolated service log + extension stored `reported` list). Propose (do not implement) a reconciliation fix; startup reconciliation against the service's active list touches the service API and is out of scope.
+- [ ] Size the scheme-less identity change (`web:stripe.com/...`): confirm `environmentId()` validation, stored-row/SQLite migration, client routes, seed data, and test updates across extension + service + client. Fold in if small; if it ripples, split to a follow-up task and record in `external-observers-future`.
+- [ ] Docs: extension README gains the `<all_urls>` vs. denylist note; add a one-line description under every remaining options field; revisit the options-page connection-error banner only if reproducible from the real Options entry point.
+
 ### 11. User show-me QA gate (blocking)
 
 Only after every check above is green and the worker's own product QA in section 9 is complete. The worker does not merge on the strength of its own QA alone.
@@ -111,7 +124,7 @@ Only after every check above is green and the worker's own product QA in section
 - [ ] Leave the isolated service and seeded nonproduction home running, or provide the exact commands to bring them back up, so the user can drive the real product rather than read a report.
 - [ ] Provide a short walkthrough the user can follow directly: how to load the unpacked extension, which fixture and real pages to visit, and what to expect at each step.
 - [ ] Point at the concrete evidence from section 9 (screenshots, console output, SQLite contents, Rook client views).
-- [ ] Address whatever the user finds, then re-run the affected checks and return to this gate.
+- [ ] Address whatever the user finds, then re-run the affected checks and return to this gate. ~ Round 1 findings recorded in brainstorm Round 5; fix-ups in section 11a above.
 - [ ] Record the user's explicit approval here before continuing.
 
 ### 12. Pattern review and docs reconciliation (blocking)

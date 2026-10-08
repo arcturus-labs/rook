@@ -151,3 +151,71 @@ Resolved:
 ## Brainstorming complete
 
 All rounds resolved; the user authorized moving to execution planning. Decisions are recorded above and in [todos.md](todos.md).
+
+## Round 5 — user show-me findings (2026-10-08, post-implementation)
+
+User drove the running product (extension loaded unpacked from the worktree, isolated service on port 17665) and reported ten observations. Orchestrator investigated each against the worktree code (`observers/chrome/src/`) and main-checkout service/client code. Disposition below; items marked AGREED are queued for the worker as fix-ups before the section 12 pattern review.
+
+### 1. AGREED — skip non-renderable surfaces (404s, non-pages)
+
+Today `worker.ts` `refresh()` probes every focused URL that passes `observable()`, including 404 pages, `data:`/PDF/downloads, and error surfaces — and still activates the full normalized URL even with zero artifact hits (`desired()` always keeps the last hierarchy level). Nothing checks `tab.status`, HTTP status, or content type. Fix direction: in `refresh()`, skip observation when the tab reports a failed load or a non-HTML document (e.g. check `chrome.tabs` status / `contentType` signals available to the worker, treat probe-level HTTP errors as absence rather than evidence), and do not activate a URL whose own load failed. Needs a worker decision on exactly which tab signals are reliable from an MV3 service worker; the fixture should gain a 404 page and a non-HTML asset to pin the behavior.
+
+### 2. AGREED — use the Rook logo; no "capital R" anywhere in this repo
+
+The client already uses the real logo (`client/src/App.tsx` imports `assets/rook/rook-logo-purple.svg`; no capital-R placeholder exists in client code). What the user saw is presumably the extension's toolbar button: `observers/chrome/manifest.json` declares no `action` icon and no `icons` block, so Chrome renders a default glyph. Fix: add extension icons derived from `client/src/assets/rook/` (likely `rook-head.svg` at 16/32/48/128) and wire `action.default_icon` + top-level `icons` in the manifest. Confirm with the user whether the gradient or flat head is preferred.
+
+### 3. EXPLAINED — probe cache and probe timeout
+
+Both were agreed in Round 3 Q3. **Probe timeout** (default 5s): each `llms.txt` fetch races an `AbortSignal.timeout`; probes for all hierarchy levels run in parallel, so a deep URL costs roughly one timeout total, and a slow level simply misses. **Probe cache** (default TTL 1h): probe results — hits *and* misses — are cached in `chrome.storage.session` keyed by probe URL (`<level>/llms.txt`), so revisiting a site within the hour does not re-fetch. Changing the credentials toggle clears the cache (auth can change what a URL returns). User asked for the explanation only; no change unless they want different defaults.
+
+UPDATE the user doesn't need to see a  
+probe time timeout as an option. so just keep that in the code. It's   
+not even a setting. And pro cache is not the right word. Just say      
+capability cache and definitely set it to a day because it's where     
+all the capabilities are going to be stored somewhere. 
+
+### 4. AGREED — remove the extension-side size cap
+
+Today `sizeCap` (default 256 KiB, max 262144) guards the service's 1 MiB JSON body limit: `discovery.ts` checks `content-length` and streams with an abort above the cap, logging `oversize`. Per the user, drop the cap entirely: fetch the whole body, POST it, and if the service rejects it, log the failure (`http_4xx` already flows through `send()`'s logging + `x-request-id` correlation) as the diagnostic. Remove the size-cap field from the options page and `Settings`; keep `boundCache`'s 4 MiB session-storage hygiene bound as-is (that one protects Chrome quota, not the service). Watch for pathological multi-MB `llms.txt` files bloating session storage via the cache — flag if observed.
+
+### 5. EXPLAINED — "This can read and change site data" is Chrome's, not ours
+
+That submenu comes from the `<all_urls>` host permission in the manifest: it lets the user restrict which sites the extension may run/probe on, per site. It is unrelated to our denylist — the two are independent layers (Chrome's per-site grant vs. our in-extension `observable()` denylist check). Our README already documents why `<all_urls>` is required (artifact discovery must probe arbitrary sites' `llms.txt`). Possible follow-up, not yet agreed: surface the relationship in the options page (e.g. a note that Chrome-level allowances and the Rook denylist both apply).
+
+### 6. EXPLAINED — the options page, field by field
+
+Screenshot shows the standard options form (`options.html`). Fields: **Activation dwell** (delay before a newly focused URL activates; default 0s) and **Deactivation dwell** (how long after losing focus a URL stays active; default 10s) — both capped at 30s by the MV3 lifetime constraint (Round 4 resolution), values above rejected inline. **Include site credentials** (whether `llms.txt` probes send cookies/auth; toggling clears the probe cache). **Rook service port** (which loopback port the extension POSTs activate/deactivate to; default 7665, demo uses 17665; also drives the loopback hard-skip in `observable()`). **Probe cache TTL** and **Probe timeout** (see item 3). **Maximum artifact size** (see item 4 — slated for removal). **Denylist** (one hostname or URL prefix per line, applied on top of the hard skips for non-http(s), the service's own loopback origin, and incognito). The red "Could not establish connection. Receiving end does not exist." banner is a page-side artifact of opening `options.html` directly / the worker not yet having the options listener — harmless, and worth a worker look only if it persists from the real Options entry point.
+
+UPDATE: just add short descriptions to all the options that remain. 
+
+### 7. INVESTIGATED — environments not staying active; likely the 10s deactivation dwell working as designed, but two suspects need worker confirmation
+
+Service side is innocent: `service/services/environment/index.ts` keeps an in-memory `active` set with no expiry — presence lasts until an explicit deactivate (or restart). So flapping comes from the extension. Prime suspect: normal behavior — the default deactivation dwell is 10s, so switching tabs/windows or losing focus deactivates 10s later by design. If the user saw faster churn, suspects are: (a) `refresh()` treats every `onUpdated`/focus event as `changed`, moving the previous tab's ids to a `leaving:*` key — rapid `changed` flapping during page load could reset presence; (b) `reconcile()` deactivates anything in `reported` but not in `wanted`, and `wanted` derives from session-storage presence that may have been dropped by MV3 worker termination. Worker to reproduce with the worker console open (`rook.chrome` JSON lines) and confirm whether observed churn matches the 10s dwell or is a presence-tracking bug.
+
+UPDATE We don't need a deactivation dwell as presented here. The idea was that we activate any website as soon as we see it, but deactivate it if people aren't actually really, really looking at it. For example, if I've got 400 tabs open in Chrome and I'm just like clicking randomly on the tabs. I'm gonna spend like a second there, and then if I don't spend any longer than that then I'm not really looking at the page. So the idea was not to deactivate 10 seconds after leaving the page. Rather, the idea was to deactivate if the page was looking at for only 10 seconds, if the page was looked at for 20 seconds and then I go to some other page, then I don't want to close the first page at 30 seconds, but I want to keep it around, so don't deactivate it. Make sure this makes sense. Tell me otherwise. Also, we probably need a different name than deactivate page, something that is indicative of how long we've dwelled on the page. Well requirement, I don't know. It's I don't know a good name yet.
+
+### 8. LIKELY BUG — `web:https://stripe.com` stuck active; worker to diagnose
+
+`stripe.com` was in the worker's own product QA (real-site activation check), so one plausible story is the worker's own visit left it active and nothing since deactivated it. But stickiness past new navigation deserves suspicion: `reconcile()` only deactivates ids in `state.reported`, and `reported`/`observations` live in `chrome.storage.session` — if the worker was reloaded, the extension updated, or session storage was cleared/evicted, the in-memory link between presence and reported ids breaks and the service-side `active` entry (which never expires, per item 7) orphans permanently. This is the same class as the accepted Chrome-quit limitation, but narrower: any session-storage loss orphans presence. Worker to check the isolated service log for the last activate/deactivate of that id and the extension's stored `reported` list, then propose a reconciliation fix (e.g. on startup, fetch the active list and deactivate ids the extension no longer holds — needs a worker proposal since activation/deactivation API shape is service-owned and currently out of scope).
+
+### 9. AGREED (pending worker feasibility check) — environment ids should drop the scheme: `web:stripe.com/x/y/z`
+
+Today `worker.ts` builds ids as `'web:' + level` where `level` is a full origin/URL (`https://stripe.com/x`), yielding `web:https://stripe.com/x/y/z`. The user wants `web:stripe.com/x/y/z`. This changes environment identity, so it touches the service's `environmentId()` validation (`service/services/environment/validation.ts`), stored ids/SQLite contents, the client routes, the seed data, and all extension tests — it is NOT extension-only despite looking that way. Queued as a proposed change for the worker to size: confirm validation regex accepts scheme-less `web:` ids, migrate/rename implications for existing rows, and test updates across extension + service + client. If sized small, fold into this task; if it ripples, split to a follow-up task.
+
+### 10. AGREED — don't capture redirect/HTML responses as `llms.txt`
+
+Today any HTTP 200 body becomes an `llms_txt` capability regardless of content type: Google's `https://docs.google.com/llms.txt` returns an HTML redirect page, which was stored verbatim as the capability text. Fix direction: only accept responses with a text-ish `Content-Type` (`text/plain`, `text/markdown`, maybe `text/*`), treat HTML (and non-2xx, already misses) as absence, and optionally follow same-origin redirects explicitly rather than relying on `fetch`'s default redirect-following (which turned a cross-host redirect into a captured body). `fetch` follows redirects by default, so the worker must decide: check `response.url`/content-type post-redirect, restrict to `redirect: 'manual'` or same-origin, and define what counts as a valid artifact MIME. Add fixture cases: an HTML-at-`llms.txt` page and a redirecting one.
+
+UPDATE I think if there is a text document at that location, then we use it. If there's a 404 or a redirect, then, or if it's not a text document, then we don't read it as an llms.txt
+
+### Queued worker fix-ups (CONFIRMED with user updates — dispatched 2026-10-08)
+
+1. Skip failed/non-HTML loads (item 1) + fixture 404/non-HTML cases.
+2. Extension icons from Rook logo assets (item 2); worker's choice, flat `rook-head.svg` recommended (reads at 16px); user vetoes at next show-me if wrong.
+3. Settings rework (items 3+4+6): probe timeout becomes a code constant (NOT a user setting); rename probe cache to **capability cache**, default TTL 1 day; remove `sizeCap` from `Settings` and the options page entirely (fetch whole body, rely on service rejection + `http_4xx` logging); add a one-line description under every remaining options field.
+4. Probe acceptance (item 10, per user update): use the body as `llms.txt` ONLY when the response is a text document at that location (text-ish `Content-Type`); 404, redirect, or non-text means no capability. Worker decides redirect handling (`redirect: 'manual'` vs. post-redirect content-type check) + fixture HTML/redirect cases.
+5. Dwell semantics rework (item 7, per user update — replaces deactivation-dwell): activate immediately on focus (activation dwell stays, default 0s); on leaving a page, compare focused duration against the attention threshold (default 10s, configurable, still capped at 30s by MV3): focused SHORTER than threshold = drive-by, deactivate; focused LONGER = keep active indefinitely (no deactivation on leave). Rename `deactivationDwell` to something attention-indicative (worker proposes, e.g. `attentionThreshold`/`minDwell`). OPEN QUESTION for worker to answer with evidence: long-viewed pages then never deactivate within a session, so the active set grows all day until Chrome quit/service restart — acceptable, or do we need a cap (e.g. keep N most recent)? Report reasoning, do not unilaterally add a cap.
+6. Diagnose stripe stickiness (item 8) with console/log evidence; propose reconciliation fix (startup reconciliation against the service's active list is service-API-touching and out of scope — proposal only).
+7. Size the `web:` scheme-less identity change (item 9); fold in or split out.
+8. Docs: extension README (`<all_urls>` vs. denylist note, item 5); revisit options-page connection-error banner if reproducible (item 6).
+
