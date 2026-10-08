@@ -29,8 +29,8 @@ Use the host/runtime's standard logging facilities from the start; no custom log
 
 ## Planning to-dos
 
-- [ ] Agree host, scope, exclusions, acceptance criteria, and actual-agent QA.
-- [ ] Create planning documents; populate todos only after the user declares brainstorming complete.
+- [x] Agree host, scope, exclusions, acceptance criteria, and actual-agent QA. ~ Round 1 questions appended to brainstorm; awaiting user answers.
+- [x] Create planning documents; populate todos only after the user declares brainstorming complete. ~ `TASKS/WIP/agent-plugins-1/brainstorm.md` + `todos.md` created; todos still template placeholders.
 - [ ] Carry deferred functionality and additional hosts into the future card.
 
 Related: [Environment service — 1](environment-service-1.md).
