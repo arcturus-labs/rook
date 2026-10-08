@@ -11,6 +11,27 @@ open http://127.0.0.1:17665/rook/client/
 scripts/run.sh stop
 ```
 
+## Chrome observer
+
+The Chrome extension reports the websites you visit to the service, along with any `llms.txt` capabilities it finds. Build it, then load it unpacked:
+
+```sh
+cd observers/chrome
+npm ci
+npm run build
+```
+
+1. Open `chrome://extensions` and turn on **Developer mode** (top right).
+2. Choose **Load unpacked** and select the `observers/chrome/` directory — the one containing `manifest.json`.
+3. Open **Details → Extension options** and set **Rook service port** to match the service you are running. The default, `7665`, matches the production default above; a demo on another port needs that port here instead.
+4. Start the service if it is not already running, then browse. Visited pages appear at <http://127.0.0.1:7665/rook/client/>.
+
+After changing extension source, run `npm run build` again and click **Reload** on the extension card; an already-open tab needs a reload before it is observed.
+
+The extension requests access to all sites, because an `llms.txt` can live at any origin and any path depth. Chrome's own per-site **This can read and change site data** control governs where it looks, and denied sites are skipped silently. It reads no page text or selections.
+
+See the [Chrome observer README](observers/chrome/README.md) for options, diagnostics, the local test fixture, and the full behavior description.
+
 [Scripts](scripts/README.md) · [Product](PRODUCT/README.md) · [Architecture](ARCHITECTURE/README.md)
 
 Checks: `cd service && npm ci && npm test && npm run typecheck && npm run build`;
