@@ -2,8 +2,9 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rook observer settings</title>
 <style>
   body { margin:0; font:14px/1.45 ui-sans-serif,system-ui,sans-serif; background:#faf9fc; color:#2f263b; -webkit-font-smoothing:antialiased; }
-  .site { background:#f7f5ff; border-bottom:1px solid #e6e3ee; padding:9px 22px; display:flex; align-items:center; gap:9px; font-size:15px; font-weight:640; }
-  .site img { width:26px; height:26px; }
+  .site { background:#f7f5ff; border-bottom:1px solid #e6e3ee; padding:9px 22px; display:flex; align-items:center; gap:9px; }
+  .site .logo { width:26px; height:26px; display:block; }
+  .site .brand { font-size:15px; font-weight:640; letter-spacing:-0.01em; color:#2f263b; display:flex; align-items:center; gap:9px; }
   main { max-width:680px; padding:14px 22px 44px; margin:0 auto; }
   h1 { font-size:20px; margin:12px 0 18px; }
   .panel { background:#fff; border:1px solid #e6e3ee; border-radius:10px; padding:20px; box-shadow:0 1px 2px rgba(47,38,59,.04); }
@@ -16,7 +17,7 @@
   #status { color:#6b6478; font-size:13px; }
   #error { color:#7f1d1d; font-size:13px; }
 </style>
-<div class="site"><img src="icons/rook-32.png" alt="">Rook Chrome observer</div>
+<div class="site"><span class="brand"><img class="logo" src="icons/rook-logo-purple.svg" alt="Rook"><span>Rook</span></span></div>
 <main><h1>Observer settings</h1><p id="status" role="status"></p><form id="settings" class="panel">
 <label>Activation dwell (seconds, max 30)<small>Wait this long before reporting a focused page; zero reports immediately.</small><input name="activationDwell" type="number" min="0" step="0.1" required></label>
 <label>Attention threshold (seconds, max 30)<small>Pages viewed for less than this are removed on leaving; longer views remain active.</small><input name="attentionThreshold" type="number" min="0" step="0.1" required></label>

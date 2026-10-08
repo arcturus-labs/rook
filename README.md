@@ -3,13 +3,12 @@
 Local environment service and read-only environment explorer. Node >=24 required.
 
 ```sh
-export ROOK_HOME="$PWD/.rook-demo" ROOK_PORT=17665
 scripts/run.sh
-scripts/seed.sh
-open http://127.0.0.1:17665/rook/client/
-# Later, with the same environment:
+open http://127.0.0.1:7665/rook/client/
 scripts/run.sh stop
 ```
+
+This uses the defaults: `~/.rook` and port `7665`. Tests and demos should use an isolated home and a nonproduction port instead.
 
 ## Chrome observer
 
