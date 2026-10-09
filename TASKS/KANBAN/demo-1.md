@@ -27,10 +27,10 @@ Baseline: `llms.txt`. Optional extension: discover well-known skills/agent files
 
 ## Component contributions
 
-- [Environment service — 1](environment-service-1.md): existing activation, persistence, listing/detail, and materialized-file slice. No change to its in-flight scope.
-- [External observers — 1](external-observers-1.md): Chrome extension detects the visited site, obtains llms.txt, and activates its environment.
+- [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md): existing activation, persistence, listing/detail, and materialized-file slice. No change to its in-flight scope.
+- [External observers — 1](../COMPLETE/external-observers-1/external-observers-1.md): Chrome extension detects the visited site, obtains llms.txt, and activates its environment.
 - [Artifact service — 1](artifact-service-1.md): build on the environment service's SQLite path; verify environment/artifact persistence and identify only genuinely missing artifact-service behavior.
-- [Rook client — 1](rook-client-1.md): show the active website and its capabilities through list/detail API calls.
+- [Rook client — 1](../COMPLETE/rook-client-1/rook-client-1.md): show the active website and its capabilities through list/detail API calls.
 - [Agent plugins — 1](agent-plugins-1.md): Pi integration/instructions for querying environments and reading/using returned capability files.
 
 ## Remaining planning

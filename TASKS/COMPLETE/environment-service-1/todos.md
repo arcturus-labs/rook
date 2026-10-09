@@ -1,6 +1,6 @@
 # Task execution: Environment service — 1
 
-Official task: [environment-service-1](../../KANBAN/environment-service-1.md)
+Official task: [environment-service-1](environment-service-1.md)
 Planning directory: `TASKS/WIP/environment-service-1/`
 Brainstorm: [brainstorm.md](brainstorm.md)
 Worker/session: unassigned

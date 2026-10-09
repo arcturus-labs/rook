@@ -20,9 +20,9 @@ Complete. Implementation branch merged as `2fcee26`; worker branch and worktree 
 - 9/9 tests, typecheck, build green; independent running-product QA recorded.
 - Review verdict: OK with notes; all five P2 fixes applied.
 
-Architecture: [Environment service](../../ARCHITECTURE/environment-service.md).
-Completed: [brainstorm](../COMPLETE/environment-service-1/brainstorm.md) · [todos](../COMPLETE/environment-service-1/todos.md) · [outcome](../COMPLETE/environment-service-1/outcome.md), including a hands-on server walkthrough.
-Future work: [environment-service-future](environment-service-future.md).
+Architecture: [Environment service](../../../ARCHITECTURE/environment-service.md).
+Completed: [brainstorm](brainstorm.md) · [todos](todos.md) · [outcome](outcome.md), including a hands-on server walkthrough.
+Future work backlog: [environment-service.md](../../../BACKLOG/environment-service.md).
 
 ## This iteration
 
@@ -37,7 +37,7 @@ Future work: [environment-service-future](environment-service-future.md).
 
 ## Logging
 
-Use Fastify's built-in Pino structured logging from the start. Cover startup/shutdown, request IDs, request results/timing, activation/deactivation, database and file operations, and errors with stack/context. Rotating structured JSON files under `ROOK_HOME/logs/`, configurable log level, and documented filtering commands; follow [shared logging guidance](../../ARCHITECTURE/logging.md). Do not log capability/reminder contents, arbitrary metadata, credentials, or sensitive URL query data. Verify a failed operation is diagnosable without adding ad hoc logs.
+Use Fastify's built-in Pino structured logging from the start. Cover startup/shutdown, request IDs, request results/timing, activation/deactivation, database and file operations, and errors with stack/context. Rotating structured JSON files under `ROOK_HOME/logs/`, configurable log level, and documented filtering commands; follow [shared logging guidance](../../../ARCHITECTURE/logging.md). Do not log capability/reminder contents, arbitrary metadata, credentials, or sensitive URL query data. Verify a failed operation is diagnosable without adding ad hoc logs.
 
 ## Planning to-dos
 

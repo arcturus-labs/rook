@@ -1,18 +1,6 @@
----
-type: task
-status: todo
-board_order: 13000
-created: 2026-10-06
-touched: 2026-10-06
-source_issue: ""
-tags: []
-status_history:
-  - "2026-10-06 | created -> todo"
----
+# Backlog — route hosting
 
-# Route hosting — future
-
-Standalone future exploration; no prerequisites. A single local server mounts independent apps under their own route prefixes (e.g. `/rook/*`, `/kanban/*`). Any number of sub-applications; Rook and the Kanban board are the first two examples, not the limit.
+Quick capture, not the official task system. Standalone future exploration; no prerequisites and no current iteration card yet. A single local server mounts independent apps under their own route prefixes (e.g. `/rook/*`, `/kanban/*`). Any number of sub-applications; Rook and the Kanban board are the first two examples, not the limit.
 
 ## Possibilities
 

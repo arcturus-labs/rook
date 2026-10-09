@@ -1,6 +1,6 @@
 # Brainstorm: External observers — 1 (Chrome)
 
-Official task: [external-observers-1](../../KANBAN/external-observers-1.md)
+Official task: [external-observers-1](external-observers-1.md)
 Planning directory: `TASKS/WIP/external-observers-1/`
 Execution plan: [todos.md](todos.md)
 Status: planning; no implementation authorized.

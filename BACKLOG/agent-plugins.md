@@ -1,0 +1,15 @@
+# Backlog — agent plugins
+
+Quick capture, not the official task system. Deferred ideas and requirements for agent plugins; see [agent-plugins-1](../TASKS/KANBAN/agent-plugins-1.md) and [Agent plugins](../ARCHITECTURE/agent-plugins.md). When an item is promoted, check it off and link/reference the official task.
+
+- [ ] Additional hosts beyond the first selected plugin.
+- [ ] Expanded Rook usage instructions as functionality grows.
+- [ ] Teach agents to author personal capabilities and reminders for a given environment by writing to its personal directory. Coordinate with [artifact-service.md](artifact-service.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
+- [ ] Host hooks presenting activations, deactivations, and state changes as user-message-like context, subject to host support and user authorization.
+
+## Hunter Phillips idea — session fork triage
+
+- Idea source: Hunter Phillips; recorded as an interesting direction, not an agreed design.
+- Alternative to feeding environment state directly into hooks: when an environment update appears, fork the current session. The fork inherits cached context and receives an added instruction to consider the updates and decide whether any require agent attention.
+- If attention is warranted, the fork repackages the relevant updates and sends them to the top-level agent; otherwise it stays quiet.
+- Open questions: which hosts support cheap forks, fork lifecycle/cleanup, what counts as attention-worthy, repackage format, and how this interacts with approval boundaries.

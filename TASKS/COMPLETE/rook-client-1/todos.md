@@ -1,6 +1,6 @@
 # Task execution: Rook client — 1
 
-Official task: [rook-client-1](../../KANBAN/rook-client-1.md)
+Official task: [rook-client-1](rook-client-1.md)
 Planning directory: `TASKS/WIP/rook-client-1/`
 Worker/session: implementation worker (Pi)
 Worktree: `.worktrees/rook-client-1` (orchestrator provisions before dispatch)

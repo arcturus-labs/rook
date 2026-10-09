@@ -1,6 +1,6 @@
 # Task execution: External observers — 1 (Chrome)
 
-Official task: `TASKS/KANBAN/external-observers-1.md`
+Official task: [external-observers-1](external-observers-1.md)
 Planning directory: `TASKS/WIP/external-observers-1/`
 Worker/session: <assigned identity>
 Worktree: `<repo>/.worktrees/external-observers-1` (provisioned by orchestrator)

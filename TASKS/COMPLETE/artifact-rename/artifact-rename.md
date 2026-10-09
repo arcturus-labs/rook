@@ -24,7 +24,7 @@ Complete. Implementation branch merged as `1e5f694`; worker branch and worktree 
 - Commit: `9a23d08`. 12/12 service tests, typecheck, and build green.
 - Harness note: executed by the orchestrator directly inside the provisioned worktree because no worker could be launched at the time. Branch isolation was preserved. Since resolved — the `subagent` tool surfaces a turn after `subagents_enable`, and children must be given an explicit non-`claude-bridge` model. See the dispatch constraint in `AGENTS.md`.
 
-Completed: [brainstorm](../COMPLETE/artifact-rename/brainstorm.md) · [todos](../COMPLETE/artifact-rename/todos.md).
+Completed: [brainstorm](brainstorm.md) · [todos](todos.md).
 
 ## Settled terminology
 

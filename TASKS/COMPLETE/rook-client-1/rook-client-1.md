@@ -13,13 +13,13 @@ status_history:
 
 # Rook client — 1
 
-Future work: [rook-client-future](rook-client-future.md).
+Future work backlog: [rook-client.md](../../../BACKLOG/rook-client.md).
 
 ## Demo contribution (from demo-1)
 
 Show the active website and its capabilities through list/detail API calls: list the active environment, open its detail, inspect capabilities/reminders/metadata. Read-only; ordering, search, approvals deferred.
 
-Architecture: [Rook client](../../ARCHITECTURE/rook-client.md). Brainstormed and implemented with four brainstorming rounds, TDD, Playwright QA, and user show-me approval at both gates; final plan and records in [Completion](#completion) below.
+Architecture: [Rook client](../../../ARCHITECTURE/rook-client.md). Brainstormed and implemented with four brainstorming rounds, TDD, Playwright QA, and user show-me approval at both gates; final plan and records in [Completion](#completion) below.
 
 Give the user a way to understand what Rook sees and does, inspect actual capability contents, and accept or reject capability access. Make relevant state-sharing and action permissions understandable without intruding on the user's existing application or agent experience. Automated safety review may help later but cannot guarantee safety or replace user authorization.
 
@@ -36,7 +36,7 @@ Use the selected UI platform's standard logging/error facilities from the start.
 
 ## Completion
 
-Completed 2026-10-06 with user approval at both gates (first pass + revised UI). Outcome, final brainstorm/todos, full evidence, and reference mockups: [TASKS/COMPLETE/rook-client-1/](../COMPLETE/rook-client-1/outcome.md).
+Completed 2026-10-06 with user approval at both gates (first pass + revised UI). Outcome, final brainstorm/todos, full evidence, and reference mockups: [this directory](outcome.md).
 
 ## Related work
 

@@ -12,7 +12,7 @@ status_history:
 
 # Artifact service — 1
 
-Future work: [artifact-service-future](artifact-service-future.md).
+Future work backlog: [artifact-service.md](../../BACKLOG/artifact-service.md).
 
 Starter design: [Artifact service](../../ARCHITECTURE/artifact-service.md). MVP needs discussion before implementation.
 
@@ -42,6 +42,6 @@ Use the backend's shared Pino logger, not a separate logging system. Cover artif
 
 ## Related work
 
-- [Environment service — 1](environment-service-1.md)
-- [Rook client — 1](rook-client-1.md)
+- [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md)
+- [Rook client — 1](../COMPLETE/rook-client-1/rook-client-1.md)
 - [Demo — 1](demo-1.md) can draw on the component MVP; demo selection does not block component planning.

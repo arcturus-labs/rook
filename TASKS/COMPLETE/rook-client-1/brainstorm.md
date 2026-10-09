@@ -1,6 +1,6 @@
 # Brainstorm: Rook client — 1
 
-Official task: [rook-client-1](../../KANBAN/rook-client-1.md)
+Official task: [rook-client-1](rook-client-1.md)
 Planning directory: `TASKS/WIP/rook-client-1/`
 Execution plan: [todos.md](todos.md)
 Status: brainstorming complete; execution plan authorized. Implementation not yet dispatched.

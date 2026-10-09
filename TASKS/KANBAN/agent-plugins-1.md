@@ -13,7 +13,7 @@ status_history:
 # Agent plugins — 1
 
 Architecture: [Agent plugins](../../ARCHITECTURE/agent-plugins.md).
-Future work: [agent-plugins-future](agent-plugins-future.md).
+Future work backlog: [agent-plugins.md](../../BACKLOG/agent-plugins.md).
 
 ## This iteration
 
@@ -33,4 +33,4 @@ Use the host/runtime's standard logging facilities from the start; no custom log
 - [x] Create planning documents; populate todos only after the user declares brainstorming complete. ~ `TASKS/WIP/agent-plugins-1/brainstorm.md` + `todos.md` created; todos still template placeholders.
 - [ ] Carry deferred functionality and additional hosts into the future card.
 
-Related: [Environment service — 1](environment-service-1.md).
+Related: [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md).
