@@ -1,9 +1,9 @@
 # Backlog — general
 
-Quick capture, not the official task system. Drop rough ideas here without interrupting work to create a fully specified official task. The orchestrator reviews this directory and can help promote selected items into official tasks. When an item is promoted, check it off and link/reference the official task.
+Quick capture, not the official task system. Drop rough ideas here without interrupting work to create a fully specified official task. The orchestrator reviews this directory and can help promote selected items into official tasks. When an item is promoted, delete it from this file once it is safely captured by the official task.
 
-- [ ] Create README for this repo.
-- [ ] Flesh out basic architecture (create directory structure and add basic details to the architecture directory files, including links to the implementation directories).
-- [ ] Add the ability to take state updates in the agent.
-- [ ] Add hooks that inject information into user messages.
-- [ ] Consider sticking all the code in a `src` dir.
+- Create README for this repo.
+- Flesh out basic architecture (create directory structure and add basic details to the architecture directory files, including links to the implementation directories).
+- Add the ability to take state updates in the agent.
+- Add hooks that inject information into user messages.
+- Consider sticking all the code in a `src` dir.

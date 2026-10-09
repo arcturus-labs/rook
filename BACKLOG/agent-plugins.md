@@ -1,11 +1,11 @@
 # Backlog — agent plugins
 
-Quick capture, not the official task system. Deferred ideas and requirements for agent plugins; see [agent-plugins-1](../TASKS/KANBAN/agent-plugins-1.md) and [Agent plugins](../ARCHITECTURE/agent-plugins.md). When an item is promoted, check it off and link/reference the official task.
+Quick capture, not the official task system. Deferred ideas and requirements for agent plugins; see [agent-plugins-1](../TASKS/KANBAN/agent-plugins-1.md) and [Agent plugins](../ARCHITECTURE/agent-plugins.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
 
-- [ ] Additional hosts beyond the first selected plugin.
-- [ ] Expanded Rook usage instructions as functionality grows.
-- [ ] Teach agents to author personal capabilities and reminders for a given environment by writing to its personal directory. Coordinate with [artifact-service.md](artifact-service.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
-- [ ] Host hooks presenting activations, deactivations, and state changes as user-message-like context, subject to host support and user authorization.
+- Additional hosts beyond the first selected plugin.
+- Expanded Rook usage instructions as functionality grows.
+- Teach agents to author personal capabilities and reminders for a given environment by writing to its personal directory. Coordinate with [artifact-service.md](artifact-service.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
+- Host hooks presenting activations, deactivations, and state changes as user-message-like context, subject to host support and user authorization.
 
 ## Hunter Phillips idea — session fork triage
 
