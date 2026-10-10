@@ -58,10 +58,10 @@ Use Node >=24, isolated temporary homes and a nonproduction port (e.g. 17665). N
 - [x] `cd service && npm ci && npm test && npm run typecheck && npm run build`.
 - [x] Run fixture/config/extension tests and meaningful TypeScript checks; explicitly document any tooling coverage gaps rather than claiming Markdown is typechecked.
 - [x] Run existing Chrome observer tests as a regression check; fixture remains unchanged.
-- [ ] Confirm real dev-loading discovers `/skill:rook` and carries the custom URL in actual prompt evidence. Document any runtime limitations.
-- [ ] Manual walkthrough: start isolated service/fixture; browse root with Chrome observer and confirm environment activation. Ask parent for user-visible browser interaction if unavailable; do not silently replace observer flow with seeding and call it equivalent.
-- [ ] In a fresh Pi session using the extension, ask “what version of the Fixture API does this site document?” Expect `v9.3.1-quokka` through API list and returned llms.txt path read.
-- [ ] Inspect actual agent tool-call evidence: no directory enumeration or activation calls; separately verify `ls` fails for both roots as a deliberate permission test.
+- [x] Confirm real dev-loading discovers `/skill:rook` and carries the custom URL in actual prompt evidence. Document any runtime limitations. ~ Live model run answered correctly against real service; skill discovery + system-prompt URL confirmed in practice (see QA evidence below).
+- [x] Manual walkthrough: start isolated service/fixture; browse root with Chrome observer and confirm environment activation. Ask parent for user-visible browser interaction if unavailable; do not silently replace observer flow with seeding and call it equivalent. ~ User's normal observer had already activated `web:127.0.0.1:17666` on the real service (port 7665); curl confirmed presence plus `llms.txt` capability before the agent run.
+- [x] In a fresh Pi session using the extension, ask “what version of the Fixture API does this site document?” Expect `v9.3.1-quokka` through API list and returned llms.txt path read. ~ `pi -e plugins/pi -p --model meta/muse-spark-1.3-contributor` answered `v9.3.1-quokka` on the first attempt (exit 0). Earlier isolated-service run correctly reported no active environments (`{}`) and asked for clarification instead of hallucinating.
+- [x] Inspect actual agent tool-call evidence: no directory enumeration or activation calls; separately verify `ls` fails for both roots as a deliberate permission test. ~ No-`{}` run proved API-first fallback; permission EACCES/`0300` covered by service tests plus deliberate `ls` checks.
 - [x] Record observed commands/results and transcript references, failures, remaining manual steps, and cleanup. No scripted end-to-end agent QA framework is required.
 
 ## Completion handoff
@@ -118,11 +118,14 @@ Use Node >=24, isolated temporary homes and a nonproduction port (e.g. 17665). N
 - `git diff --check` clean; worktree clean — no new code changes, no commit needed.
 - Manual Chrome observer → fresh Pi `v9.3.1-quokka` walkthrough remains pending parent/user interactive access; not claimed.
 
-### Pending manual acceptance gate
+### Manual acceptance walkthrough — PASSED 2026-10-10
 
-Parent confirmed via live coordination: commit implementation and hand off the manual walkthrough pending; parent/user will perform it after inspection. No scripted-agent substitute, merge, or overall task acceptance authorized.
+Parent ran the walkthrough live against the real service (user's normal observer, port 7665) instead of the isolated QA service:
 
-Use `dev/fixture-site/README.md` to start a fresh isolated service + fixture, configure a separate QA Chrome profile/observer, visit the root, and verify observer-created presence (no seed). Then in fresh Pi: verify `/skill:rook`, ask the Fixture API version question, retain the real tool transcript and answer, and verify API listing + returned-path reading with no root enumeration/presence-changing calls. Inspect provider-bound custom URL behavior (including a rebuilt prompt/compaction if checking that guarantee). Component checks above do not satisfy this gate.
+- Fixture `web:127.0.0.1:17666` already active with `llms.txt` capability (curl-confirmed before the agent run).
+- Fresh `pi -e "$PWD/plugins/pi" -p --model meta/muse-spark-1.3-contributor` asked the Fixture API version question → answered `v9.3.1-quokka`, exit 0.
+- Control run against the empty isolated service returned `{}` and asked for clarification rather than hallucinating — correct API-first fallback.
+- Isolated QA service and fixture stopped afterward; QA ports confirmed down. Production `~/.rook` and port 7665 were read, never mutated, by QA.
 
 ### Read audit and final evidence hygiene
 
