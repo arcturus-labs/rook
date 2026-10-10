@@ -48,7 +48,9 @@ No installer, packaging, settings edits, other hosts, event-delivery hooks, dire
 - Worker: async `worker`, run `d4e6e680-1bae-4d6e-98ea-80cb5dac66b5`.
 - Worktree: `.worktrees/pi-plugin-1`; branch: `pi-plugin-1`.
 - Base: `0336d2295bff83a220ba1230c056e8fecc9afb22`; main and worktree verified clean before launch.
-- Progress: implementation launched; tests and manual QA not yet reported. Worker updates its worktree checklist and sends checkpoints; parent owns this shared card and integration.
+- Progress: worker run failed on Codex usage limit after committing implementation (`59a6165`) plus a read-audit commit (`17223cc`). Component tests/evidence recorded in worktree todos; manual Chrome → fresh-Pi walkthrough explicitly pending. Worktree clean, main untouched.
+- Read audit (worker's final commit): it read software-factory SKILL.md, worker/how-we-build/QA/Pi-harness/task-management refs, the personal-skills SKILL, both original WIP docs, and the generated evidence files; reported no missed requirements. It never answered the live steer — quota killed it first.
+- Recovery: run is marked resumable, or relaunch with another model once quota recovers. No merge/integration until parent inspects and manual QA completes.
 - Mission: `a89a8ddb-ffa4-4ce3-9d6e-ae324addd684`.
 
 Related: [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md).
