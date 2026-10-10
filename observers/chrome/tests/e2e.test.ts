@@ -1,3 +1,4 @@
+import { removeTestHome } from '../../../service/tests/cleanup.js';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -95,7 +96,7 @@ test('unpacked MV3 observer activates hierarchy in real service and deactivates 
     await browser?.close();
     await service.close();
     await site.close();
-    await rm(home, { recursive: true, force: true });
+    removeTestHome(home);
     await rm(profile, { recursive: true, force: true });
   }
 });

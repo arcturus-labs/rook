@@ -18,11 +18,11 @@ export function buildApp(options: AppOptions) {
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
   const home = realpathSync(requestedHome);
   for (const name of ['capabilities', 'reminders', 'logs', 'rook.sqlite', 'rook.sqlite-wal', 'rook.sqlite-shm']) assertSafePath(home, join(home, name));
-  for (const directory of ['capabilities', 'reminders']) mkdirSync(join(home, directory), { recursive: true, mode: 0o700 });
+  const files = new MaterializedFiles(home);
   const logging = createLogger(home, options.logLevel ?? 'info', options.stdout ?? false, options.logSize, options.logMaxFiles);
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);
-  const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), new MaterializedFiles(home));
+  const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files);
   app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);
   const clientRoot = options.clientRoot ?? join(projectRoot, 'client/dist');

@@ -1,6 +1,7 @@
+import { removeTestHome } from './cleanup.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, realpathSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildApp } from '../app.js';
@@ -47,7 +48,7 @@ test('failed requests are correlatable by request id with redacted, useful diagn
     assert.equal(raw.includes('web:example.com'), false);
   } finally {
     try { await app.close(); } catch { /* already closed */ }
-    rmSync(home, { recursive: true, force: true });
+    removeTestHome(home);
   }
 });
 
@@ -69,6 +70,6 @@ test('rotating log files stay bounded under volume', async () => {
     for (const line of readLogs(home)) assert.doesNotThrow(() => JSON.parse(line));
   } finally {
     try { await app.close(); } catch { /* already closed */ }
-    rmSync(home, { recursive: true, force: true });
+    removeTestHome(home);
   }
 });

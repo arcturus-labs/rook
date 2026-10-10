@@ -1,3 +1,4 @@
+import { removeTestHome } from './cleanup.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -20,7 +21,7 @@ test('activate persists metadata through HTTP, business services and real SQLite
     assert.equal(db.prepare('SELECT content_json FROM artifacts WHERE type=? AND personal=0').get('metadata')!.content_json, '{"title":"Example"}');
     assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 1);
     db.close();
-  } finally { await app.close(); rmSync(home, { recursive: true, force: true }); }
+  } finally { await app.close(); removeTestHome(home); }
 });
 
 import { existsSync, readFileSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs';
@@ -29,7 +30,7 @@ import type { TestContext } from 'node:test';
 function fixture(t: TestContext, options = {}) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-test-')));
   const app = buildApp({ home, logLevel: 'silent', ...options });
-  t.after(async () => { await app.close(); rmSync(home, { recursive: true, force: true }); });
+  t.after(async () => { await app.close(); removeTestHome(home); });
   const post = (payload: unknown, route = 'activate') => app.inject({ method: 'POST', url: `/rook/environments/${route}`, payload: payload as object });
   const get = (id = 'web:a/b') => app.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`);
   return { home, app, post, get };
@@ -161,4 +162,64 @@ test('observer writes preserve and separately materialize seeded personal artifa
   for (const reminder of detail.reminders) assert.equal(readFileSync(reminder.path, 'utf8'), reminder.text);
   assert.equal(db.prepare('SELECT content_json FROM artifacts WHERE type=? AND personal=1').get('metadata')!.content_json, '{"private":true}');
   db.close();
+});
+
+import { chmodSync, readdirSync, statSync } from 'node:fs';
+
+test('materialized roots reject owner listings while API paths and lifecycle remain usable', async t => {
+  const { home, app, post, get } = fixture(t);
+  const roots = ['capabilities', 'reminders'].map(name => join(home, name));
+  const assertRoots = () => {
+    for (const root of roots) {
+      assert.equal(statSync(root).mode & 0o777, 0o300);
+      // Root can bypass DAC; all other runs must demonstrate actual EACCES.
+      if (process.getuid?.() !== 0) assert.throws(() => readdirSync(root), { code: 'EACCES' });
+    }
+  };
+  assertRoots();
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old' }), { type: 'llms_txt', text: 'Docs' }], reminders: 'Remember' })).statusCode, 204);
+  const checkPaths = async () => {
+    const listing = (await app.inject('/rook/environments')).json()['web:a/b'];
+    for (const capability of listing) {
+      if (capability.type === 'skill') {
+        assert.match(readFileSync(join(capability.path, 'SKILL.md'), 'utf8'), /name: a/);
+        assert.equal(statSync(capability.path).mode & 0o777, 0o700);
+        assert.ok(readdirSync(capability.path).includes('SKILL.md'));
+      } else assert.equal(readFileSync(capability.path, 'utf8'), 'Docs');
+    }
+    for (const reminder of (await get()).json().reminders) assert.equal(readFileSync(reminder.path, 'utf8'), reminder.text);
+    assertRoots();
+  };
+  await checkPaths();
+  assert.equal((await post({ environment_id: 'web:a/b' }, 'deactivate')).statusCode, 204);
+  assert.deepEqual((await app.inject('/rook/environments')).json(), {});
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })], reminders: 'Updated' })).statusCode, 204);
+  await checkPaths();
+  const path = (await get()).json().capabilities.find((c: any) => c.type === 'skill').path;
+  assert.equal(existsSync(join(path, 'old.md')), false);
+  assert.equal(readFileSync(join(path, 'new.md'), 'utf8'), 'new');
+  await app.close();
+  // Existing installations also acquire the restriction on startup.
+  roots.forEach(root => chmodSync(root, 0o700));
+  const restarted = buildApp({ home, logLevel: 'silent' });
+  try {
+    assertRoots();
+    assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
+    assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+    assert.equal(readFileSync(join(path, 'new.md'), 'utf8'), 'new');
+  } finally { await restarted.close(); }
+});
+
+test('startup rejects symlinked materialization roots without chmodding their targets', t => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-root-link-')));
+  t.after(() => removeTestHome(home));
+  const outside = join(home, 'outside');
+  mkdirSync(outside, { mode: 0o700 });
+  for (const name of ['capabilities', 'reminders']) {
+    const link = join(home, name);
+    symlinkSync(outside, link);
+    assert.throws(() => buildApp({ home, logLevel: 'silent' }), /Symlinks/);
+    assert.equal(statSync(outside).mode & 0o777, 0o700);
+    rmSync(link);
+  }
 });

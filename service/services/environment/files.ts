@@ -1,4 +1,4 @@
-import { lstatSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
@@ -24,7 +24,16 @@ function assertSafeTree(home: string, path: string) {
 }
 
 export class MaterializedFiles {
-  constructor(private home: string) {}
+  constructor(private home: string) {
+    for (const name of ['capabilities', 'reminders']) {
+      const root = join(home, name);
+      assertSafePath(home, root);
+      mkdirSync(root, { recursive: true, mode: 0o300 });
+      // Enforce on existing roots too. Owner write/traverse permits known-path
+      // materialization, but owner read (directory enumeration) is withheld.
+      chmodSync(root, 0o300);
+    }
+  }
   path(id: string, artifact: Artifact): string {
     const root = join(this.home, artifact.type === 'reminder' ? 'reminders' : 'capabilities', encodeId(id));
     const owner = artifact.personal ? join(root, 'personal') : root;

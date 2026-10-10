@@ -1,3 +1,4 @@
+import { restoreTestHomeListing } from './cleanup.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -20,7 +21,7 @@ test('managed lifecycle, repeat seed, isolation, stale records and production se
   const first = { home: join(root, 'first'), port: await port() };
   const second = { home: join(root, 'second'), port: await port() };
   const run = (script: string, instance = first, args: string[] = []) => exec(join(projectRoot, 'scripts', script), args, { env: { ...process.env, HOME: productionHome, ROOK_HOME: instance.home, ROOK_PORT: String(instance.port) }, timeout: 90000 });
-  t.after(async () => { for (const i of [first, second]) await run('run.sh', i, ['stop']).catch(() => {}); rmSync(root, { recursive: true, force: true }); });
+  t.after(async () => { for (const i of [first, second]) { await run('run.sh', i, ['stop']).catch(() => {}); restoreTestHomeListing(i.home); } rmSync(root, { recursive: true, force: true }); });
   for (const instance of [{ home: join(productionHome, 'x/../.rook'), port: first.port }, { home: join(productionHome, '.ROOK'), port: first.port }, { home: first.home, port: 7665 }]) {
     await assert.rejects(run('seed.sh', instance), /production/i);
   }
