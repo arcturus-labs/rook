@@ -66,6 +66,7 @@ Agents and the Rook client use this endpoint directly.
 - Environment directories use reversible encoding of the environment ID, not lossy slugs or hash suffixes.
 - Combine incoming capabilities, reminders, and metadata with their saved counterparts, preserving provenance and approval status.
 - Expose capabilities and reminders under `ROOK_HOME/{capabilities|reminders}` for agent filesystem access.
+- Materialized capability/reminder root directories use `0300` (owner write/traverse, no listing), enforced on new and existing roots at startup. Descendants retain `0700`; API-returned paths remain readable. Owner shell/Finder listings also fail. This is an accident barrier, not a same-user sandbox: the owner can change permissions. Disposable-home cleanup must restore owner read on these two roots before recursive removal; do not loosen them during normal operation. Symlinked roots are rejected before permission changes.
 - Deactivation removes active presence without deleting exposed capability or reminder files.
 - Restart retains database and files; the active set starts empty until observers reactivate environments.
 - SQLite is the source of truth; files are generated copies. Activation succeeds only after persistence and materialization succeed. Materialization failure retains saved data for retry and does not newly advertise an incomplete environment.

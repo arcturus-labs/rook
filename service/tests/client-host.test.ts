@@ -1,6 +1,7 @@
+import { removeTestHome } from './cleanup.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildApp } from '../app.js';
@@ -12,7 +13,7 @@ test('client deep links serve HTML; APIs and removed routes stay JSON 404; reque
   writeFileSync(join(clientRoot, 'index.html'), '<html>Rook client</html>');
   writeFileSync(join(clientRoot, 'assets/app.js'), 'console.info("startup")');
   const app = buildApp({ home, clientRoot, logLevel: 'silent' });
-  t.after(async () => { await app.close(); rmSync(home, { recursive: true, force: true }); });
+  t.after(async () => { await app.close(); removeTestHome(home); });
   for (const url of ['/rook/client/', '/rook/client/environments', '/rook/client/environments/web%3Ahttps%3A%2F%2Fexample.test/skills/example', '/rook/client/environments/web%3Ahttps%3A%2F%2Fexample.test/llms.txt', '/rook/client/environments/web%3Ahttps%3A%2F%2Fexample.test/reminders/AGENTS.md', '/rook/client/environments/web%3Ahttps%3A%2F%2Fexample.test/metadata']) {
     const response = await app.inject(url);
     assert.equal(response.statusCode, 200);

@@ -9,7 +9,7 @@
 - [`service/datastore/`](../service/datastore/): SQLite setup and migrations.
 - [`service/tests/`](../service/tests/): backend tests.
 - [`observers/chrome/`](../observers/chrome/) and [`observers/mac/`](../observers/mac/): external observers.
-- [`plugins/`](../plugins/): `claude-code/`, `claude-cowork/`, and `codex/` host plugins.
+- [`plugins/`](../plugins/): Pi integration and a shared Rook skill; other host directories are placeholders.
 - [`client/`](../client/): Rook client.
 - Layers: API adapters → business services → persistence repositories → shared SQLite data store.
 - Active environments live in memory; saved artifacts live in durable storage.
