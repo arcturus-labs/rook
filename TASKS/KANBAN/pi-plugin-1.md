@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 7000
 created: 2026-10-05
 touched: 2026-10-10
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-05 | created -> todo"
+  - "2026-10-10 | todo -> in_progress"
 ---
 
 # Pi plugin — 1
@@ -40,6 +41,14 @@ No installer, packaging, settings edits, other hosts, event-delivery hooks, dire
 - [x] Brainstorm finalized and execution checklist populated.
 - [x] Deferred hosts, hooks, and installers retained in component backlog.
 - [x] Async smoke test completed successfully (`70e526fd-9cbe-43f6-b0a6-502ddb2b7b9b`).
-- [ ] Commit planning, provision isolated worktree, and dispatch async worker.
+- [x] Commit planning, provision isolated worktree, and dispatch async worker.
+
+### Dispatch receipt
+
+- Worker: async `worker`, run `d4e6e680-1bae-4d6e-98ea-80cb5dac66b5`.
+- Worktree: `.worktrees/pi-plugin-1`; branch: `pi-plugin-1`.
+- Base: `0336d2295bff83a220ba1230c056e8fecc9afb22`; main and worktree verified clean before launch.
+- Progress: implementation launched; tests and manual QA not yet reported. Worker updates its worktree checklist and sends checkpoints; parent owns this shared card and integration.
+- Mission: `a89a8ddb-ffa4-4ce3-9d6e-ae324addd684`.
 
 Related: [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md).
