@@ -49,6 +49,6 @@ Use Fastify's built-in Pino structured logging from the start. Cover startup/shu
 
 - [External observers — 1](external-observers-1.md)
 - [Artifact service — 1](artifact-service-1.md)
-- [Agent plugins — 1](agent-plugins-1.md)
+- [Pi plugin — 1](../../KANBAN/pi-plugin-1.md)
 - [Rook client — 1](rook-client-1.md)
 - [Demo — 1](demo-1.md)

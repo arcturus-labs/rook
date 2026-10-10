@@ -1,0 +1,45 @@
+---
+type: task
+status: todo
+board_order: 7000
+created: 2026-10-05
+touched: 2026-10-10
+source_issue: ""
+tags: []
+status_history:
+  - "2026-10-05 | created -> todo"
+---
+
+# Pi plugin — 1
+
+Architecture: [Agent plugins](../../ARCHITECTURE/agent-plugins.md).
+Future work: [agent-plugins backlog](../../BACKLOG/agent-plugins.md).
+Planning: [brainstorm](../WIP/pi-plugin-1/brainstorm.md) and [execution checklist](../WIP/pi-plugin-1/todos.md).
+
+## Approved scope
+
+Thin Pi extension at `plugins/pi/` contributes a harness-neutral `plugins/skills/rook/` skill and the configured Rook service URL in the system prompt. Skill teaches API-driven active-environment discovery, capability and reminder reads, trust boundaries, and basic diagnostics. No dedicated tool or activation endpoints in the skill.
+
+Set only capability/reminder roots to `0300`: known-path reads work, directory listings fail for agents and the user alike. This is an accident barrier, not a sandbox. Add a separate `dev/fixture-site/` with browsable page and distinctive llms.txt for QA; leave Chrome test fixtures unchanged.
+
+No installer, packaging, settings edits, other hosts, event-delivery hooks, directory rename, or scripted end-to-end agent QA framework.
+
+## Acceptance and validation
+
+- Dev-load extension with `pi -e /absolute/path/to/plugins/pi`; shared skill is discovered.
+- URL matches service configuration precedence, including nonstandard ports and unrelated agent cwd; supported prompt contribution survives rebuilding without replacing other instructions.
+- Both roots reject listing, API-returned paths remain readable, and lifecycle/materialization/cleanup tests pass for existing and new roots.
+- Shared skill follows approved outline, covers reminders and authorization boundaries, and uses API rather than directory enumeration.
+- Service tests/typecheck/build, focused fixture/extension/config tests, and Chrome regression tests pass.
+- Agreed manual Chrome observer → Rook → fresh Pi walkthrough answers Fixture API version `v9.3.1-quokka` with tool-call evidence. Missing interactive access is explicitly pending, not a pass.
+- Host diagnostics and Rook request IDs make failures diagnosable; do not log private content or secrets.
+
+## Planning and dispatch
+
+- [x] Scope and `0300` consequences explicitly approved by user on 2026-10-10.
+- [x] Brainstorm finalized and execution checklist populated.
+- [x] Deferred hosts, hooks, and installers retained in component backlog.
+- [x] Async smoke test completed successfully (`70e526fd-9cbe-43f6-b0a6-502ddb2b7b9b`).
+- [ ] Commit planning, provision isolated worktree, and dispatch async worker.
+
+Related: [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md).

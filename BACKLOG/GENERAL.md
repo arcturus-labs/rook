@@ -7,3 +7,4 @@ Quick capture, not the official task system. Drop rough ideas here without inter
 - Add the ability to take state updates in the agent.
 - Add hooks that inject information into user messages.
 - Consider sticking all the code in a `src` dir.
+- Rename the `capabilities` directory to `artifacts` and put every agent-readable file in it, including reminder files, so there is one agent-readable root instead of two.

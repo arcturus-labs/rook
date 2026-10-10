@@ -1,6 +1,6 @@
 # Backlog — agent plugins
 
-Quick capture, not the official task system. Deferred ideas and requirements for agent plugins; see [agent-plugins-1](../TASKS/KANBAN/agent-plugins-1.md) and [Agent plugins](../ARCHITECTURE/agent-plugins.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
+Quick capture, not the official task system. Deferred ideas and requirements for agent plugins; see [pi-plugin-1](../TASKS/KANBAN/pi-plugin-1.md) and [Agent plugins](../ARCHITECTURE/agent-plugins.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
 
 - Additional hosts beyond the first selected plugin.
 - Expanded Rook usage instructions as functionality grows.
@@ -13,3 +13,4 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - Alternative to feeding environment state directly into hooks: when an environment update appears, fork the current session. The fork inherits cached context and receives an added instruction to consider the updates and decide whether any require agent attention.
 - If attention is warranted, the fork repackages the relevant updates and sends them to the top-level agent; otherwise it stays quiet.
 - Open questions: which hosts support cheap forks, fork lifecycle/cleanup, what counts as attention-worthy, repackage format, and how this interacts with approval boundaries.
+- Make official installers for all of the agent plug-ins. They should not only install the plug-in, but also ensure that Rook is set up properly and advise the user on installing the Chrome extension.
