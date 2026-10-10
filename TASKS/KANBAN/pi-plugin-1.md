@@ -50,7 +50,7 @@ No installer, packaging, settings edits, other hosts, event-delivery hooks, dire
 - Base: `0336d2295bff83a220ba1230c056e8fecc9afb22`; main and worktree verified clean before launch.
 - Progress: worker run failed on Codex usage limit after committing implementation (`59a6165`) plus a read-audit commit (`17223cc`). Component tests/evidence recorded in worktree todos; manual Chrome → fresh-Pi walkthrough explicitly pending. Worktree clean, main untouched.
 - Read audit (worker's final commit): it read software-factory SKILL.md, worker/how-we-build/QA/Pi-harness/task-management refs, the personal-skills SKILL, both original WIP docs, and the generated evidence files; reported no missed requirements. It never answered the live steer — quota killed it first.
-- Relaunch: async `worker` run `86340766-471b-43df-8735-a52727207767` on `meta/muse-spark-1.3-contributor:high`, same worktree/branch, continuing prior commits. No merge/integration until parent inspects and manual QA completes.
+- Relaunch `86340766-471b-43df-8735-a52727207767` (`meta/muse-spark-1.3-contributor:high`) completed: no code changes needed, re-validation evidence committed as `1726f6b`. Service 15/15, extension/fixture tests pass, Chrome 13/13, CLI discovery exit 0, diff-check clean, worktree clean. Manual Chrome → fresh-Pi walkthrough explicitly pending. No merge/integration until parent inspects and manual QA completes.
 - Mission: `a89a8ddb-ffa4-4ce3-9d6e-ae324addd684`.
 
 Related: [Environment service — 1](../COMPLETE/environment-service-1/environment-service-1.md).
