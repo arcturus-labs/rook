@@ -21,9 +21,9 @@
 test at tests/environments.test.ts:169:1
 ✖ materialized roots reject owner listings while API paths and lifecycle remain usable (3.616792ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-  
+
   448 !== 192
-  
+
       at assertRoots (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin-1/service/tests/environments.test.ts:174:14)
       at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin-1/service/tests/environments.test.ts:179:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
