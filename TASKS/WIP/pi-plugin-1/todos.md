@@ -105,6 +105,19 @@ Use Node >=24, isolated temporary homes and a nonproduction port (e.g. 17665). N
 - Started `node dev/fixture-site/server.mjs 17666`: curl `/` → browsable HTML **200**; `/llms.txt` → direct `text/plain` **200**, documented `v9.3.1-quokka`. Stopped owned fixture via SIGTERM and waited for clean exit.
 - Stopped service with the same home/port overrides and `scripts/run.sh stop`; subsequent bounded curl → expected **exit 7**, connection refused. Retained isolated `.rook-demo/pi-plugin-http` logs/data for inspection; no service left running. For later disposable-home deletion, restore owner read on its two roots first.
 
+### Re-validation after quota-failure relaunch (2026-10-10, branch unchanged)
+
+- Worktree verified: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin-1`, branch `pi-plugin-1`, clean; prior commits `59a6165` + `17223cc` intact. Main has parent-owned bookkeeping commits (`0b6d8ca` etc.); no merge performed.
+- `cd service && npm test` → **15/15 pass** (incl. `0300` roots negative listing, lifecycle/reactivation/restart).
+- `cd service && npm run typecheck && npm run build` → clean.
+- `PI_OFFLINE=1 node --test plugins/pi/tests/extension.test.mjs` → **1/1 pass** (Pi 1.1.0 runtime; custom port 17665, hostile unrelated cwd ignored, no duplication, invalid port load failure).
+- `service/node_modules/.bin/tsc -p plugins/pi/tsconfig.json` → clean.
+- `node --test dev/fixture-site/server.test.mjs` → **1/1 pass**.
+- `cd observers/chrome && npm test` → **13/13 pass** (existing fixture regression, real Chromium MV3 E2E).
+- Fresh CLI discovery re-run from unrelated cwd (isolated `PI_CODING_AGENT_DIR`/`ROOK_HOME`, `ROOK_PORT=17665`): `skill:rook` discovered from the extension, exit 0, empty stderr. Temp dirs removed.
+- `git diff --check` clean; worktree clean — no new code changes, no commit needed.
+- Manual Chrome observer → fresh Pi `v9.3.1-quokka` walkthrough remains pending parent/user interactive access; not claimed.
+
 ### Pending manual acceptance gate
 
 Parent confirmed via live coordination: commit implementation and hand off the manual walkthrough pending; parent/user will perform it after inspection. No scripted-agent substitute, merge, or overall task acceptance authorized.
