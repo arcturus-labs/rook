@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 500
 created: 2026-10-11
 touched: 2026-10-11
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-11 | created -> todo; planning started"
+  - "2026-10-11 | todo -> in_progress; isolated TDD workflow launched"
 ---
 
 # Environment lifecycle — 1
@@ -55,4 +56,4 @@ Clean break authorized: replace old behavior without compatibility branches acro
 - Isolated product validation covers startup, expiry, saved detail retrieval, and plugin instructions without touching production data.
 - Update PRODUCT/ and ARCHITECTURE/ comprehensively for the selected design, including new `PRODUCT/environments.md`, lifecycle/discovery, API removal, settings, persistence/GC, logging policy, and shared plugin instructions. Remove obsolete behavioral descriptions and keep indexes/references consistent.
 
-Promotes the inactivity-timeout/freshness item from `BACKLOG/environment-service.md`. Planning approved and implementation authorized after independent review. Mandatory user prompt review gates completion. Dispatch/worktree/run details are recorded in the planning directory.
+Promotes the inactivity-timeout/freshness item from `BACKLOG/environment-service.md`. Planning approved and implementation authorized after independent review. Mandatory user prompt review gates completion. [Dispatch/worktree/run details](../WIP/environment-lifecycle-1/dispatch.md) are recorded in the planning directory.
