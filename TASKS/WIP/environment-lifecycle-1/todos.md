@@ -23,6 +23,23 @@ Multi-seam task: service lifecycle, Chrome observation, and shared plugin guidan
 
 Each writer may update its own checklist/evidence in this worktree while it is sole owner. Main checkout bookkeeping belongs to the parent. Do not merge into main, push, archive, remove worktrees, reset the user's database, or alter the live production service. Database reset is authorized if later needed; isolated development does not require doing it now.
 
+## Required development method — TDD
+
+For every behavioral slice, use **red → green → refactor**, not implementation followed by tests:
+
+1. Add or update one focused test expressing the selected new behavior. Run it against the old implementation and record the expected failure. For removed behavior, replace obsolete tests with assertions of the new contract (for example, the removed route returns 404); do not merely delete coverage.
+2. Implement the smallest change that makes that test pass. Record the focused green run.
+3. Refactor while keeping the test green, then run relevant regression checks.
+4. Repeat for the next slice. Avoid writing an entire component before its first red run.
+
+Each component handoff must include test names, commands, the observed red failure, green result, and refactoring/regression evidence. Never fabricate a red run. If infrastructure prevents observing red, report it before continuing that slice. Pure documentation and prompt prose use review rather than artificial failing tests; prompt assembly/loading/persistence contracts still require TDD. Independent running-product QA complements TDD and does not replace it.
+
+Apply this to:
+- Service: successful timestamp/session accounting and failures; GC expiry/retention; empty restart presence; removed endpoint; settings creation/validation; diagnostics.
+- Observer: independent hierarchy reporting; leaf/ancestor decisions; current-focus alarm refresh; in-flight completion; absence of history replay/cache/deactivation; settings validation.
+- Plugin: shared instruction loading and persistent prompt contribution, preservation of other sections, no duplication. No forced compaction-session test.
+- Integration fixes: reproduce each integration regression with a failing check before fixing it. Preserve meaningful coverage when rewriting deactivation-dependent fixtures.
+
 ## Checklist
 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Parent and independent planning reviewer inspected relevant code/docs; each component worker rereads its scope.
@@ -33,6 +50,8 @@ Each writer may update its own checklist/evidence in this worktree while it is s
 - [ ] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
 
 ### 1. Service lifecycle and persistence
+
+- [ ] For each slice below, capture a focused RED run before implementation, then GREEN and refactor/regression evidence in the handoff.
 
 - [ ] Extend environment row with `last_activation_requested_at` and `activation_session_count`; no backfill/legacy behavior. Provide explicit reset guidance instead of silently destroying existing databases on startup.
 - [ ] Keep `Set<string>` in memory, empty at startup; record successful activation metadata via repositories only after materialization succeeds, with timestamp/counter updated atomically. Increment only when absent from the actual active set. Preserve existing partial-artifact-save failure behavior.
@@ -46,6 +65,8 @@ Each writer may update its own checklist/evidence in this worktree while it is s
 
 ### 2. Chrome activation-only observer
 
+- [ ] For each slice below, capture a focused RED run before implementation, then GREEN and refactor/regression evidence in the handoff.
+
 - [ ] Remove retained memberships/reference counts, all deactivation/reconciliation, dwell/attention settings, discovery cache/cache settings, and historical retry behavior.
 - [ ] On new focused eligible URL, independently probe-and-report each normalized hierarchy level concurrently. One report per level after its probe finishes; leaf always reports, ancestors only with discovered artifacts. Existing llms.txt formats/normalization/security/page eligibility stay unchanged.
 - [ ] Let started observations finish across focus changes. Start new focus observation independently; no serialized whole-probe queue, cancellation, or stale-generation guards.
@@ -56,6 +77,8 @@ Each writer may update its own checklist/evidence in this worktree while it is s
 
 ### 3. Shared plugin guidance
 
+- [ ] For instruction assembly/loading behavior, capture RED before implementation, then GREEN and refactor/regression evidence; review prose separately.
+
 - [ ] Read installed Pi docs/examples before changing Pi integration. Introduce one shared persistent instruction source and integrate it into Pi without implementing placeholder hosts.
 - [ ] Explain compaction retention of relevant environment IDs/task relevance/skill-capability references/reminders, plus recovery via known-ID detail even after expiry. Reads/conversation do not refresh presence.
 - [ ] Keep authorization boundaries, supplied base URL, other system-prompt sections, and shared skill consistent; avoid duplicate instructions.
@@ -64,6 +87,8 @@ Each writer may update its own checklist/evidence in this worktree while it is s
 - [ ] Run plugin tests/typecheck and commit scoped handoff.
 
 ### 4. Integration, docs, and product evidence
+
+- [ ] Reproduce integration defects with failing checks before fixing; verify component red/green evidence, not just final suite results.
 
 - [ ] Reconcile affected client tests, scripts/seed/QA and lifecycle fixtures to remove deactivation dependencies; no replacement administrative endpoint.
 - [ ] Add `PRODUCT/environments.md`; add “materialization” to PRODUCT vocabulary: producing agent-readable files from saved artifacts, not changing active presence.

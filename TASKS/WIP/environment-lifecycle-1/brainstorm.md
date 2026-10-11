@@ -132,6 +132,8 @@ No database backfill or migration compatibility is required; deleting the existi
 
 ## Implementation preparation and validation
 
+**TDD is required.** Implement behavior in small red → green → refactor slices: first run a focused test that fails for the expected missing/new behavior, then implement the smallest passing change, then refactor and run regressions. Record actual red and green evidence per slice. Do not implement whole components and add tests afterward. Replace removed-behavior tests with meaningful new-contract coverage rather than merely deleting them. Documentation/prose review and independent running-product QA complement, not replace, this method.
+
 Code inspected so far: service active-set/API/configuration and restart test; Chrome lifecycle/core/discovery/options/manifest; Pi plugin/shared skill; relevant component architecture. Before finalizing the execution plan, finish inspecting repository/database implementation, affected tests, scripts, client references, and documentation so removal of deactivation and old settings is complete.
 
 Validation must cover the selected behavior: independent hierarchy reporting without history/cache/deactivation; periodic current-focus observation; continued completion of in-flight probes; empty active set on restart; successful-activation timestamp/session accounting; repository-backed GC that preserves saved details/files; removed endpoint; configuration and logging changes; shared persistent instructions. Use isolated homes and nonproduction ports for tests and product validation.
