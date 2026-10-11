@@ -8,7 +8,6 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - Multiple observer sources.
 - Additional capability types, including MCP server details and WebMCP: the emerging standard letting websites declare agent-callable skills/tools directly on the page. Evaluate representing WebMCP-exposed tools as a capability type alongside skills/llms.txt, and how the observer discovers and reports them.
 - State changes, search, and hook-facing updates.
-- Inactivity timeout (roughly ten minutes) and richer freshness tracking; deferred from iteration 1. Now also the fix for observer processes that die without deactivating: a browser quit or crash sends nothing, so those environments stay active until the service restarts.
 - Hierarchical environment composition: when a deep identity activates, query saved artifacts for each ancestor level and update active state accordingly. Observers report levels they find artifacts on; composing across levels belongs here. Coordinate with the artifact service.
 - Capability/reminder file-edit handling, possibly file watchers; no edit/write API endpoint.
 - Revisit per-agent/session capability views if needed; iteration 1 uses shared directories.
