@@ -18,6 +18,8 @@ scripts/run.sh stop
 
 Use distinct homes **and** ports for concurrent worktrees. Same variables must be supplied to start, seed, and stop. Stop/start after source changes; reuse intentionally keeps the existing running build. Restart empties the active set; seed again to reactivate examples (saved data survives).
 
+Adopting the lifecycle schema (v2): stop the service, then delete only that home's `rook.sqlite`, `rook.sqlite-wal`, and `rook.sqlite-shm` if present — this deletes saved database artifacts, so preserve anything important first. Reload the observer (rebuild, then `chrome://extensions` reload) and reseed. Startup never deletes databases; a v1 database fails with reset guidance. After changing observer sources, rebuild and reload the extension; after changing extension options, the next alarm/startup picks them up.
+
 Logs: `ROOK_HOME/logs/service.log` (rotating Pino); `logs/launcher.log` (startup failures only for managed runs). Browser DevTools Console: `rook.client` operation/outcome/status/requestId; correlate `grep '<requestId>' "$ROOK_HOME/logs/service.log"`. Native browser network diagnostics may also appear. Application polling logs record only first failure and recovery, never payloads or URLs.
 
 Ownership record: `ROOK_HOME/run/instance.json` (private token, PID, canonical home, port, checkout). Never copy it across instances. Dead PIDs are recovered; live mismatches are refused. If a script crashes leaving `run/lock`, confirm that script has exited before removing **only that lock** and retrying. Startup refuses occupied ports and prints the log location on failure. Seed guards are accident prevention, not a sandbox against same-user malicious processes.

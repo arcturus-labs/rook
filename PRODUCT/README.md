@@ -2,7 +2,7 @@
 
 Much of the work we do here will be patterned after the learnings from an earlier project /Users/johnberryman/projects/github/arcturus-labs/old-rook/. The distinction is that in the earlier project I built a full agent harness with a user interface. We decided that that was not business viable because everyone will want to use Codex or Claude Cowork and it would be difficult to compete. In this new attempt we are taking much of the same functionality but building it so that it serves as a plug-in for other agent harnesses.
 
-See [vocabulary](vocabulary.md) for the shared terms used here and throughout `ARCHITECTURE/`.
+See [vocabulary](vocabulary.md) for the shared terms used here and throughout `ARCHITECTURE/`. See [environments](environments.md) for the environment concept, hierarchy, attachments, agent access, and lifecycle.
 
 ## Core Components
 
@@ -19,6 +19,6 @@ Observers watch the surfaces a user actually works in and report which environme
 - **Identity is independent of the observer.** An environment is named by what it is, not by what noticed it. Two observers seeing the same thing report the same identity and the same metadata.
 - **Environments are hierarchical.** A web address, a project inside a workspace, and a document inside that project are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment, even when nothing is attached to it and whatever kind of document it is. Ancestor levels become environments only when they carry artifacts of their own.
 - **Observers discover, they do not decide.** An observer looks for published artifacts at each level and reports what it finds. Deciding what the combination means, what to retain, and what an agent may use belongs to the environment and artifact services.
-- **Presence is attention-based and reference-counted.** A surface becomes active as soon as the user is on it. What happens when they leave depends on how long they stayed: a passing glance is discarded, while a surface they genuinely spent time on stays active after they move on. Environments shared by several open surfaces stay active until the last one is gone.
+- **Presence is activation plus server-owned expiry.** A surface becomes active as soon as the observer reports it. The service removes environments not reported within `ENVIRONMENT_ACTIVATION_TTL_SECONDS` from the active set; saved details and files remain. Restart starts empty. Leaving a page never deactivates it directly and never ends conversational relevance — see [environments](environments.md).
 - **Discovery respects the user's own access.** Observers see what the signed-in user can see, so published material behind a login is discoverable. Exclusion is governed by the host platform's own access controls rather than by a list inside the observer, so withholding a site from Rook is done the same way as withholding it from any other extension or application.
 - **Reporting is best-effort.** If Rook is not running, observations are dropped rather than queued; a missing environment is better than a stale one.

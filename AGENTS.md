@@ -29,9 +29,9 @@ Node >= 24 required (`service/package.json` engines). Service code lives in `ser
 - Root [`scripts/`](scripts/README.md) is the run/seed/QA command index. `scripts/run.sh` honors resolved settings (defaults are production); `stop` only stops its selected owned instance. Always set an isolated home and nonproduction port for demos, e.g. `ROOK_HOME="$PWD/.rook-demo" ROOK_PORT=17665 scripts/run.sh`, then the same overrides for `scripts/seed.sh` and stop. Never seed normal `~/.rook` or port 7665.
 - Service: `cd service && npm ci && npm test && npm run typecheck && npm run build`. Tests use temporary homes, including script lifecycle/isolation tests. Node >=24.
 - Client: `cd client && npm ci && npm run typecheck && npm run build`; Chromium setup: `npx playwright install chromium`. From root `scripts/qa.sh` runs Playwright against an isolated real service, retaining QA home/logs. Tests cover every view, plaintext content, polling, restart/outage recovery and privacy-safe diagnostics.
-- UI: `/rook/client/`; APIs: `/rook/environments`, `/rook/environments/detail`, `/rook/environments/activate`, `/rook/environments/deactivate`. No old-route compatibility. Loopback only; 1 MiB JSON bodies.
+- UI: `/rook/client/`; APIs: `/rook/environments`, `/rook/environments/detail`, `/rook/environments/activate`. No deactivation route and no old-route compatibility. Loopback only; 1 MiB JSON bodies.
 - Configuration: actual env > root `.env` > `ROOK_HOME/config/settings.yml` > defaults (`~/.rook`, port 7665, info). YAML supports ROOK_PORT/LOG_LEVEL; see [service configuration](ARCHITECTURE/environment-service.md#configuration).
-- QA: seed → browse list/detail → inspect skill header/file accordions, llms.txt, reminders and metadata → activate/deactivate while list is open → stop/restart (retained rows plus error banner, recovery to empty active set) → reseed. Details do not poll. Use semantic Playwright role/name locators. Keep production data/port untouched.
+- QA: seed → browse list/detail → inspect skill header/file accordions, llms.txt, reminders and metadata → activate while list is open → stop/restart (retained rows plus error banner, recovery to empty active set) → reseed. Details do not poll. Use semantic Playwright role/name locators. Keep production data/port untouched.
 
 ## Logging and debugging
 

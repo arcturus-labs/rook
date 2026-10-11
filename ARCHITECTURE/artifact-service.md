@@ -2,7 +2,7 @@
 
 Business component in [`service/services/artifact/`](../service/services/artifact/). Owns the artifacts attached to an environment: capabilities, reminders, and metadata. Uses [persistence repositories](../service/repositories/) and shared [SQLite setup and migrations](../service/datastore/).
 
-**Boundary:** durable storage, version comparison, approval records, and personal-content write-back live here. Active presence and activation/deactivation semantics live in the [environment service](environment-service.md). Ambiguous cases get a matching note in both docs.
+**Boundary:** durable storage, version comparison, approval records, and personal-content write-back live here. Active presence and activation/expiry semantics live in the [environment service](environment-service.md). Ambiguous cases get a matching note in both docs.
 
 ## Responsibilities
 

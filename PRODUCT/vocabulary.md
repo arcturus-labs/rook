@@ -10,7 +10,7 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 **Environment hierarchy** — environments nest. A site, a project inside it, and a document inside that are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment; ancestor levels become environments only when they carry artifacts of their own.
 
-**Activation / deactivation** — an environment activates once the user has settled on it and deactivates once they have left. Active environments are the set Rook currently considers present.
+**Activation / expiry** — an environment activates when an observer reports it. Active environments are the set Rook currently considers present; the service expires stale presence while saved environments remain recoverable. There is no deactivation operation.
 
 ## Artifacts
 
@@ -23,6 +23,8 @@ The shared terms used across Rook's product and architecture documentation. One 
 **Metadata** — descriptive facts about the environment itself, such as its URL, title, and icon.
 
 **Personal** and **public** artifacts — personal artifacts are authored by the user and editable by them; public artifacts are published by whoever owns the environment. Rook keeps the two separate: incoming public content never overwrites personal content.
+
+**Materialization** — producing agent-readable filesystem files from saved artifacts under `ROOK_HOME/{capabilities|reminders}`. Materialization does not change active presence.
 
 ## Components
 

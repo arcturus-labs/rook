@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+const run = (...args: string[]) => execFileSync(resolve('../scripts/run.sh'), args, { env: process.env, timeout: 90000 });
+const seed = () => execFileSync(resolve('../scripts/seed.sh'), [], { env: process.env, timeout: 20000 });
 
 // Revision-round TDD spec: brand, density, name-based artifact routing.
 // Written BEFORE implementation; expected to FAIL against the first-pass build.
@@ -66,13 +70,13 @@ test('revision text artifacts: llms.txt, reminder, metadata pages', async ({ pag
 test('revision routing: an encoded ID survives the new routes', async ({ page, request }) => {
   const environment_id = 'web:qa/a';
   await request.post('/rook/environments/activate', { data: { environment_id } });
-  try {
+  {
     await page.goto('/rook/client/environments');
     await page.getByRole('link', { name: new RegExp(environment_id.replace(/[.:/]/g, '.')) }).first().click();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('.here')).toHaveText(environment_id);
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Environments');
-  } finally {
-    await request.post('/rook/environments/deactivate', { data: { environment_id } });
   }
+  // Saved detail/files persist after restart empties presence; cleanup is a restart plus reseed.
+  run('stop'); run(); seed();
 });

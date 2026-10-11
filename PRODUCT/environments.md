@@ -1,0 +1,52 @@
+# Environments
+
+An environment is a surface the user is actually working in: a website, a native
+application, and eventually a location or event in the real world. Only web
+environments have an implemented observer today; native applications, locations,
+and events are future examples, not current behavior.
+
+## Hierarchy
+
+Environments nest. A site, a project inside it, and a document inside that are
+distinct environments, and artifacts can hang off any level independently. The
+surface the user is on always becomes an environment, even with no artifacts;
+ancestor levels become environments only when they carry artifacts of their own.
+Web identity is `web:<host>/<path>` with no scheme: normalization lowercases the
+host, drops default ports, query strings, and fragments, and strips the trailing
+slash.
+
+## Attachments
+
+Three artifact kinds attach to environments:
+
+- **Capabilities** — agent skills and `llms.txt` documents an agent can put to work.
+- **Reminders** — notes, to-dos, and standing instructions for working there.
+- **Metadata** — descriptive facts about the environment (URL, title, icon).
+
+Incoming public content never overwrites personal content; the two stay separate.
+
+## Agent access
+
+Agents discover environments through the API and read materialized files:
+
+- `GET /rook/environments` lists active environments and their capabilities.
+- `GET /rook/environments/detail?environment_id=...` returns any saved
+  environment's full capabilities, reminders, and metadata, active or inactive.
+- **Materialization** means producing agent-readable filesystem files from saved
+  artifacts under `ROOK_HOME/{capabilities|reminders}`. It does not change active
+  presence.
+
+## Lifecycle
+
+The observer's only lifecycle responsibility is activation: it reports the focused
+surface and its artifact-bearing ancestors. The service owns expiry through
+periodic garbage collection: environments not reported within
+`ENVIRONMENT_ACTIVATION_TTL_SECONDS` leave the in-memory active set while their
+saved details and materialized files remain available. Restart always starts with
+an empty active set. Leaving a page is not abandoning its concepts — conversation
+can continue from saved detail after expiry. There is no deactivation endpoint,
+no agent heartbeat, and detail reads never refresh presence.
+
+Compaction guidance for agents (relevant IDs, task relevance, capability
+references, reminders, and known-ID recovery) lives in the shared persistent
+plugin instructions, not in per-environment state.

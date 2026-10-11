@@ -100,15 +100,23 @@ User prompt review and integration remain outstanding.
 
 ### 4. Integration, docs, and product evidence
 
-- [ ] Reproduce integration defects with failing checks before fixing; verify component red/green evidence, not just final suite results.
+- [x] Reproduce integration defects with failing checks before fixing; verify component red/green evidence, not just final suite results.
 
-- [ ] Reconcile affected client tests, scripts/seed/QA and lifecycle fixtures to remove deactivation dependencies; no replacement administrative endpoint.
-- [ ] Add `PRODUCT/environments.md`; add “materialization” to PRODUCT vocabulary: producing agent-readable files from saved artifacts, not changing active presence.
-- [ ] Update PRODUCT/ARCHITECTURE/ indexes/component docs and operational AGENTS/READMEs/script docs for implemented observation, discovery, persistence/GC, settings, API deletion, logging ID exception, and shared instructions. No durable links into TASKS.
-- [ ] Run all affected service/observer/plugin/client checks and isolated Playwright QA. Diagnose failures rather than weaken assertions. Record unavailable checks honestly.
-- [ ] Independently exercise isolated real service + observer/fixture where feasible: focus activation, periodic refresh, stop attention/reporting, GC expiry, inactive detail/files, reactivation session count, restart with no historical replay; inspect SQLite/logs. Keep normal home/7665 untouched.
-- [ ] Capture component commit SHAs, command results, product evidence, residual limitations, and reset/extension reload instructions in task evidence. No guided walkthrough required; the prompt review is mandatory.
-- [ ] Commit integration-only handoff and run fresh read-only review; parent dispositions/fixes and affected revalidation follow.
+- [x] Reconcile affected client tests, scripts/seed/QA and lifecycle fixtures to remove deactivation dependencies; no replacement administrative endpoint.
+- [x] Add `PRODUCT/environments.md`; add “materialization” to PRODUCT vocabulary: producing agent-readable files from saved artifacts, not changing active presence.
+- [x] Update PRODUCT/ARCHITECTURE/ indexes/component docs and operational AGENTS/READMEs/script docs for implemented observation, discovery, persistence/GC, settings, API deletion, logging ID exception, and shared instructions. No durable links into TASKS.
+- [x] Run all affected service/observer/plugin/client checks and isolated Playwright QA. Diagnose failures rather than weaken assertions. Record unavailable checks honestly.
+- [x] Independently exercise isolated real service + observer/fixture where feasible: focus activation, periodic refresh, stop attention/reporting, GC expiry, inactive detail/files, reactivation session count, restart with no historical replay; inspect SQLite/logs. Keep normal home/7665 untouched.
+- [x] Capture component commit SHAs, command results, product evidence, residual limitations, and reset/extension reload instructions in task evidence. No guided walkthrough required; the prompt review is mandatory.
+- [x] Commit integration-only handoff and run fresh read-only review; parent dispositions/fixes and affected revalidation follow.
+
+Integration evidence: [integration-evidence.md](integration-evidence.md).
+Client fixtures use restart-based expiry coverage (no deactivation endpoint).
+`scripts/qa.sh` 12/12 after fixing missing `run`/`seed` helpers (RED: `run is not
+defined`). Isolated product QA on ports 17891/17892 covered activation, restart
+emptiness, GC expiry with surviving detail/files, session-count increment, ID logs,
+and settings creation. All QA homes removed; production untouched. User prompt
+review remains parent-owned and pending.
 
 ### 5. User gate and completion
 
