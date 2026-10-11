@@ -79,14 +79,24 @@ Service evidence: [service-evidence.md](service-evidence.md). User prompt review
 
 ### 3. Shared plugin guidance
 
-- [ ] For instruction assembly/loading behavior, capture RED before implementation, then GREEN and refactor/regression evidence; review prose separately.
+- [x] For instruction assembly/loading behavior, capture RED before implementation, then GREEN and refactor/regression evidence; review prose separately.
 
-- [ ] Read installed Pi docs/examples before changing Pi integration. Introduce one shared persistent instruction source and integrate it into Pi without implementing placeholder hosts.
-- [ ] Explain compaction retention of relevant environment IDs/task relevance/skill-capability references/reminders, plus recovery via known-ID detail even after expiry. Reads/conversation do not refresh presence.
-- [ ] Keep authorization boundaries, supplied base URL, other system-prompt sections, and shared skill consistent; avoid duplicate instructions.
-- [ ] Test actual supplied persistent prompt contribution and shared source loading. Do not force a long-session compaction experiment; user explicitly declined it.
-- [ ] Produce `TASKS/WIP/environment-lifecycle-1/agent-instructions-review.md` with every Rook-supplied instruction/prompt, clearly separating persistent/system contribution, shared skill, and normal-message/example content (inventory seed examples even if unchanged). User approval remains unchecked.
-- [ ] Run plugin tests/typecheck and commit scoped handoff.
+- [x] Read installed Pi docs/examples before changing Pi integration. Introduce one shared persistent instruction source and integrate it into Pi without implementing placeholder hosts.
+- [x] Explain compaction retention of relevant environment IDs/task relevance/skill-capability references/reminders, plus recovery via known-ID detail even after expiry. Reads/conversation do not refresh presence.
+- [x] Keep authorization boundaries, supplied base URL, other system-prompt sections, and shared skill consistent; avoid duplicate instructions.
+- [x] Test actual supplied persistent prompt contribution and shared source loading. Do not force a long-session compaction experiment; user explicitly declined it.
+- [x] Produce `TASKS/WIP/environment-lifecycle-1/agent-instructions-review.md` with every Rook-supplied instruction/prompt, clearly separating persistent/system contribution, shared skill, and normal-message/example content (inventory seed examples even if unchanged). User approval remains unchecked.
+- [x] Run plugin tests/typecheck and commit scoped handoff.
+
+Plugin evidence: shared source `plugins/environment-lifecycle.md`; Pi loads it verbatim into
+`sections.rook` via `lifecycleGuidance()` (`plugins/pi/index.ts`); review packet
+`agent-instructions-review.md` (machine-checked verbatim: shared source + SKILL.md).
+RED: existing prompt-shape assertion failed after guidance was added to the section
+(expected — section content changed); GREEN after test updated to assert verbatim
+shared-source markers, preservation of other sections, and no duplication (1/1).
+Typecheck `tsc -p plugins/pi/tsconfig.json` passed; `dev/fixture-site` server test 1/1.
+No heartbeat/read reactivation, no placeholder hosts, no seed changes.
+User prompt review and integration remain outstanding.
 
 ### 4. Integration, docs, and product evidence
 
