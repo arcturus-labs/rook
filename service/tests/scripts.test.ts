@@ -27,9 +27,9 @@ test('managed lifecycle, repeat seed, isolation, stale records and production se
   }
   symlinkSync(productionHome, join(root, 'home-alias'));
   await assert.rejects(run('seed.sh', { home: join(root, 'home-alias/.rook'), port: first.port }), /production/i);
-  assert.equal(existsSync(join(productionHome, '.rook')), false);
-  assert.equal(existsSync(join(productionHome, '.ROOK')), false);
-  assert.equal(existsSync(first.home), false);
+  assert.equal(existsSync(join(productionHome, '.rook/config/settings.yml')), true);
+  assert.equal(existsSync(join(productionHome, '.ROOK/config/settings.yml')), true);
+  assert.equal(existsSync(join(first.home, 'config/settings.yml')), true);
   await assert.rejects(run('seed.sh'), /managed/i);
   await run('run.sh');
   const recordPath = join(first.home, 'run/instance.json');

@@ -15,6 +15,12 @@ export class ArtifactRepository {
       this.db.exec('COMMIT');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }
+  recordActivation(id: string, requestedAt: number, newSession: boolean) {
+    this.db.prepare('UPDATE environments SET last_activation_requested_at=?, activation_session_count=activation_session_count+? WHERE environment_id=?').run(requestedAt, Number(newSession), id);
+  }
+  lastActivation(id: string): number | undefined {
+    return this.db.prepare('SELECT last_activation_requested_at FROM environments WHERE environment_id=?').get(id)?.last_activation_requested_at as number | undefined;
+  }
   ids(): string[] { return this.db.prepare('SELECT environment_id FROM environments ORDER BY environment_id').all().map(row => row.environment_id as string); }
   get(id: string): Artifact[] | undefined {
     if (!this.db.prepare('SELECT 1 FROM environments WHERE environment_id=?').get(id)) return undefined;

@@ -45,7 +45,7 @@ test('failed requests are correlatable by request id with redacted, useful diagn
     const raw = lines.join('\n');
     assert.equal(raw.includes(SECRET), false);
     assert.equal(raw.includes(META_SECRET), false);
-    assert.equal(raw.includes('web:example.com'), false);
+    assert.equal(raw.includes('web:example.com'), true);
   } finally {
     try { await app.close(); } catch { /* already closed */ }
     removeTestHome(home);
@@ -72,4 +72,19 @@ test('rotating log files stay bounded under volume', async () => {
     try { await app.close(); } catch { /* already closed */ }
     removeTestHome(home);
   }
+});
+
+ test('lifecycle diagnostics identify sessions and refresh without URL secrets', async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-log-id-')));
+  const app = buildApp({ home, logLevel: 'info' });
+  try {
+    for (let i = 0; i < 2; i++) await app.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:user:SECRET_PASSWORD@example.com/private?token=SECRET_QUERY#SECRET_FRAGMENT' } });
+    await app.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:https://user:SECRET_PASSWORD@example.com/private?token=SECRET_QUERY' } });
+    await app.close();
+    const raw = readLogs(home).join('\n');
+    for (const secret of ['SECRET_PASSWORD', 'SECRET_QUERY', 'SECRET_FRAGMENT']) assert.equal(raw.includes(secret), false);
+    const entries = readLogs(home).map(line => JSON.parse(line)).filter(e => e.operation === 'environment.activate');
+    assert.deepEqual(entries.map(e => e.presence), ['session_start', 'refresh', 'session_start']);
+    assert.ok(entries.every(e => ['web:example.com/private', 'web:https://example.com/private'].includes(e.environmentId)));
+  } finally { await app.close(); removeTestHome(home); }
 });

@@ -10,14 +10,15 @@ import { MaterializedFiles, assertSafePath } from './services/environment/files.
 import { Environments } from './services/environment/index.js';
 import { InputError } from './services/environment/validation.js';
 import { environmentRoutes } from './api/environments/index.js';
-import { projectRoot, resolveHome } from './config.js';
+import { ensureSettings, projectRoot, resolveHome } from './config.js';
 
-export interface AppOptions { home: string; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
+export interface AppOptions { home: string; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
 export function buildApp(options: AppOptions) {
   const requestedHome = resolveHome(options.home);
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
   const home = realpathSync(requestedHome);
   for (const name of ['capabilities', 'reminders', 'logs', 'rook.sqlite', 'rook.sqlite-wal', 'rook.sqlite-shm']) assertSafePath(home, join(home, name));
+  ensureSettings(home);
   const files = new MaterializedFiles(home);
   const logging = createLogger(home, options.logLevel ?? 'info', options.stdout ?? false, options.logSize, options.logMaxFiles);
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
@@ -49,8 +50,17 @@ export function buildApp(options: AppOptions) {
     const code = invalid ? 'INVALID_INPUT' : 'INTERNAL_ERROR';
     reply.code(invalid ? (status ?? 400) : 500).send({ error: { code, message: invalid ? 'Invalid request' : 'Operation failed' } });
   });
+  let gcTimer: ReturnType<typeof setInterval> | undefined;
+  app.addHook('onReady', async () => {
+    gcTimer = setInterval(() => {
+      try { environments.collectGarbage(options.environmentActivationTtlSeconds ?? 600, app.log); }
+      catch (err) { app.log.error({ err, operation: 'environment.gc', outcome: 'failure' }, 'Garbage collection failed'); }
+    }, (options.environmentGcRunPeriodSeconds ?? 60) * 1000);
+    gcTimer.unref();
+  });
   app.addHook('onReady', async () => { app.log.info({ operation: 'startup', outcome: 'success' }, 'Service ready'); });
   app.addHook('onClose', async () => {
+    clearInterval(gcTimer);
     db.close();
     app.log.info({ operation: 'shutdown', outcome: 'success' }, 'Service stopped');
     await logging.close();

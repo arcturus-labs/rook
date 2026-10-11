@@ -51,17 +51,19 @@ Apply this to:
 
 ### 1. Service lifecycle and persistence
 
-- [ ] For each slice below, capture a focused RED run before implementation, then GREEN and refactor/regression evidence in the handoff.
+- [x] For each slice below, capture a focused RED run before implementation, then GREEN and refactor/regression evidence in the handoff.
 
-- [ ] Extend environment row with `last_activation_requested_at` and `activation_session_count`; no backfill/legacy behavior. Provide explicit reset guidance instead of silently destroying existing databases on startup.
-- [ ] Keep `Set<string>` in memory, empty at startup; record successful activation metadata via repositories only after materialization succeeds, with timestamp/counter updated atomically. Increment only when absent from the actual active set. Preserve existing partial-artifact-save failure behavior.
-- [ ] Implement repository-backed GC lookup of active IDs' persisted timestamps; remove IDs only when elapsed time exceeds TTL. Batch queries allowed. No duplicated in-memory timestamps, per-environment timers, or lazy deadline removal.
-- [ ] Add configurable periodic GC lifecycle with clean shutdown; delete the deactivate route and service method.
-- [ ] Add TTL 600 seconds and GC-run period 60 seconds with positive-whole-second validation and names/descriptions from brainstorm. Reject invalid service values; keep env > .env > YAML > defaults precedence.
-- [ ] Create missing `config/settings.yml` with all commented defaults on configuration read/home setup; preserve existing files exactly. Test repeated/concurrent creation and isolated homes. Avoid importing config in tests against the user's real home.
-- [ ] Add lifecycle environment-ID logs, distinguishing refresh/session start and GC expiry; preserve private-content redaction. Chrome normalized ID example excludes query/fragment/userinfo. For arbitrary API IDs keep credential/query logging protection without widening discovery scope; document any diagnostic sanitization.
-- [ ] Tests: first activation, refresh, GC-before/after reactivation, restart, saved detail/files, exact TTL boundary, failures (materialization/final metadata persistence), removed route, config creation/validation, privacy logs, timer teardown.
-- [ ] Run service `npm ci`, `npm test`, `npm run typecheck`, `npm run build`; commit scoped handoff.
+- [x] Extend environment row with `last_activation_requested_at` and `activation_session_count`; no backfill/legacy behavior. Provide explicit reset guidance instead of silently destroying existing databases on startup.
+- [x] Keep `Set<string>` in memory, empty at startup; record successful activation metadata via repositories only after materialization succeeds, with timestamp/counter updated atomically. Increment only when absent from the actual active set. Preserve existing partial-artifact-save failure behavior.
+- [x] Implement repository-backed GC lookup of active IDs' persisted timestamps; remove IDs only when elapsed time exceeds TTL. Batch queries allowed. No duplicated in-memory timestamps, per-environment timers, or lazy deadline removal.
+- [x] Add configurable periodic GC lifecycle with clean shutdown; delete the deactivate route and service method.
+- [x] Add TTL 600 seconds and GC-run period 60 seconds with positive-whole-second validation and names/descriptions from brainstorm. Reject invalid service values; keep env > .env > YAML > defaults precedence.
+- [x] Create missing `config/settings.yml` with all commented defaults on configuration read/home setup; preserve existing files exactly. Test repeated/concurrent creation and isolated homes. Avoid importing config in tests against the user's real home.
+- [x] Add lifecycle environment-ID logs, distinguishing refresh/session start and GC expiry; preserve private-content redaction. Chrome normalized ID example excludes query/fragment/userinfo. For arbitrary API IDs keep credential/query logging protection without widening discovery scope; document any diagnostic sanitization.
+- [x] Tests: first activation, refresh, GC-before/after reactivation, restart, saved detail/files, exact TTL boundary, failures (materialization/final metadata persistence), removed route, config creation/validation, privacy logs, timer teardown.
+- [x] Run service `npm ci`, `npm test`, `npm run typecheck`, `npm run build`; commit scoped handoff.
+
+Service evidence: [service-evidence.md](service-evidence.md). User prompt review and integration remain outstanding.
 
 ### 2. Chrome activation-only observer
 
