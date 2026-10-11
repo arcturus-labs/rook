@@ -58,6 +58,18 @@ Commands from `observers/chrome/`, Node v26.4.0. Each focused RED preceded its f
 - Browser e2e uses `channel: chromium` headless with temp profiles; isolated
   service homes/ports. No production data/port touched.
 
+## Cleanup handoff (re-review P2s)
+
+- Dead `names` alias removed from `src/options.ts` (was `const names =
+  storageKeys`, unused).
+- Production `scheduleAlarm()` now routes through the tested
+  `reactivatePeriodMs()` helper (renamed from `reactivateDelayMs`, which read
+  as a timeout rather than a period conversion); the alarm test asserts the
+  real `chrome.alarms.create` call (`rook-reactivate`, `periodInMinutes: 1`
+  for a 60s period) via stubbed alarms. RED: `reactivatePeriodMs is not a
+  function`; GREEN after rename + export + `scheduleAlarm` export.
+- Observer suite 25/25 incl. real-service e2e; typecheck + build pass.
+
 ## Residual limitations
 
 - Real Chrome alarm delivery timing is not deterministically tested; alarm

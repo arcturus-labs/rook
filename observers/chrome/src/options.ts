@@ -1,8 +1,7 @@
-import { settingsFrom, storageKeys } from './core.js';
+import { settingsFrom } from './core.js';
 const form = document.querySelector<HTMLFormElement>('#settings')!;
 const error = document.querySelector<HTMLElement>('#error')!;
 const status = document.querySelector<HTMLElement>('#status')!;
-const names = storageKeys;
 async function render() {
   const stored = await chrome.storage.local.get(null);
   const settings = settingsFrom(stored);

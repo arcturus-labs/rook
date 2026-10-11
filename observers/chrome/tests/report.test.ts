@@ -21,7 +21,7 @@ function installChromeStub() {
   };
 }
 installChromeStub();
-const { observe, probe_and_report, reactivateAlarm, reactivateDelayMs } = await import('../src/worker.js');
+const { observe, probe_and_report, reactivateAlarm, reactivatePeriodMs, scheduleAlarm } = await import('../src/worker.js');
 
 const tab = { id: 7, url: 'https://example.org/a/b', title: 't' } as chrome.tabs.Tab;
 const hit = [{ type: 'llms_txt' as const, text: 'cap' }];
@@ -71,10 +71,19 @@ test('probe errors yield no ancestor report but the leaf still reports', async (
   assert.deepEqual(sent, ['web:example.org/a/b']);
 });
 
-test('reactivation alarm uses one stable name and the configured period', () => {
+test('reactivation alarm uses one stable name and the configured period', async () => {
   assert.equal(reactivateAlarm, 'rook-reactivate');
-  assert.equal(reactivateDelayMs(60), 60_000);
-  assert.equal(reactivateDelayMs(120), 120_000);
+  assert.equal(reactivatePeriodMs(60), 60_000);
+  assert.equal(reactivatePeriodMs(120), 120_000);
+  // Production scheduling routes through the tested helper: cleared then
+  // recreated with the period converted to alarm minutes.
+  const calls: { name: string; options: { periodInMinutes: number } }[] = [];
+  const cleared: string[] = [];
+  (globalThis as any).chrome.alarms.clear = async (name: string) => { cleared.push(name); };
+  (globalThis as any).chrome.alarms.create = async (name: string, options: { periodInMinutes: number }) => { calls.push({ name, options }); };
+  await scheduleAlarm({ reactivatePeriod: 60, servicePort: 7665 });
+  assert.deepEqual(cleared, ['rook-reactivate']);
+  assert.deepEqual(calls, [{ name: 'rook-reactivate', options: { periodInMinutes: 1 } }]);
 });
 
 test('repeated observations of the same focus each report independently (periodic refresh)', async () => {

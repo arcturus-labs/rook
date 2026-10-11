@@ -70,12 +70,12 @@ async function observeCurrentFocus() {
   void observe(url!, tab, config);
 }
 export const reactivateAlarm = 'rook-reactivate';
-// Exported for deterministic tests: period computation and alarm wiring without
-// waiting on real Chrome alarm delivery.
-export function reactivateDelayMs(reactivatePeriod: number) { return (reactivatePeriod / 60) * 60 * 1000; }
-async function scheduleAlarm(config: Settings) {
+// Period computation shared by production scheduling and tests, so the tested
+// math is the shipped math.
+export function reactivatePeriodMs(reactivatePeriod: number) { return reactivatePeriod * 1000; }
+export async function scheduleAlarm(config: Settings) {
   await chrome.alarms.clear(reactivateAlarm);
-  await chrome.alarms.create(reactivateAlarm, { periodInMinutes: config.reactivatePeriod / 60 });
+  await chrome.alarms.create(reactivateAlarm, { periodInMinutes: reactivatePeriodMs(config.reactivatePeriod) / 60_000 });
 }
 chrome.tabs.onActivated.addListener(() => { void observeCurrentFocus(); });
 chrome.webNavigation.onHistoryStateUpdated.addListener(details => { if (details.frameId === 0) void observeCurrentFocus(); });
