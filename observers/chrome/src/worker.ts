@@ -1,18 +1,12 @@
-import { acceptablePageLoad, counts, defaults, desired, leaveFocus, levels, observable, settingsFrom, updatePresence, webId, type PageLoad, type PresenceState, type Settings, type Capability } from './core.js';
-import { boundCache, probe, type CacheEntry } from './discovery.js';
+import { acceptablePageLoad, defaults, levels, observable, settingsFrom, webId, type Capability, type Settings } from './core.js';
+import { probeLevel } from './discovery.js';
 
 interface Observation { id: string; capabilities: Capability[]; metadata: { url: string; title: string; favicon_url?: string } }
-interface Stored { presence: PresenceState; reported: string[]; observations: Record<string, Observation>; cache: Record<string, CacheEntry>; loads: Record<string, PageLoad>; lastTab?: number; lastUrl?: string; focusedAt?: number }
-const empty = (): Stored => ({ presence: { tabs: {} }, reported: [], observations: {}, cache: {}, loads: {} });
+interface PageLoad { url: string; statusCode: number }
+const loads = new Map<number, PageLoad>();
 const log = (operation: string, outcome: string, requestId?: string) => console.info(JSON.stringify({ component: 'rook.chrome', operation, outcome, ...(requestId ? { requestId } : {}) }));
-let queue = Promise.resolve();
-let currentSettings = defaults;
-function enqueue(task: () => Promise<void>) { queue = queue.then(task).catch(() => log('lifecycle', 'error')); }
-async function load(): Promise<Stored> { return (await chrome.storage.session.get('observer')).observer as Stored ?? empty(); }
-async function save(state: Stored) { await chrome.storage.session.set({ observer: state }); }
 async function settings(): Promise<Settings> {
   const stored = await chrome.storage.local.get(null);
-  for (const key of ['activationDwell', 'attentionThreshold']) if (typeof stored[key] === 'number' && (stored[key] < 0 || stored[key] > 30)) log('settings', 'clamped');
   return settingsFrom(stored);
 }
 async function focused(): Promise<chrome.tabs.Tab | undefined> {
@@ -24,105 +18,74 @@ async function focused(): Promise<chrome.tabs.Tab | undefined> {
 function metadata(tab: chrome.tabs.Tab, url: string): Observation['metadata'] {
   return { url, title: tab.title ?? '', ...(tab.favIconUrl ? { favicon_url: tab.favIconUrl } : {}) };
 }
-async function send(action: 'activate' | 'deactivate', observation: Observation, port: number) {
+async function sendActivation(observation: Observation, port: number) {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/rook/environments/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(action === 'activate' ? { environment_id: observation.id, ...(observation.capabilities.length ? { capabilities: observation.capabilities } : {}), metadata: observation.metadata } : { environment_id: observation.id }) });
-    log(action, response.ok ? 'success' : `http_${response.status}`, response.headers.get('x-request-id') ?? undefined);
+    const response = await fetch(`http://127.0.0.1:${port}/rook/environments/activate`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ environment_id: observation.id, ...(observation.capabilities.length ? { capabilities: observation.capabilities } : {}), metadata: observation.metadata }) });
+    log('activate', response.ok ? 'success' : `http_${response.status}`, response.headers.get('x-request-id') ?? undefined);
     await chrome.storage.local.set({ serviceUnreachable: !response.ok });
-    return response.ok;
-  } catch { log(action, 'unreachable'); await chrome.storage.local.set({ serviceUnreachable: true }); return false; }
+  } catch { log('activate', 'unreachable'); await chrome.storage.local.set({ serviceUnreachable: true }); }
 }
-async function reconcile(state: Stored, settings: Settings, observationEvent = false) {
-  const wanted = counts(state.presence);
-  for (const id of state.reported.filter(id => !wanted.has(id))) {
-    await send('deactivate', state.observations[id], settings.servicePort);
-    state.reported = state.reported.filter(value => value !== id);
-    delete state.observations[id];
-  }
-  for (const id of wanted.keys()) if ((observationEvent || !state.reported.includes(id)) && state.observations[id]) {
-    if (await send('activate', state.observations[id], settings.servicePort)) {
-      if (!state.reported.includes(id)) state.reported.push(id);
-    } else state.reported = state.reported.filter(value => value !== id);
-  }
-  await save(state);
+// Probe one level and report it once its own probe finishes. The leaf reports
+// even without artifacts; ancestors report only with discovered content.
+// Started probes finish independently after focus changes: no cancellation or
+// generation guards. Best effort: failures are dropped, never queued.
+async function probe_and_report(level: string, report_even_if_no_artifacts_present: boolean, tab: chrome.tabs.Tab, port: number) {
+  const capabilities = await probeLevel(level, defaults, fetch, (operation, outcome) => log(operation, outcome));
+  if (!capabilities.length && !report_even_if_no_artifacts_present) return;
+  await sendActivation({ id: webId(level), capabilities, metadata: metadata(tab, level) }, port);
 }
-async function settingsFromStorage() { currentSettings = await settings(); return currentSettings; }
-async function refresh() {
-  const config = await settingsFromStorage();
-  const state = await load();
+async function observe(url: string, tab: chrome.tabs.Tab, config: Settings) {
+  const hierarchy = levels(url);
+  if (!hierarchy) return;
+  // Each level runs concurrently and reports independently; one slow or failing
+  // ancestor never blocks the leaf or another level.
+  await Promise.all(hierarchy.map((level, index) => probe_and_report(level, index === hierarchy.length - 1, tab, config.servicePort)));
+}
+async function observeCurrentFocus() {
+  const config = await settings();
   const tab = await focused();
   const url = tab?.url;
   // Chrome's site-access control is authoritative; a denied host is not probed.
   const permitted = url && levels(url) ? await chrome.permissions.contains({ origins: [new URL(url).origin + '/*'] }).catch(() => false) : false;
-  const eligible = observable(url, tab?.incognito ?? false, config.servicePort) && permitted &&
-    acceptablePageLoad(url, tab?.status, tab?.id === undefined ? undefined : state.loads[tab.id]);
-  const hierarchy = eligible ? levels(url!)! : null;
-  const normalized = hierarchy?.at(-1);
-  const changed = state.lastTab !== tab?.id || state.lastUrl !== normalized;
-  if (changed) {
-    if (state.lastTab !== undefined) state.presence = leaveFocus(state.presence, state.lastTab,
-      Date.now() - (state.focusedAt ?? Date.now()), config.attentionThreshold * 1000);
-    state.lastTab = tab?.id;
-    state.lastUrl = normalized;
-    state.focusedAt = normalized ? Date.now() : undefined;
+  const load = tab?.id === undefined ? undefined : loads.get(tab.id);
+  // A known failed main-frame load never activates; without a response record
+  // (cached or in-page navigation) a completed tab still activates. Probe
+  // results, not the navigation event, decide ancestor reporting.
+  if (!tab || !observable(url, tab?.incognito ?? false, config.servicePort) || !permitted ||
+    (load && load.url === url && load.statusCode !== 200 && load.statusCode !== 304) ||
+    !acceptablePageLoad(url, tab?.status, undefined)) {
+    return;
   }
-  if (tab?.id !== undefined && hierarchy && normalized) {
-    if (config.activationDwell) await new Promise(resolve => setTimeout(resolve, config.activationDwell * 1000));
-    const active = await focused();
-    if (active?.id === tab.id && acceptablePageLoad(active.url, active.status, state.loads[tab.id]) && levels(active.url ?? '')?.at(-1) === normalized) {
-      const result = await probe(hierarchy, config, state.cache, fetch, (operation, outcome) => log(operation, outcome));
-      state.cache = boundCache(result.cache);
-      const ids = desired(hierarchy, result.found).map(webId);
-      state.presence = updatePresence(state.presence, tab.id, ids);
-      for (const level of hierarchy) {
-        const id = webId(level);
-        if (ids.includes(id)) state.observations[id] = { id, capabilities: result.found.get(level) ?? [], metadata: metadata(tab, level) };
-      }
-    }
-  }
-  log('lifecycle', changed ? 'changed' : 'reconciled');
-  await reconcile(state, config, true);
+  log('lifecycle', 'observed');
+  // Do not await: the next focus change starts its own independent observation.
+  void observe(url!, tab, config);
 }
-chrome.tabs.onActivated.addListener(() => enqueue(refresh));
-chrome.webNavigation.onHistoryStateUpdated.addListener(details => { if (details.frameId === 0) enqueue(refresh); });
-chrome.webRequest.onBeforeRequest.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return undefined; enqueue(async () => {
-  const state = await load(); state.loads[details.tabId] = { url: details.url, statusCode: 0, contentType: '' }; await save(state); await refresh();
-}); return undefined; }, { urls: ['<all_urls>'], types: ['main_frame'] });
-chrome.webRequest.onCompleted.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return; enqueue(async () => {
-  const state = await load();
-  state.loads[details.tabId] = { url: details.url, statusCode: details.statusCode,
-    contentType: details.responseHeaders?.find(header => header.name.toLowerCase() === 'content-type')?.value ?? '' };
-  await save(state); await refresh();
-}); }, { urls: ['<all_urls>'], types: ['main_frame'] }, ['responseHeaders']);
-chrome.webRequest.onErrorOccurred.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return; enqueue(async () => {
-  const state = await load(); state.loads[details.tabId] = { url: details.url, statusCode: -1, contentType: '' }; await save(state); await refresh();
-}); }, { urls: ['<all_urls>'], types: ['main_frame'] });
-chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status === 'complete' || info.status === 'loading' || info.url) enqueue(refresh); });
-chrome.tabs.onRemoved.addListener(tabId => enqueue(async () => { const state = await load(); delete state.loads[tabId]; await save(state); await refresh(); }));
-chrome.windows.onFocusChanged.addListener(() => enqueue(refresh));
-chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && Object.keys(changes).some(key => key in defaults)) enqueue(async () => {
-  if (changes.servicePort) await reconcileServicePresence();
-  await refresh();
-}); });
-// Reconcile web presence against session memberships on startup and port changes.
-// This intentionally also deactivates web presence without this observer's membership.
-async function reconcileServicePresence() {
-  const config = await settingsFromStorage();
-  const state = await load();
-  try {
-    const response = await fetch(`http://127.0.0.1:${config.servicePort}/rook/environments?active=true&inactive=false`);
-    if (!response.ok) { log('startup_reconcile', `http_${response.status}`, response.headers.get('x-request-id') ?? undefined); return; }
-    const active = await response.json() as Record<string, unknown>;
-    const wanted = counts(state.presence);
-    for (const id of Object.keys(active)) {
-      if (!id.startsWith('web:') || wanted.has(id)) continue;
-      await send('deactivate', { id, capabilities: [], metadata: { url: '', title: '' } }, config.servicePort);
-      state.reported = state.reported.filter(value => value !== id);
-      delete state.observations[id];
-    }
-    await save(state);
-    log('startup_reconcile', 'success', response.headers.get('x-request-id') ?? undefined);
-  } catch { log('startup_reconcile', 'unreachable'); }
+async function scheduleAlarm(config: Settings) {
+  await chrome.alarms.clear('rook-reactivate');
+  await chrome.alarms.create('rook-reactivate', { periodInMinutes: config.reactivatePeriod / 60 });
 }
+chrome.tabs.onActivated.addListener(() => { void observeCurrentFocus(); });
+chrome.webNavigation.onHistoryStateUpdated.addListener(details => { if (details.frameId === 0) void observeCurrentFocus(); });
+chrome.webRequest.onBeforeRequest.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return undefined; loads.set(details.tabId, { url: details.url, statusCode: 0 }); return undefined; },
+  { urls: ['<all_urls>'], types: ['main_frame'] });
+chrome.webRequest.onCompleted.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return; loads.set(details.tabId, { url: details.url, statusCode: details.statusCode }); void observeCurrentFocus(); },
+  { urls: ['<all_urls>'], types: ['main_frame'] }, ['responseHeaders']);
+chrome.webRequest.onErrorOccurred.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return; loads.set(details.tabId, { url: details.url, statusCode: -1 }); void observeCurrentFocus(); },
+  { urls: ['<all_urls>'], types: ['main_frame'] });
+// tabs.onUpdated with a URL change or 'complete' status is the reliable
+// re-check point: at 'loading' the tab still reports its previous URL/status.
+// webRequest completion covers loads that never surface a tab update.
+// A listener throwing here would silently disable observation, so event
+// dispatch stays trivial and all fallible work happens inside observeCurrentFocus.
+chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status === 'complete' || info.url) void observeCurrentFocus(); });
+chrome.tabs.onRemoved.addListener(tabId => { loads.delete(tabId); void observeCurrentFocus(); });
+chrome.windows.onFocusChanged.addListener(() => { void observeCurrentFocus(); });
+chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && Object.keys(changes).some(key => key in defaults)) void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
+// Wake-capable periodic re-observation: re-query actual focus on every wake, so
+// worker suspension never replays previously viewed environments.
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'rook-reactivate') void observeCurrentFocus(); });
+chrome.runtime.onStartup.addListener(() => { void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
+chrome.runtime.onInstalled.addListener(() => { void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
 log('lifecycle', 'started');
-enqueue(async () => { await reconcileServicePresence(); await refresh(); });
+void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })();

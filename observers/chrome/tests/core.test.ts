@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { acceptablePageLoad, leaveFocus, levels, observable, settingsFrom, desired, probeUrl, updatePresence, counts, webId } from '../src/core.js';
+import { acceptablePageLoad, levels, observable, settingsFrom, desired, probeUrl, webId } from '../src/core.js';
 
 test('normalizes URL and builds scheme-less IDs', () => {
   assert.deepEqual(levels('HTTPS://Example.ORG:443/project-x/doc-y/?token=secret#frag'), ['https://example.org','https://example.org/project-x','https://example.org/project-x/doc-y']);
@@ -26,13 +26,19 @@ test('hard skips', () => {
   assert.equal(observable('https://example.org/a', true, 7665), false);
   assert.equal(observable('https://example.org/a', false, 7665), true);
 });
-test('settings clamp stored dwell and attention threshold; defaults are five seconds and one day', () => {
-  const settings = settingsFrom({ activationDwell: 99, attentionThreshold: -2 });
-  assert.equal(settings.activationDwell, 30);
-  assert.equal(settings.attentionThreshold, 0);
-  assert.equal(settingsFrom({}).attentionThreshold, 5);
-  assert.equal(settings.capabilityCacheTtl, 86400);
-  for (const removed of ['sizeCap', 'probeTimeout', 'denylist', 'credentials']) assert.equal(removed in settings, false);
+test('observer settings default, validate whole seconds and enforce the alarm minimum', () => {
+  assert.deepEqual(settingsFrom({}), { reactivatePeriod: 60, servicePort: 7665 });
+  assert.equal(settingsFrom({ observerReactivatePeriodSeconds: 120 }).reactivatePeriod, 120);
+  assert.equal(settingsFrom({ observerReactivatePeriodSeconds: 30 }).reactivatePeriod, 30);
+  assert.equal(settingsFrom({ observerReactivatePeriodSeconds: 10 }).reactivatePeriod, 30);
+  for (const bad of [0, -5, 1.5, Number.NaN, '60', Number.POSITIVE_INFINITY]) {
+    assert.equal(settingsFrom({ observerReactivatePeriodSeconds: bad }).reactivatePeriod, 60);
+  }
+  assert.equal(settingsFrom({ servicePort: 17665 }).servicePort, 17665);
+  assert.equal(settingsFrom({ servicePort: 0 }).servicePort, 7665);
+  for (const removed of ['activationDwell', 'attentionThreshold', 'capabilityCacheTtl', 'sizeCap', 'probeTimeout', 'denylist', 'credentials']) {
+    assert.equal(removed in settingsFrom({}), false);
+  }
 });
 test('probe URL and full page plus only ancestors with hits', () => {
   const urls = levels('https://example.org/a/b')!;
@@ -50,15 +56,4 @@ test('successful non-HTML pages and cached or in-page navigation activate; faile
   for (const statusCode of [0, -1, 404, 500])
     assert.equal(acceptablePageLoad(url, 'complete', {...load, statusCode}), false);
   assert.equal(acceptablePageLoad(url, 'loading', load), false);
-});
-test('drive-by leaves immediately; long-viewed membership stays; shared ancestor survives', () => {
-  const shared = 'web:example.org';
-  let state = updatePresence({ tabs: {} }, 1, [shared, 'web:example.org/a']);
-  state = updatePresence(state, 2, [shared, 'web:example.org/b']);
-  state = leaveFocus(state, 1, 1000, 5000);
-  assert.equal(counts(state).get(shared), 1);
-  assert.equal(counts(state).get('web:example.org/a'), undefined);
-  state = leaveFocus(state, 2, 20000, 5000);
-  assert.equal(counts(state).get(shared), 1);
-  assert.equal(counts(state).get('web:example.org/b'), 1);
 });

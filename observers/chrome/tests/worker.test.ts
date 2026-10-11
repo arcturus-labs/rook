@@ -1,0 +1,27 @@
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
+
+// The worker is the MV3 entry point and needs Chrome APIs, so its contract is
+// verified here: activation-only reporting with no retained lifecycle state.
+const source = await readFile(new URL('../src/worker.ts', import.meta.url), 'utf8');
+
+test('worker reports activation only, with alarms and no retained lifecycle state', () => {
+  for (const banned of ['deactivate', 'updatePresence', 'leaveFocus', 'counts(', 'viewed:', 'reported', 'observations', 'boundCache', 'CacheEntry', 'attentionThreshold', 'activationDwell', 'capabilityCacheTtl']) {
+    assert.equal(source.includes(banned), false, `worker must not contain ${banned}`);
+  }
+  assert.match(source, /chrome\.alarms\.create/);
+  assert.match(source, /chrome\.alarms\.onAlarm/);
+  assert.match(source, /probe_and_report|probeAndReport/);
+  assert.match(source, /\/rook\/environments\/activate/);
+});
+
+test('worker probes hierarchy levels independently and reports the leaf unconditionally', () => {
+  assert.match(source, /Promise\.all/);
+  assert.match(source, /report_even_if_no_artifacts|reportEvenIfEmpty|leaf/);
+});
+
+test('wake and startup re-query current focus instead of replaying history', () => {
+  assert.match(source, /onStartup|onInstalled/);
+  assert.match(source, /windows\.getAll|tabs\.query/);
+});
