@@ -1,11 +1,14 @@
-import { settingsFrom } from './core.js';
+import { settingsFrom, storageKeys } from './core.js';
 const form = document.querySelector<HTMLFormElement>('#settings')!;
 const error = document.querySelector<HTMLElement>('#error')!;
 const status = document.querySelector<HTMLElement>('#status')!;
-const names = ['observerReactivatePeriodSeconds', 'servicePort'] as const;
+const names = storageKeys;
 async function render() {
   const stored = await chrome.storage.local.get(null);
   const settings = settingsFrom(stored);
+  // Show the raw stored value when present (even if below the alarm minimum),
+  // so the user sees what they saved; the effective value is clamped at use.
+  // Fall back to the effective default only when nothing is stored yet.
   (form.elements.namedItem('observerReactivatePeriodSeconds') as HTMLInputElement).value = String(stored.observerReactivatePeriodSeconds ?? settings.reactivatePeriod);
   (form.elements.namedItem('servicePort') as HTMLInputElement).value = String(settings.servicePort);
   status.textContent = stored.serviceUnreachable ? 'Rook service unreachable. Observations are dropped until the next browsing event.' : '';

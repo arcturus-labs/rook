@@ -7,6 +7,12 @@ const boundedPeriod = (value: unknown, fallback: number) => typeof value === 'nu
 export function settingsFrom(input: Record<string, unknown>): Settings {
   return { reactivatePeriod: boundedPeriod(input.observerReactivatePeriodSeconds, 60), servicePort: boundedPort(input.servicePort, 7665) };
 }
+// Storage keys naming each setting; the worker's settings-change listener and
+// the options page must use these, never the internal Settings field names.
+export const storageKeys = ['observerReactivatePeriodSeconds', 'servicePort'] as const;
+export function isSettingsChange(changes: Record<string, unknown>): boolean {
+  return Object.keys(changes).some(key => (storageKeys as readonly string[]).includes(key));
+}
 export function levels(raw: string): string[] | null {
   try {
     const url = new URL(raw);
@@ -18,8 +24,8 @@ export function levels(raw: string): string[] | null {
   } catch { return null; }
 }
 // Only the service's own loopback origin is excluded, so unrelated local
-// servers on 127.0.0.1 remain observable. localhost/[::1] aliases are still
-// excluded because the service may be reached through them.
+// servers remain observable. localhost and [::1] are NOT excluded: only an
+// exact match on the configured service port's 127.0.0.1 origin is skipped.
 export function observable(raw: string | undefined, incognito: boolean, port: number): boolean {
   if (!raw || incognito || !levels(raw)) return false;
   const url = new URL(raw);

@@ -49,10 +49,14 @@ export function configuration(env: NodeJS.ProcessEnv = process.env, root = proje
   if (!['string', 'number'].includes(typeof rawPort) || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid ROOK_PORT');
   const logLevel = env.LOG_LEVEL ?? fileEnv.LOG_LEVEL ?? settings.LOG_LEVEL ?? 'info';
   if (typeof logLevel !== 'string' || !['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'].includes(logLevel)) throw new Error('Invalid LOG_LEVEL');
+  // Node timers overflow past 2^31-1 ms (~24.8 days): clamp documented range to
+  // whole seconds that fit, so an absurd TTL/GC period fails fast at startup
+  // instead of firing immediately at runtime.
+  const maxSeconds = Math.floor(2147483647 / 1000);
   const seconds = (key: string, fallback: number) => {
     const raw = env[key] ?? fileEnv[key] ?? settings[key] ?? fallback;
     const value = Number(raw);
-    if (!['string', 'number'].includes(typeof raw) || !Number.isSafeInteger(value) || value <= 0) throw new Error(`Invalid ${key}`);
+    if (!['string', 'number'].includes(typeof raw) || !Number.isSafeInteger(value) || value <= 0 || value > maxSeconds) throw new Error(`Invalid ${key}`);
     return value;
   };
   return { home, port, logLevel,

@@ -78,7 +78,8 @@ test('lifecycle settings create commented defaults, preserve files and validate 
   assert.equal(configuration(env, root).environmentActivationTtlSeconds, 7);
   assert.equal(configuration({ ...env, ENVIRONMENT_ACTIVATION_TTL_SECONDS: '9' }, root).environmentActivationTtlSeconds, 9);
   for (const key of ['ENVIRONMENT_ACTIVATION_TTL_SECONDS', 'ENVIRONMENT_GC_RUN_PERIOD_SECONDS']) {
-    for (const value of ['0', '-1', '1.5', '', 'Infinity', 'secret']) assert.throws(() => configuration({ ...env, [key]: value }, root), new RegExp(`Invalid ${key}`));
+    for (const value of ['0', '-1', '1.5', '', 'Infinity', 'secret', '2147483648']) assert.throws(() => configuration({ ...env, [key]: value }, root), new RegExp(`Invalid ${key}`));
+    assert.equal(configuration({ ...env, [key]: '2147483' }, root)[key === 'ENVIRONMENT_ACTIVATION_TTL_SECONDS' ? 'environmentActivationTtlSeconds' : 'environmentGcRunPeriodSeconds'], 2147483);
   }
   assert.equal(readFileSync(path, 'utf8'), custom);
 });

@@ -21,7 +21,7 @@ Discovering an artifact is never a precondition for reporting the surface the us
 - **Reporting:** each level reports once after its own probe finishes. The focused leaf always reports; ancestors report only when discovery finds content there. Started probes finish independently after focus changes, with no cancellation or reconciliation.
 - **Lifecycle:** a surface activates as soon as it is observed — no dwell period. Every `OBSERVER_REACTIVATE_PERIOD_SECONDS` (default 60; Chrome alarms fire at most every 30 seconds, so smaller values use 30), a wake-capable alarm re-queries the actual focused tab and observes that hierarchy again. Startup does the same. Previously viewed pages are never replayed. The observer keeps no history and sends no deactivation; presence expires server-side.
 - **Discovery:** each hierarchy level runs `probe_and_report(url, report_even_if_no_artifacts_present)` with the flag set only for the leaf.
-- **Boundaries:** non-`http(s)` schemes, the Rook service's own loopback origin, and incognito windows are never observed. Chrome's own per-site access control is authoritative: a host the user has not granted is skipped silently rather than probed. The extension holds no separate exclusion list.
+- **Boundaries:** non-`http(s)` schemes, the exact configured service origin (`http://127.0.0.1:<service-port>`), and incognito windows are never observed. Chrome's own per-site access control is authoritative: a host the user has not granted is skipped silently rather than probed. The extension holds no separate exclusion list.
 - **Degradation:** when the service is unreachable the observation is logged and dropped. There is no retry queue, because a stale activation is worse than a missing one.
 
 Chrome quitting or crashing sends nothing, leaving affected presence to server-side expiry.
@@ -31,7 +31,7 @@ Chrome quitting or crashing sends nothing, leaving affected presence to server-s
 Code: [`observers/chrome/`](../observers/chrome/).
 
 - A Chrome extension observes visited websites and reports `web:` environments.
-- Discovers published capability information such as `llms.txt`, well-known agent files, and A2A agent cards.
+- Discovers published capability information. `llms.txt` is the only implemented discovery format; well-known agent files, A2A agent cards, and similar formats are future work, not current behavior.
 - Supplies discovered information to the environment service.
 
 ## Mac observer

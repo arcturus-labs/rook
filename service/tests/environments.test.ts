@@ -254,6 +254,15 @@ test('successful activation bookkeeping is atomic and follows actual membership'
   assert.equal((await post({ environment_id: 'new', reminders: 'retryable' })).statusCode, 500);
   assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['x']);
   assert.equal((await app.inject('/rook/environments/detail?environment_id=new')).json().reminders[0].text, 'retryable');
+  // A failed bookkeeping write on a brand-new ID must not advertise presence:
+  // the error propagates and the active set stays unchanged.
+  db.exec('DROP TRIGGER fail_activation');
+  db.exec("CREATE TRIGGER fail_record BEFORE UPDATE ON environments WHEN NEW.last_activation_requested_at IS NOT NULL BEGIN SELECT RAISE(ABORT, 'fail'); END");
+  assert.equal((await post({ environment_id: 'fresh', reminders: 'retryable' })).statusCode, 500);
+  assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['x']);
+  db.exec('DROP TRIGGER fail_record');
+  assert.equal((await post({ environment_id: 'fresh' })).statusCode, 204);
+  assert.ok(Object.keys((await app.inject('/rook/environments')).json()).includes('fresh'));
 });
 
 test('periodic GC uses persisted times, strict TTL, preserves files and stops on close', async t => {

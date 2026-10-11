@@ -16,12 +16,18 @@ test('worker reports activation only, with alarms and no retained lifecycle stat
   assert.match(source, /\/rook\/environments\/activate/);
 });
 
-test('worker probes hierarchy levels independently and reports the leaf unconditionally', () => {
-  assert.match(source, /Promise\.all/);
-  assert.match(source, /report_even_if_no_artifacts|reportEvenIfEmpty|leaf/);
+test('worker schedules and handles the wake-capable reactivation alarm', () => {
+  assert.match(source, /chrome\.alarms\.create/);
+  assert.match(source, /chrome\.alarms\.onAlarm/);
+  assert.match(source, /rook-reactivate/);
+  assert.match(source, /probe_and_report|probeAndReport/);
+  assert.match(source, /\/rook\/environments\/activate/);
 });
 
 test('wake and startup re-query current focus instead of replaying history', () => {
   assert.match(source, /onStartup|onInstalled/);
   assert.match(source, /windows\.getAll|tabs\.query/);
 });
+
+// Behavioral coverage for independent reporting, alarm re-observation, and
+// in-flight completion lives in report.test.ts (deterministic, no browser).

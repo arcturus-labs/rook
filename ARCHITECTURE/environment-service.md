@@ -10,7 +10,7 @@ Local TypeScript service using Node.js, Fastify, HTTP, and JSON.
 
 Node >=24; loopback `127.0.0.1` only. Defaults: `ROOK_HOME=~/.rook`, `ROOK_PORT=7665`, `LOG_LEVEL=info`. JSON bodies are limited to 1 MiB.
 
-Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports `ROOK_PORT`, `LOG_LEVEL`, `ENVIRONMENT_ACTIVATION_TTL_SECONDS`, and `ENVIRONMENT_GC_RUN_PERIOD_SECONDS`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent; timing settings must be positive whole seconds. Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents). A missing `config/settings.yml` is created with all-commented defaults on configuration read; existing files are never rewritten.
+Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports `ROOK_PORT`, `LOG_LEVEL`, `ENVIRONMENT_ACTIVATION_TTL_SECONDS`, and `ENVIRONMENT_GC_RUN_PERIOD_SECONDS`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent; timing settings must be positive whole seconds that fit the Node timer range (≤ 2147483, i.e. 2^31-1 ms). Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents). A missing `config/settings.yml` is created with all-commented defaults on configuration read; existing files are never rewritten.
 
 ```yaml
 ROOK_PORT: 17665
@@ -42,7 +42,7 @@ Responses include `x-request-id` for log correlation. Activation returns 204; in
 | Argument | Meaning |
 | --- | --- |
 | `environment_id` | Required string; type-prefixed identity such as `mac:<identifier>` or `web:<URL>`. |
-| `capabilities` | Optional structured representation of agent skills, llms.txt, MCP server details, and other agent capabilities supplied by the observer. |
+| `capabilities` | Optional structured representation of agent skills and llms.txt text supplied by the observer (`skill` with `files`, `llms_txt` with `text`); anything else is rejected as unsupported. |
 | `reminders` | Optional long string of environment-specific instructions, similar to AGENTS.md. |
 | `metadata` | Optional arbitrary environment information. |
 

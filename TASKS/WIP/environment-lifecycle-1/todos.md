@@ -67,15 +67,20 @@ Service evidence: [service-evidence.md](service-evidence.md). User prompt review
 
 ### 2. Chrome activation-only observer
 
-- [ ] For each slice below, capture a focused RED run before implementation, then GREEN and refactor/regression evidence in the handoff.
+- [x] For each slice below, capture a focused RED run before implementation, then GREEN and refactor/regression evidence in the handoff.
 
-- [ ] Remove retained memberships/reference counts, all deactivation/reconciliation, dwell/attention settings, discovery cache/cache settings, and historical retry behavior.
-- [ ] On new focused eligible URL, independently probe-and-report each normalized hierarchy level concurrently. One report per level after its probe finishes; leaf always reports, ancestors only with discovered artifacts. Existing llms.txt formats/normalization/security/page eligibility stay unchanged.
-- [ ] Let started observations finish across focus changes. Start new focus observation independently; no serialized whole-probe queue, cancellation, or stale-generation guards.
-- [ ] Add current-focus reactivation using wake-capable Chrome alarms at `OBSERVER_REACTIVATE_PERIOD_SECONDS: 60`; enforce supported alarm minimum and positive integer values. Re-query actual focused window/tab on each wake/startup; no replay of old/open tabs.
-- [ ] Keep extension-local options with namespaced settings and descriptive labels; preserve service `ROOK_PORT`/`LOG_LEVEL`. No old-setting compatibility aliases.
-- [ ] Tests: independent slow/failing ancestors, leaf miss/error, focused tab/window transitions, navigation eligibility, late completed observations, repeated wake/startup and suspension/alarm recovery, no history/cache/deactivation paths.
-- [ ] Update observer product QA to the expiry-based service contract; run applicable unit/type/build/browser checks and commit scoped handoff.
+- [x] Remove retained memberships/reference counts, all deactivation/reconciliation, dwell/attention settings, discovery cache/cache settings, and historical retry behavior.
+- [x] On new focused eligible URL, independently probe-and-report each normalized hierarchy level concurrently. One report per level after its probe finishes; leaf always reports, ancestors only with discovered artifacts. Existing llms.txt formats/normalization/security/page eligibility stay unchanged.
+- [x] Let started observations finish across focus changes. Start new focus observation independently; no serialized whole-probe queue, cancellation, or stale-generation guards.
+- [x] Add current-focus reactivation using wake-capable Chrome alarms at `OBSERVER_REACTIVATE_PERIOD_SECONDS: 60`; enforce supported alarm minimum and positive integer values. Re-query actual focused window/tab on each wake/startup; no replay of old/open tabs.
+- [x] Keep extension-local options with namespaced settings and descriptive labels; preserve service `ROOK_PORT`/`LOG_LEVEL`. No old-setting compatibility aliases.
+- [x] Tests: independent slow/failing ancestors, leaf miss/error, focused tab/window transitions, navigation eligibility, late completed observations, repeated wake/startup and suspension/alarm recovery, no history/cache/deactivation paths.
+- [x] Update observer product QA to the expiry-based service contract; run applicable unit/type/build/browser checks and commit scoped handoff.
+
+Observer evidence: [observer-evidence.md](observer-evidence.md). Review fixes applied:
+P0 settings-key listener (`storageKeys`/`isSettingsChange`), P1 exact-origin
+semantics + deterministic `report.test.ts` (7 tests), P2 probe-signature hygiene
+and raw-value options comment. Observer suite 25/25 incl. real-service e2e.
 
 ### 3. Shared plugin guidance
 

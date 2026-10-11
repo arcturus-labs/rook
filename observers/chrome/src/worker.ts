@@ -1,5 +1,7 @@
-import { acceptablePageLoad, defaults, levels, observable, settingsFrom, webId, type Capability, type Settings } from './core.js';
+import { acceptablePageLoad, isSettingsChange, levels, observable, settingsFrom, webId, type Capability, type Settings } from './core.js';
 import { probeLevel } from './discovery.js';
+// Exported for deterministic unit tests of the probe-and-report contract.
+export { probe_and_report, observe };
 
 interface Observation { id: string; capabilities: Capability[]; metadata: { url: string; title: string; favicon_url?: string } }
 interface PageLoad { url: string; statusCode: number }
@@ -30,17 +32,23 @@ async function sendActivation(observation: Observation, port: number) {
 // even without artifacts; ancestors report only with discovered content.
 // Started probes finish independently after focus changes: no cancellation or
 // generation guards. Best effort: failures are dropped, never queued.
-async function probe_and_report(level: string, report_even_if_no_artifacts_present: boolean, tab: chrome.tabs.Tab, port: number) {
-  const capabilities = await probeLevel(level, defaults, fetch, (operation, outcome) => log(operation, outcome));
+// probeFn/sendFn are injectable for deterministic tests; production passes the
+// module defaults.
+async function probe_and_report(level: string, report_even_if_no_artifacts_present: boolean, tab: chrome.tabs.Tab, port: number,
+  probeFn: typeof probeLevel = probeLevel, sendFn: typeof sendActivation = sendActivation) {
+  // A failing probe is an empty result, never a dropped observation: the leaf
+  // decision below still runs. Matches production probeLevel, which catches.
+  const capabilities = await probeFn(level, fetch, (operation: string, outcome: string) => log(operation, outcome)).catch(() => []);
   if (!capabilities.length && !report_even_if_no_artifacts_present) return;
-  await sendActivation({ id: webId(level), capabilities, metadata: metadata(tab, level) }, port);
+  await sendFn({ id: webId(level), capabilities, metadata: metadata(tab, level) }, port);
 }
-async function observe(url: string, tab: chrome.tabs.Tab, config: Settings) {
+async function observe(url: string, tab: chrome.tabs.Tab, config: Settings,
+  probeFn: typeof probeLevel = probeLevel, sendFn: typeof sendActivation = sendActivation) {
   const hierarchy = levels(url);
   if (!hierarchy) return;
   // Each level runs concurrently and reports independently; one slow or failing
   // ancestor never blocks the leaf or another level.
-  await Promise.all(hierarchy.map((level, index) => probe_and_report(level, index === hierarchy.length - 1, tab, config.servicePort)));
+  await Promise.all(hierarchy.map((level, index) => probe_and_report(level, index === hierarchy.length - 1, tab, config.servicePort, probeFn, sendFn)));
 }
 async function observeCurrentFocus() {
   const config = await settings();
@@ -61,9 +69,13 @@ async function observeCurrentFocus() {
   // Do not await: the next focus change starts its own independent observation.
   void observe(url!, tab, config);
 }
+export const reactivateAlarm = 'rook-reactivate';
+// Exported for deterministic tests: period computation and alarm wiring without
+// waiting on real Chrome alarm delivery.
+export function reactivateDelayMs(reactivatePeriod: number) { return (reactivatePeriod / 60) * 60 * 1000; }
 async function scheduleAlarm(config: Settings) {
-  await chrome.alarms.clear('rook-reactivate');
-  await chrome.alarms.create('rook-reactivate', { periodInMinutes: config.reactivatePeriod / 60 });
+  await chrome.alarms.clear(reactivateAlarm);
+  await chrome.alarms.create(reactivateAlarm, { periodInMinutes: config.reactivatePeriod / 60 });
 }
 chrome.tabs.onActivated.addListener(() => { void observeCurrentFocus(); });
 chrome.webNavigation.onHistoryStateUpdated.addListener(details => { if (details.frameId === 0) void observeCurrentFocus(); });
@@ -81,10 +93,10 @@ chrome.webRequest.onErrorOccurred.addListener(details => { if (details.tabId < 0
 chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status === 'complete' || info.url) void observeCurrentFocus(); });
 chrome.tabs.onRemoved.addListener(tabId => { loads.delete(tabId); void observeCurrentFocus(); });
 chrome.windows.onFocusChanged.addListener(() => { void observeCurrentFocus(); });
-chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && Object.keys(changes).some(key => key in defaults)) void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
+chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && isSettingsChange(changes)) void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
 // Wake-capable periodic re-observation: re-query actual focus on every wake, so
 // worker suspension never replays previously viewed environments.
-chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === 'rook-reactivate') void observeCurrentFocus(); });
+chrome.alarms.onAlarm.addListener(alarm => { if (alarm.name === reactivateAlarm) void observeCurrentFocus(); });
 chrome.runtime.onStartup.addListener(() => { void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
 chrome.runtime.onInstalled.addListener(() => { void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });
 log('lifecycle', 'started');

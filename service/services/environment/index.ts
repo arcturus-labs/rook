@@ -26,7 +26,14 @@ export class Environments {
     this.saved.save(id, artifacts, log);
     try { this.files.materialize(id, this.saved.get(id)!, log); }
     catch (error) { if (!wasActive) this.active.delete(id); throw error; }
-    this.saved.recordActivation(id, requestedAt, !wasActive);
+    // A failed bookkeeping write must not advertise presence it did not record.
+    // Log the failure with operation/outcome so it is diagnosable, then propagate.
+    try { this.saved.recordActivation(id, requestedAt, !wasActive); }
+    catch (error) {
+      if (!wasActive) this.active.delete(id);
+      log.error({ err: error, operation: 'environment.activate', outcome: 'failure' }, 'Activation bookkeeping failed');
+      throw error;
+    }
     this.active.add(id);
     log.info({ operation: 'environment.activate', outcome: 'success', environmentId: diagnosticId(id), presence: wasActive ? 'refresh' : 'session_start' }, 'Environment activated');
   }

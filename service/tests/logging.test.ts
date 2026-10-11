@@ -74,6 +74,24 @@ test('rotating log files stay bounded under volume', async () => {
   }
 });
 
+test('activation bookkeeping failure is logged with operation and outcome', async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-log-bookkeeping-')));
+  const app = buildApp({ home, logLevel: 'info' });
+  try {
+    const { DatabaseSync } = await import('node:sqlite');
+    const db = new DatabaseSync(join(home, 'rook.sqlite'));
+    db.exec("CREATE TRIGGER fail_record BEFORE UPDATE ON environments WHEN NEW.last_activation_requested_at IS NOT NULL BEGIN SELECT RAISE(ABORT, 'fail'); END");
+    const response = await app.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:bookkeeping-fail.test' } });
+    assert.equal(response.statusCode, 500);
+    db.exec('DROP TRIGGER fail_record');
+    db.close();
+    await app.close();
+    const entries = readLogs(home).map(line => JSON.parse(line)).filter(e => e.operation === 'environment.activate' && e.outcome === 'failure');
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].msg, 'Activation bookkeeping failed');
+  } finally { await app.close(); removeTestHome(home); }
+});
+
  test('lifecycle diagnostics identify sessions and refresh without URL secrets', async () => {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-log-id-')));
   const app = buildApp({ home, logLevel: 'info' });

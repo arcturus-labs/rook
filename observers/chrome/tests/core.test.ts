@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { acceptablePageLoad, levels, observable, settingsFrom, desired, probeUrl, webId } from '../src/core.js';
+import { acceptablePageLoad, isSettingsChange, levels, observable, settingsFrom, desired, probeUrl, storageKeys, webId } from '../src/core.js';
 
 test('normalizes URL and builds scheme-less IDs', () => {
   assert.deepEqual(levels('HTTPS://Example.ORG:443/project-x/doc-y/?token=secret#frag'), ['https://example.org','https://example.org/project-x','https://example.org/project-x/doc-y']);
@@ -26,6 +26,13 @@ test('hard skips', () => {
   assert.equal(observable('https://example.org/a', true, 7665), false);
   assert.equal(observable('https://example.org/a', false, 7665), true);
 });
+test('only the exact service origin is excluded; loopback aliases stay observable', () => {
+  assert.equal(observable('http://127.0.0.1:8123/a', false, 7665), true);
+  assert.equal(observable('http://localhost:7665/a', false, 7665), true);
+  assert.equal(observable('http://[::1]:7665/a', false, 7665), true);
+  assert.equal(observable('https://127.0.0.1:7665/a', false, 7665), true);
+  assert.equal(observable('http://127.0.0.1:7665/a', false, 7665), false);
+});
 test('observer settings default, validate whole seconds and enforce the alarm minimum', () => {
   assert.deepEqual(settingsFrom({}), { reactivatePeriod: 60, servicePort: 7665 });
   assert.equal(settingsFrom({ observerReactivatePeriodSeconds: 120 }).reactivatePeriod, 120);
@@ -44,6 +51,13 @@ test('probe URL and full page plus only ancestors with hits', () => {
   const urls = levels('https://example.org/a/b')!;
   assert.equal(probeUrl(urls[1], 'llms.txt'), 'https://example.org/a/llms.txt');
   assert.deepEqual(desired(urls, new Map([[urls[0], [{ type: 'llms_txt', text: 'root' }]]])), [urls[0], urls[2]]);
+});
+test('settings-change detection uses storage keys so period edits reschedule the alarm', () => {
+  assert.deepEqual([...storageKeys].sort(), ['observerReactivatePeriodSeconds', 'servicePort']);
+  assert.equal(isSettingsChange({ observerReactivatePeriodSeconds: { newValue: 120 } }), true);
+  assert.equal(isSettingsChange({ servicePort: { newValue: 17665 } }), true);
+  assert.equal(isSettingsChange({ serviceUnreachable: { newValue: true } }), false);
+  assert.equal(isSettingsChange({}), false);
 });
 test('successful non-HTML pages and cached or in-page navigation activate; failed loads do not', () => {
   const url = 'https://example.org/a';

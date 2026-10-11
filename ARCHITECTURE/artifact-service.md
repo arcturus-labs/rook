@@ -14,7 +14,7 @@ Business component in [`service/services/artifact/`](../service/services/artifac
 
 ## Data
 
-- `environments`: `environment_id` primary key; environments can exist without artifacts.
+- `environments`: `environment_id` primary key plus `last_activation_requested_at` (latest successful activation-request time, NULL until first activation) and `activation_session_count` (incremented only when an activation finds the ID absent from the in-memory active set); environments can exist without artifacts.
 - `artifacts`: `environment_id`, `type`, `name`, `personal`, `content_json`; primary key `(environment_id, type, name, personal)`.
 - Artifact types: `skill`, `llms_txt`, `reminder`, `metadata`. Skills contain file maps; other types contain their text or structured metadata.
 - `personal` identifies user-owned/editable artifacts. Observer upserts write public rows without replacing personal artifacts.
