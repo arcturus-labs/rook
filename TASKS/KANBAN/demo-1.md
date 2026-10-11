@@ -3,7 +3,7 @@ type: task
 status: todo
 board_order: 2000
 created: 2026-10-01
-touched: 2026-10-05
+touched: 2026-10-10
 source_issue: ""
 tags: []
 status_history:
@@ -12,7 +12,9 @@ status_history:
 
 # Demo — 1
 
-Demo direction selected: a Chrome website visit equips a local Pi agent with the website's capabilities. Component planning and implementation follow separately.
+Demo direction: a Chrome website visit equips a local Pi agent with the website's capabilities, using WebMCP for the concrete demo action.
+
+Prerequisite: [WebMCP — 1](webmcp-1.md), prioritized before this task per the user's 2026-10-10 decision. Select and validate that integration first, then revise the walkthrough below; the existing llms.txt flow is supporting context, not the final demo scope.
 
 ## Walkthrough
 
@@ -23,7 +25,7 @@ Demo direction selected: a Chrome website visit equips a local Pi agent with the
 5. Ask the Pi agent which environments are available. It queries Rook and reports the website environment.
 6. Ask Pi to use the environment's capabilities. It reads the returned capability path and uses the site's information for a concrete useful response.
 
-Baseline: `llms.txt`. Optional extension: discover well-known skills/agent files and demonstrate an actual skill. Exact discovery convention and format must be selected during observer planning; do not make optional skill discovery a prerequisite for the baseline.
+The walkthrough above records the earlier llms.txt baseline. Replace its core action with the WebMCP scenario selected in WebMCP — 1; retain llms.txt/skills only where useful to that scenario.
 
 ## Component contributions
 
@@ -31,11 +33,11 @@ Baseline: `llms.txt`. Optional extension: discover well-known skills/agent files
 - [External observers — 1](../COMPLETE/external-observers-1/external-observers-1.md): Chrome extension detects the visited site, obtains llms.txt, and activates its environment.
 - [Artifact service — 1](artifact-service-1.md): build on the environment service's SQLite path; verify environment/artifact persistence and identify only genuinely missing artifact-service behavior.
 - [Rook client — 1](../COMPLETE/rook-client-1/rook-client-1.md): show the active website and its capabilities through list/detail API calls.
-- [Pi plugin — 1](pi-plugin-1.md): Pi integration/instructions for querying environments and reading/using returned capability files.
+- [Pi plugin — 1](../COMPLETE/pi-plugin-1/pi-plugin-1.md): Pi integration/instructions for querying environments and reading/using returned capability files.
 
 ## Remaining planning
 
-- [ ] Select a reliable demo website with llms.txt and a concrete question whose answer demonstrates use of that content.
+- [ ] Complete WebMCP — 1 and select its validated website/action as this demo's basis; revise walkthrough and completion criteria accordingly.
 - [ ] Agree Chrome visit/focus behavior, environment identity, discovery permissions, and activation trigger.
 - [ ] Decide whether well-known skill discovery belongs in this demo or a later iteration.
 - [ ] Specify setup/run instructions for service, Chrome extension, Rook client, and Pi plugin.
