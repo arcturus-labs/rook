@@ -2,7 +2,7 @@
 
 Official task: [environment-lifecycle-1.md](../../KANBAN/environment-lifecycle-1.md)
 Planning directory: `TASKS/WIP/environment-lifecycle-1/`
-Worker/session: sequential component workers, then integration and fresh review; run IDs recorded in main dispatch record.
+Worker/session: one retained-context worker for all stages (service → observer → plugins → integration), then parent review/rerun from the same retained session; no separate review child.
 Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/environment-lifecycle-1` (orchestrator-provisioned)
 Branch: `environment-lifecycle-1`
 Base commit: committed main at provisioning; exact SHA recorded in `dispatch.md`.
@@ -11,17 +11,9 @@ Approved design: [brainstorm.md](brainstorm.md), including final readiness notes
 
 ## Ownership and delivery topology
 
-Multi-seam task: service lifecycle, Chrome observation, and shared plugin guidance have independently testable boundaries. Run component writers sequentially in the same pre-provisioned task worktree, never concurrently. This avoids integration churn from overlapping configuration/tests while keeping exclusive component ownership. Each stage commits its bounded changes before handoff. A separate integration-only owner handles cross-component tests/docs/QA, not wholesale reimplementation. All children are fresh-context GPT 6 Astra low. No child delegation.
+One retained-context worker performs all stages in series in the same pre-provisioned task worktree: service lifecycle, Chrome observation, shared plugin guidance, then integration. Do not partition into separate workers or rely on handoffs between different agents. Commit scoped changes after each stage before starting the next. Parent-owned follow-ups run by resuming that same worker session. No child delegation.
 
-| Stage | Exclusive implementation scope | Gate and durable handoff |
-| --- | --- | --- |
-| service | `service/` except unrelated seed instruction changes | service tests/typecheck/build; commit + report |
-| observer | `observers/chrome/` | observer tests/typecheck/build and feasible browser checks; commit + report |
-| plugins | `plugins/` | plugin tests/typecheck, exact prompt text review packet; commit + report |
-| integration | `client/tests/`, `scripts/`, PRODUCT/, ARCHITECTURE/, AGENTS.md, component READMEs, task evidence; narrowly necessary integration fixes elsewhere | all affected suites + isolated running-product QA + docs consistency; commit + report |
-| review | read-only exact integrated diff | concrete findings with paths/evidence; parent disposition |
-
-Each writer may update its own checklist/evidence in this worktree while it is sole owner. Main checkout bookkeeping belongs to the parent. Do not merge into main, push, archive, remove worktrees, reset the user's database, or alter the live production service. Database reset is authorized if later needed; isolated development does not require doing it now.
+Main checkout bookkeeping belongs to the parent. Do not merge into main, push, archive, remove worktrees, reset the user's database, or alter the live production service. Database reset is authorized if later needed; isolated development does not require doing it now.
 
 ## Required development method — TDD
 
