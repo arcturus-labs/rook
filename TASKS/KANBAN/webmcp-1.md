@@ -3,7 +3,7 @@ type: task
 status: todo
 board_order: 1000
 created: 2026-10-10
-touched: 2026-10-10
+touched: 2026-10-12
 source_issue: ""
 tags: []
 status_history:
@@ -14,43 +14,37 @@ status_history:
 
 ## Desired outcome
 
-Adopt WebMCP quickly enough to use it in Rook's earliest demos. Prioritize this task before [Demo — 1](demo-1.md), which will be based on this integration rather than an llms.txt-only demonstration.
+A real Chrome page exposes tools that Rook discovers as one environment capability bundle, materializes as an agent skill, and lets a real Pi agent invoke through the user's live page session. Complete before [Demo — 1](demo-1.md).
 
-Source conversation: https://chatgpt.com/c/6ac944fe-aed8-83e9-9ab7-249a1f13446d
+## Agreed scope
 
-The conversation contents have not been retrieved or reviewed. Obtain a transcript/export or accessible shared copy before deriving technical requirements from it.
+- Persist raw WebMCP definitions, not generated skill text. One bundle is one capability; tools are not independent capabilities.
+- TDD the deterministic bundle → SKILL.md/reference transformation first and show its input/output during QA.
+- Add PUT `/rook/environments/activate` with modular type-specific upserts: preserve omitted artifacts, replace matching ordinary artifacts, merge WebMCP tools by name. Existing POST preserves omitted artifacts but replaces a supplied WebMCP bundle completely, allowing tool removal through full snapshots.
+- Discover only the live page's tools. No ancestor WebMCP probing. Missing browser APIs mean no tools, not failed observation.
+- One owner tab/document per URL using consistent existing normalized environment identity; duplicates retain ordinary observation but do not get a WebMCP script. Transfer ownership on closure/navigation.
+- Page-held SSE dispatch, POST results, reconnect/backoff, heartbeat/staleness detection and privacy-safe connection diagnostics. Verify real-browser feasibility early.
+- HTTP invocation by environment ID, tool name and arguments. Structured tool errors for page/tool unavailability and execution failures; no automatic action replay. Success refreshes environment presence; errors and heartbeats do not.
+- Extend `dev/fixture-site/` using `agentcathq/webmcp-react`: query, visible mutation, deliberate error, dynamic tool registration/removal.
+- Requested QA: real Chrome/Pi fixture walkthrough, generated-skill inspection, recovery and duplicate-tab checks, and reachable public WebMCP demos. Fixture is the deterministic gate; public sites are exploratory.
 
-## Candidate integrations
+## Exclusions
 
-User-provided references to evaluate for rapid adoption:
+Approval UX is deferred. No third-party bridge dependency, local MCP shim, Playwright execution path, background site-tool execution, resource subscriptions, or general client redesign. Retain existing transport/privacy/host-access safeguards.
 
-- https://github.com/nathan-gage/webmcp-bridge — described by the user as a bridge connecting WebMCP to a local MCP server.
-- https://github.com/agentcathq/webmcp-react — described by the user as a command-line bridge.
+## Acceptance criteria
 
-These descriptions have not been independently verified. Read each project's documentation during planning to confirm its actual role, compatibility, setup, and limitations before choosing an approach.
+- [ ] Raw bundle persists and deterministically materializes into usable skill files, with tests and an inspectable transformation example.
+- [ ] POST snapshot/PUT merge behavior and modular handlers preserve unrelated and personal artifacts.
+- [ ] Real browser discovery and Pi invocation work through Rook; a tool visibly changes fixture UI and returns structured output.
+- [ ] Dynamic removal, owner transfer, navigation, disconnects, unavailable pages and service restart have tested behavior without action replay.
+- [ ] Existing environment lifecycle, client display, observation and privacy guarantees remain intact.
+- [ ] Browser prerequisites, diagnostics, limitations and reproducible QA evidence are documented; Demo — 1 is updated with the validated scenario.
 
-## Initial scope
+## Planning and readiness
 
-Find the smallest useful end-to-end WebMCP integration: a website exposes a capability, Rook makes it available in the context of the user's active environment, and a Pi agent uses it to accomplish a concrete demo action. Validate current browser/API support and choose the integration mechanism during planning; do not assume WebMCP is interchangeable with a conventional remote MCP server.
+Planning directory: [TASKS/WIP/webmcp-1/](../WIP/webmcp-1/): [brainstorm](../WIP/webmcp-1/brainstorm.md), [execution checklist](../WIP/webmcp-1/todos.md), [prior conversation](../WIP/webmcp-1/prior-conversation.md).
 
-Prefer a narrow, repeatable demonstration over broad platform coverage. Site, action, transport, lifecycle behavior, and permission boundaries remain to be agreed.
+Brainstorming closed with user approval; execution plan written. Fresh-context GPT-6 Astra low review found no substantive unanswered questions. User authorized implementation and committing all current changes. Initial worker scope is section 1: transformation contract, renderer, tests and example; subsequent stages follow that checkpoint. No implementation worker launched yet. Browser/runtime feasibility remains an early implementation gate; clean committed main and an orchestrator-provisioned worktree are required before dispatch.
 
-## Planning to-dos
-
-- [ ] Review the linked conversation with the user and extract decisions and demo ideas.
-- [ ] Verify current WebMCP APIs, browser/version requirements, and usable demo sites or fixtures.
-- [ ] Evaluate the two candidate integrations above; prefer reusing a suitable bridge over building equivalent infrastructure for the early demos.
-- [ ] Agree the minimum Chrome observer → Rook → Pi integration, including discovery, invocation, active-tab/environment lifecycle, and error handling.
-- [ ] Define user authorization for actions; website-provided tools/context must not grant permission by themselves.
-- [ ] Choose one early-demo action and a reproducible real-browser/real-agent QA procedure.
-- [ ] Create `TASKS/WIP/webmcp-1/brainstorm.md` and template `todos.md` when brainstorming begins; finalize the execution checklist only after explicit planning approval.
-- [ ] Update Demo — 1 with the selected WebMCP scenario, prerequisites, and walkthrough.
-
-## Proposed acceptance criteria to finalize in planning
-
-- A supported real browser discovers a site's WebMCP capability and makes it usable by Pi through the agreed Rook integration.
-- A real agent completes the selected action with observable results, respecting user approval boundaries.
-- Setup, browser requirements, limitations, diagnostics, and reproducible demo steps are documented.
-- Demo — 1 references the validated scenario and its prerequisites.
-
-Task captured and prioritized; not yet dispatch-ready.
+The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
