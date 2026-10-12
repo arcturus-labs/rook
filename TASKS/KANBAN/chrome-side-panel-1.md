@@ -21,6 +21,8 @@ Promoted from `BACKLOG/external-observers.md`. User skipped brainstorming and au
 
 Worker launched asynchronously: `6260da10-c740-43a5-8507-8fbc00a967ae` (`meta/muse-spark-1.3-contributor:high`), worktree `.worktrees/chrome-side-panel-1`, branch `chrome-side-panel-1`, base `0b502a2d1cb266a32e66e348b77c67bb98e047b0`. Result artifact: `/tmp/rook-side-panel-result.md`. WebMCP observer/client work remains owned by the separate webmcp-1 worktree/branch; this worker must not integrate overlapping changes unilaterally.
 
+That run timed out after 30 minutes with uncommitted partial work. Fallback worker `1ab75de9-94d3-4c01-9b82-fef3902c36f3` relaunched on operator-requested `deepseek/deepseek-v4-pro:high` as a fresh same-role handoff to inspect, finish and commit. Result artifact: `/tmp/rook-side-panel-deepseek-result.md`. Instructed to work efficiently, delete stray debug/QA-runtime artifacts, and commit incremental verified progress.
+
 ## Proposed approach
 
 Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse the existing Rook client and observer settings, adapting their layout for narrow widths. Keep settings accessible when the local service is unavailable, with clear service status and recovery behavior. These implementation recommendations remain to be validated during planning.
