@@ -126,11 +126,11 @@ review remains parent-owned and pending.
 
 ### 5. User gate and completion
 
-- [ ] Present full agent-instructions review packet to user, incorporate requested improvements, and obtain approval. DO NOT mark complete or merge before this gate.
-- [ ] Sync current main, resolve conflicts, and repeat relevant validation.
-- [ ] Record outcome and evidence in main; update shared task state/artifacts.
-- [ ] Merge locally when ready and approved gates pass; no remote push.
-- [ ] Archive completed task and clean up worktree only after durable evidence and no active writers.
+- [x] Present full agent-instructions review packet to user, incorporate requested improvements, and obtain approval. DO NOT mark complete or merge before this gate. ~ Prompt-review tour completed; Stop-1 text conditionally approved with edits (applied in 41d7957); direct session confirmed everything looks great.
+- [x] Sync current main, resolve conflicts, and repeat relevant validation. ~ Sync e118b74 (bookkeeping-only, no conflicts); service 22/22, observer 25/25, plugin 1/1, all typechecks/builds pass.
+- [x] Record outcome and evidence in main; update shared task state/artifacts.
+- [x] Merge locally when ready and approved gates pass; no remote push.
+- [x] Archive completed task and clean up worktree only after durable evidence and no active writers.
 
 ## Blockers
 
