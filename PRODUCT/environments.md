@@ -19,11 +19,11 @@ slash.
 
 Three artifact kinds attach to environments:
 
-- **Capabilities** — agent skills and `llms.txt` documents an agent can put to work.
+- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as an agent skill from raw saved definitions. Browser discovery and actual tool invocation are future behavior.
 - **Reminders** — notes, to-dos, and standing instructions for working there.
 - **Metadata** — descriptive facts about the environment (URL, title, icon).
 
-Incoming public content never overwrites personal content; the two stay separate.
+Incoming public content never overwrites personal content; the two stay separate. POST and PUT activation preserve omitted artifacts and replace matching ordinary artifacts. For WebMCP, POST supplies a full bundle snapshot (an empty tools list clears it); PUT merges tools by exact name, replacing matching definitions and preserving other tools.
 
 ## Agent access
 

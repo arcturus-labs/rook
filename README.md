@@ -10,6 +10,12 @@ scripts/run.sh stop
 
 This uses the defaults: `~/.rook` and port `7665`. Tests and demos should use an isolated home and a nonproduction port instead.
 
+## Database upgrades
+
+The service uses SQLite schema v3. Existing v2 databases upgrade transactionally to add raw WebMCP bundles, preserving all saved artifacts, personal content and lifecycle bookkeeping; do not reset v2 data. Failed upgrades roll back. Schema v1 and unknown versions remain unsupported; startup never deletes database files. See [storage compatibility](ARCHITECTURE/environment-service.md#behavior) before changing an existing home.
+
+WebMCP bundle ingestion, generated skills and POST/PUT updates are implemented in the backend. Browser discovery, tool invocation and client WebMCP views remain future work.
+
 ## Chrome observer
 
 The Chrome extension reports the websites you visit to the service, along with any `llms.txt` capabilities it finds. Build it, then load it unpacked:

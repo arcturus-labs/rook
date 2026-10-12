@@ -1,13 +1,18 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { ArtifactRepository, type Artifact } from '../../repositories/artifacts.js';
 
-export const FIXED_NAMES = { llms_txt: 'llms.txt', reminder: 'AGENTS.md', metadata: 'metadata' } as const;
+import { artifactHandlers } from './handlers/index.js';
+import type { UpsertMode } from './handlers/types.js';
 
 export class SavedArtifacts {
   constructor(private repository: ArtifactRepository) {}
-  save(id: string, artifacts: Artifact[], log: FastifyBaseLogger) {
+  save(id: string, artifacts: Artifact[], mode: UpsertMode, validate: (artifact: Artifact) => void, log: FastifyBaseLogger) {
     try {
-      this.repository.upsert(id, artifacts);
+      this.repository.upsert(id, artifacts, (incoming, previous) => {
+        const artifact = artifactHandlers[incoming.type].upsert(incoming, previous, mode);
+        validate(artifact);
+        return artifact;
+      });
       log.info({ operation: 'database.upsert', outcome: 'success', artifactCount: artifacts.length }, 'Saved artifacts');
     } catch (err) {
       log.error({ operation: 'database.upsert', outcome: 'failure', err }, 'Persistence failed');

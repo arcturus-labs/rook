@@ -12,14 +12,14 @@ import { InputError } from './services/environment/validation.js';
 import { environmentRoutes } from './api/environments/index.js';
 import { ensureSettings, projectRoot, resolveHome } from './config.js';
 
-export interface AppOptions { home: string; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
+export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
 export function buildApp(options: AppOptions) {
   const requestedHome = resolveHome(options.home);
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
   const home = realpathSync(requestedHome);
   for (const name of ['capabilities', 'reminders', 'logs', 'rook.sqlite', 'rook.sqlite-wal', 'rook.sqlite-shm']) assertSafePath(home, join(home, name));
   ensureSettings(home);
-  const files = new MaterializedFiles(home);
+  const files = new MaterializedFiles(home, `http://127.0.0.1:${options.port ?? 7665}`);
   const logging = createLogger(home, options.logLevel ?? 'info', options.stdout ?? false, options.logSize, options.logMaxFiles);
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);

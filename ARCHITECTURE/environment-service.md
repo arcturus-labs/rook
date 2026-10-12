@@ -30,7 +30,7 @@ ENVIRONMENT_GC_RUN_PERIOD_SECONDS: 60
 
 | Method | Route |
 | --- | --- |
-| POST | `/rook/environments/activate` |
+| POST / PUT | `/rook/environments/activate` |
 | GET | `/rook/environments?active=true&inactive=false` |
 | GET | `/rook/environments/detail?environment_id=...` |
 
@@ -42,7 +42,7 @@ Responses include `x-request-id` for log correlation. Activation returns 204; in
 | Argument | Meaning |
 | --- | --- |
 | `environment_id` | Required string; type-prefixed identity such as `mac:<identifier>` or `web:<URL>`. |
-| `capabilities` | Optional structured representation of agent skills and llms.txt text supplied by the observer (`skill` with `files`, `llms_txt` with `text`); anything else is rejected as unsupported. |
+| `capabilities` | Optional structured capabilities: `skill` with `files`, `llms_txt` with `text`, or one `webmcp` bundle with `tools`. Other types are rejected. |
 | `reminders` | Optional long string of environment-specific instructions, similar to AGENTS.md. |
 | `metadata` | Optional arbitrary environment information. |
 
@@ -55,26 +55,34 @@ No capability or reminder edit/write endpoint. Content supplied during activatio
 - `active`: Boolean; include active environments. Defaults to `true`.
 - `inactive`: Boolean; include saved environments not currently active. Defaults to `false`.
 - With no arguments, return all active environments. Both flags true returns the union; both false returns `{}`.
-- Return a dictionary keyed by environment ID, with each value describing that environment's capabilities. Capabilities carry their stored artifact `name` (skill directory name from `skillData`, or the fixed `llms.txt` name): `{type, name, path}` plus the SKILL.md `header` for agent skills. The detail response adds the full skill `files` or llms.txt `text` alongside `name` and `path`. The client routes name-based artifact pages from these names; the materialized directory is named after the same stored artifact name.
+- Return a dictionary keyed by environment ID, with each value describing that environment's capabilities. Capabilities carry their stored artifact `name`: `{type, name, path}` plus the SKILL.md `header` for skills and generated WebMCP skills. Names are skill frontmatter names, `llms.txt`, or `webmcp`. WebMCP paths point to generated skill directories, not individual tools. The detail response adds ordinary skill `files`, llms.txt `text`, or raw WebMCP `tools`; generated WebMCP text is not duplicated in detail. Existing capability response shapes are unchanged. Client WebMCP rendering remains future work.
 
 Agents and the Rook client use this endpoint directly.
 
 ### Get environment
 
-`get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities carry their stored artifact `name` plus materialized `path` (skill `files` or llms.txt `text` included); reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
+`get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities carry their stored artifact `name` plus materialized `path` (skill `files`, llms.txt `text`, or raw WebMCP `tools` included); reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
+
+### WebMCP bundle validation and materialization
+
+Supply `{ "type": "webmcp", "tools": [...] }` as one capability. Each tool has a nonempty exact `name` and string `description`; `inputSchema` is optional. Boolean schemas are supported. Complete definitions, including serializable descriptive fields such as annotations and outputSchema, are retained. Execute callbacks and window handles are not accepted (`execute` and `window` fields are rejected).
+
+The HTTP body limit is 1 MiB. A resulting WebMCP bundle (including after PUT merge) is limited to 256 tools and 1 MiB serialized JSON; tool names are at most 1024 UTF-8 bytes and JSON nesting at most 64 levels. Duplicate tool names/bundles, malformed JSON, non-JSON values, ill-formed Unicode and invalid schemas are rejected before committing any supplied artifact. Schemas receive structural metaschema validation: default draft 2020-12, or explicit draft-07, 2019-09 or 2020-12 dialects. Unknown dialects are rejected. Rook does not compile site schemas, validate argument instances, resolve references or fetch remote schemas during activation.
+
+SQLite stores the raw bundle only. Materialization renders a deterministic skill with YAML frontmatter, complete JSON definitions/input schemas and invocation templates using the resolved service port. Activation (including omitted-artifact reactivation) regenerates from saved definitions; reads do not rewrite files or refresh presence. After a port change, saved files use the old port until the next activation regenerates them. The generated invocation route `/rook/webmcp/call-tool` is an internal future contract, not an implemented API. Browser discovery, ownership, transport and invocation remain future work.
 
 ## Behavior
 
-- Activation upserts supplied artifacts in SQLite and marks the environment active in memory. Omitted capabilities remain saved; updating skill A does not remove skill B.
+- POST and PUT activation upsert supplied public artifacts by `(type, name, personal)` and mark the environment active in memory. Omitted artifacts remain saved; updating skill A does not remove skill B. Both methods replace matching ordinary artifacts completely (including metadata objects, not field-level merge). POST replaces a supplied WebMCP bundle completely; PUT merges its tools by exact name, replacing the entire matching definition and retaining omitted tools. POST of `tools: []` clears that bundle; PUT of `tools: []` adds nothing. Neither method deletes unrelated artifacts or overwrites personal content. Read/merge/write runs under one SQLite write transaction; failed validation rolls back all supplied changes.
 - Omitted fields, empty capability arrays, and empty reminder strings leave saved artifacts unchanged. Nonempty reminders replace the observer reminder; supplied metadata replaces its object, including `{}`.
-- Environment directories use reversible encoding of the environment ID, not lossy slugs or hash suffixes.
+- Environment directories use reversible encoding of the environment ID, not lossy slugs or hash suffixes. Ordinary capability paths remain unchanged. WebMCP uses `capabilities/<encoded-id>/.webmcp/` (or `<encoded-id>/personal/.webmcp/`), a reserved segment outside the skill-name grammar, so an ordinary skill named `webmcp` cannot collide. All generated files are replaced as one staged tree with rollback on promotion failure; removed tools leave no stale reference files. Symlink checks and path limits also apply to generated files. This is per-artifact replacement, not a transaction across SQLite and every filesystem artifact.
 - Combine incoming capabilities, reminders, and metadata with their saved counterparts, preserving provenance and approval status.
 - Expose capabilities and reminders under `ROOK_HOME/{capabilities|reminders}` for agent filesystem access.
 - Materialized capability/reminder root directories use `0300` (owner write/traverse, no listing), enforced on new and existing roots at startup. Descendants retain `0700`; API-returned paths remain readable. Owner shell/Finder listings also fail. This is an accident barrier, not a same-user sandbox: the owner can change permissions. Disposable-home cleanup must restore owner read on these two roots before recursive removal; do not loosen them during normal operation. Symlinked roots are rejected before permission changes.
 - Activation records `last_activation_requested_at` and `activation_session_count` on the environment row, atomically, only after persistence and materialization succeed. The counter increments only when the ID was absent from the in-memory active set; refreshes update the timestamp alone. Failed activations write no bookkeeping.
 - Garbage collection runs every `ENVIRONMENT_GC_RUN_PERIOD_SECONDS`, looks up persisted timestamps for active IDs through the repository layer (no in-memory timestamp map, no per-environment timers, no lazy removal on reads), and removes IDs whose elapsed time strictly exceeds `ENVIRONMENT_ACTIVATION_TTL_SECONDS`. Removal clears presence only; saved environments, artifacts, and materialized files remain. Reactivation before a run refreshes the session; after removal it starts a new session.
 - Restart retains database and files; the active set always starts empty. Persisted timestamps never restore presence.
-- Schema v1 is rejected outright; no backfill or migration. Adopting this version requires explicitly resetting `rook.sqlite` (+ `-wal`/`-shm`): stop the service, delete those files, reload observers/seeds. Startup never deletes databases.
+- New databases use schema v3. Existing v2 databases upgrade transactionally by rebuilding only the artifacts table to add `webmcp` to its type CHECK; exact raw rows, public/personal identities, primary/foreign keys, JSON checks and environment lifecycle bookkeeping are preserved. Version advances only on successful commit; upgrade failure rolls back. This narrow v2→v3 upgrade is not general migration support. Schema v1 and unknown versions remain rejected. Only v1 adoption requires the pre-existing explicit reset procedure: stop Rook, back up then remove `rook.sqlite` (+ `-wal`/`-shm`), and reload observers/seeds. Never reset a v2 database to add WebMCP. Startup never deletes database files.
 - SQLite is the source of truth; files are generated copies. Activation succeeds only after persistence and materialization succeed. Materialization failure retains saved data for retry and does not newly advertise an incomplete environment.
 - Activation does not approve incoming capabilities or authorize their execution.
 

@@ -2,12 +2,12 @@
 
 Official task: `TASKS/KANBAN/webmcp-1.md`
 Planning directory: `TASKS/WIP/webmcp-1/`
-Worker/session: `worker`, bounded section-1 dispatch
+Worker/session: `worker`, section 1 committed; revived for bounded section-2 backend dispatch
 Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-1` (orchestrator-provisioned; verified)
 Branch: `webmcp-1` (verified)
 Base commit: `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`; worktree initially clean
 
-Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement and implementation clarifications. User approved implementation; this dispatch implements section 1 only. Track actual progress below; preserve evidence and report substantive deviations rather than silently changing scope. Shared bookkeeping remains parent-owned; no edits to the main checkout.
+Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement and implementation clarifications. User approved continuing on the same branch after committing section 1; this dispatch implements section-2 backend integration only. Client UI changes, observer/transport and browser work are deferred. Track actual progress below; preserve evidence and report substantive deviations rather than silently changing scope. Shared bookkeeping remains parent-owned; no edits to the main checkout.
 
 ## Checklist
 
@@ -27,12 +27,12 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 
 ### 2. Persistence, activation, and agent discovery
 
-- [ ] Introduce type-specific validation/upsert/render handlers with a shared interface for skill, llms_txt, WebMCP, reminders, and metadata as appropriate. Keep SQLite mechanics in the repository/artifact layer; avoid a growing monolithic conditional.
-- [ ] Add PUT `/rook/environments/activate`. Preserve omitted artifacts; match existing `(type, name, personal)` identities. Replace matching ordinary artifacts; merge WebMCP tools by exact name, replacing the complete matching definition and preserving omitted tools.
-- [ ] Keep existing POST omission semantics. A supplied WebMCP bundle is a complete replacement of that bundle's definitions; an explicit empty tools list clears its tools. Omission is not deletion. Do not introduce environment-wide deletion semantics.
-- [ ] Test POST removal versus PUT merge, duplicate names, malformed schemas/JSON, limits, metadata/reminder behavior, preservation of personal content, and concurrent updates.
-- [ ] Integrate raw persistence and generated materialization into `service/repositories/artifacts.ts`, artifact/environment services, validation, and files. Check datastore constraints/version handling before changing types; never auto-reset user data.
-- [ ] Expose the bundle and generated skill path through list/detail so existing agent discovery can use it. Ensure restart retention, stale-file removal on regeneration, safe paths, root permissions, and activation failure bookkeeping remain correct.
+- [x] Introduce type-specific validation/upsert/render handlers with a shared interface for skill, llms_txt, WebMCP, reminders, and metadata as appropriate. Keep SQLite mechanics in the repository/artifact layer; avoid a growing monolithic conditional.
+- [x] Add PUT `/rook/environments/activate`. Preserve omitted artifacts; match existing `(type, name, personal)` identities. Replace matching ordinary artifacts; merge WebMCP tools by exact name, replacing the complete matching definition and preserving omitted tools.
+- [x] Keep existing POST omission semantics. A supplied WebMCP bundle is a complete replacement of that bundle's definitions; an explicit empty tools list clears its tools. Omission is not deletion. Do not introduce environment-wide deletion semantics.
+- [x] Test POST removal versus PUT merge, duplicate names, malformed schemas/JSON, limits, metadata/reminder behavior, preservation of personal content, and concurrent updates.
+- [x] Integrate raw persistence and generated materialization into `service/repositories/artifacts.ts`, artifact/environment services, validation, and files. Check datastore constraints/version handling before changing types; never auto-reset user data.
+- [x] Expose the bundle and generated skill path through list/detail so existing agent discovery can use it. Ensure restart retention, stale-file removal on regeneration, safe paths, root permissions, and activation failure bookkeeping remain correct.
 - [ ] Update client type handling/rendering so the new bundle does not crash or disappear from capability views; reuse existing visual patterns, do not redesign the client. Add regression coverage.
 
 ### 3. Browser compatibility gate and deterministic fixture
@@ -99,5 +99,18 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 - `cd service && npm test` — **30/30 passed**, including environment persistence/lifecycle, personal artifact preservation, filesystem permissions/symlink safety, logging/privacy, configuration, client hosting and isolated managed-script regressions.
 - Ran the README's standalone `npx tsx -e ...` reproduction command and inspected the printed skill: nonproduction origin, unchanged names, linked full schemas, required/optional guidance and explicit future-API notice present. No browser or invocation was launched; this is transformation QA, not end-to-end QA.
 - Inspectable input/output: [example README](../../../service/tests/fixtures/webmcp/README.md), [raw bundle](../../../service/tests/fixtures/webmcp/raw.json), [generated skill](../../../service/tests/fixtures/webmcp/generated/SKILL.md). References are adjacent to the generated skill.
-- Remaining: sections 2–7 are **not implemented**. Later integration must validate runtime payloads/limits, persist raw definitions only, supply configured origin, prevent cross-artifact root collisions, atomically replace the full generated tree, and wire list/detail/client plus invocation/transport. No API, database, observer, client or current materialization source was changed.
+- At the section-1 checkpoint, sections 2–7 were **not implemented** (see subsequent backend checkpoint below). Later integration must validate runtime payloads/limits, persist raw definitions only, supply configured origin, prevent cross-artifact root collisions, atomically replace the full generated tree, and wire list/detail/client plus invocation/transport. No API, database, observer, client or current materialization source was changed.
 - Next feasibility checkpoint: before transport plumbing, verify actual Chrome 155 document.modelContext shape/ownership and native-versus-polyfill behavior, then page-held SSE to an isolated loopback service under real browser security restrictions. No compatibility claim is made here. Independent reviewer gate remains parent-owned.
+
+## Section-2 backend checkpoint
+
+- Revived at clean `webmcp-1` commit `fab96a372b47144b528128adc188aaa05dd84842`; section-1 commit retained unchanged. Same assigned worktree; main not edited. User deferred their review and authorized the next branch-only chunk; independent review remains required before integration.
+- **Approved compatibility decision:** supervisor approved the narrow transactional v2→v3 artifacts-table migration, preserving all raw rows, personal identities, constraints and environment lifecycle bookkeeping. Version changes only on commit; failure rolls back. v1/unknown versions remain rejected; no reset or database-file deletion. Approval and behavior recorded in durable architecture/setup docs.
+- Shared per-type parse/upsert/render/detail handlers now cover ordinary skills, llms.txt, WebMCP, reminders and metadata. Artifact repositories retain SQL ownership and resolve merges inside the write transaction.
+- POST snapshots replace supplied bundles (including empty tools); PUT merges exact tool names, replacing complete matching definitions. Omitted artifacts and personal rows remain intact; matching ordinary artifacts replace entirely. Metadata is not a field merge; empty reminders still mean omission.
+- SQLite stores raw `{type, tools}` only. The renderer's derived file map is materialized in reserved `.webmcp` roots, separate from ordinary skills named `webmcp`; full staged-tree replacement removes stale references and rolls back failed promotion. List exposes generated header/path; detail exposes raw tools/path. Existing response shapes remain compatible for existing types.
+- Explicit validation limits: 256 tools, 1 MiB resulting raw bundle, 1024 UTF-8 bytes per name, JSON nesting 64; existing HTTP 1 MiB limit unchanged. Structural schema validation accepts default 2020-12 or explicit draft-07/2019-09/2020-12; no remote reference resolution, schema compilation or argument execution.
+- TDD: initial new tests **9 failed / 1 passed** against the unimplemented seam (400/404 responses and schema still v2). Added failure/limits/privacy regressions after initial green. Final focused renderer/backend/migration tests **23/23 passed**; full service suite **45/45 passed** on Node `v26.4.0`. `npm run typecheck` and `npm run build` passed. One intermediate typecheck caught missing PathLike annotations in the rename-failure test stub; fixed before final validation.
+- Real HTTP QA against built service, isolated worktree home and ephemeral nonproduction port proved POST/PUT behavior, raw-only SQLite, collision-safe paths, schema v3, stale-file removal and empty active state on restart. All owned service instances stopped; home/evidence retained. See [backend evidence](./backend-evidence.md).
+- Durable docs now describe implemented backend behavior and the narrow migration. No client, observer or transport source changed. Client checkbox remains open; no actual WebMCP discovery/invocation or native browser support claimed.
+- Next: client capability types/views need WebMCP handling. Preserve section 3's real Chrome API/native-vs-polyfill and page-held loopback-SSE feasibility gate before any transport implementation. Review both branch commits before integration.
