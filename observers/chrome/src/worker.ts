@@ -78,6 +78,17 @@ export async function scheduleAlarm(config: Settings) {
   await chrome.alarms.create(reactivateAlarm, { periodInMinutes: reactivatePeriodMs(config.reactivatePeriod) / 60_000 });
 }
 chrome.tabs.onActivated.addListener(() => { void observeCurrentFocus(); });
+// Toolbar click opens the native side panel beside the active page in the
+// same window. Panel behavior owns no observation state: focus changes,
+// navigation, and panel open/close keep reporting through observeCurrentFocus
+// exactly as before.
+async function openPanel(windowId?: number) {
+  try {
+    if (windowId !== undefined) await chrome.sidePanel.open({ windowId });
+  } catch { log('panel', 'open_failed'); }
+}
+void chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })?.catch?.(() => { log('panel', 'behavior_failed'); });
+chrome.action?.onClicked?.addListener(tab => { void openPanel(tab.windowId); });
 chrome.webNavigation.onHistoryStateUpdated.addListener(details => { if (details.frameId === 0) void observeCurrentFocus(); });
 chrome.webRequest.onBeforeRequest.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return undefined; loads.set(details.tabId, { url: details.url, statusCode: 0 }); return undefined; },
   { urls: ['<all_urls>'], types: ['main_frame'] });

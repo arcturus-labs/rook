@@ -1,6 +1,6 @@
 # Rook client
 
-Read-only browser inspection in [`client/`](../client/), not chat. Vite, React, TypeScript, React Router, Tailwind; plain typed fetch. Fastify serves the build at `/rook/client/`, including nested direct links. APIs remain JSON outside that client route; no CORS or browser service configuration.
+Read-only browser inspection in [`client/`](../client/), not chat. Vite, React, TypeScript, React Router, Tailwind; plain typed fetch. Fastify serves the build at `/rook/client/`, including nested direct links. APIs remain JSON outside that client route; no CORS or browser service configuration. The same build is hosted unchanged inside the Chrome observer's native side panel; narrow-width (~360px) media rules in [`client/src/style.css`](../client/src/style.css) adapt the layout without forking routes, API calls, polling, or diagnostics.
 
 ## Views and data
 

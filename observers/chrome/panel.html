@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rook</title>
+<style>
+  body { margin:0; font:14px/1.45 ui-sans-serif,system-ui,sans-serif; background:#faf9fc; color:#2f263b; -webkit-font-smoothing:antialiased; }
+  .tabs { display:flex; gap:2px; align-items:center; padding:8px 10px 0; background:#f7f5ff; border-bottom:1px solid #e6e3ee; }
+  .tabs .logo { width:20px; height:20px; display:block; margin:0 6px 6px 2px; }
+  .tabs button { appearance:none; border:1px solid transparent; border-bottom:0; background:transparent; border-radius:8px 8px 0 0; padding:8px 14px; font:600 13px/1.2 ui-sans-serif,system-ui,sans-serif; color:#6b6478; cursor:pointer; }
+  .tabs button[aria-selected="true"] { background:#faf9fc; color:#2f263b; border-color:#e6e3ee; }
+  .tabs button:focus-visible,.offline a:focus-visible,.offline button:focus-visible { outline:2px solid #8b5cf6; outline-offset:2px; }
+  .view { height:calc(100vh - 45px); }
+  .view iframe { display:block; width:100%; height:100%; border:0; background:#faf9fc; }
+  .view iframe[hidden] { display:none; }
+  .offline { margin:12px; background:#fff; border:1px solid #e6e3ee; border-radius:10px; padding:14px 16px; box-shadow:0 1px 2px rgba(47,38,59,.04); }
+  .offline h1 { font-size:15px; margin:0 0 8px; }
+  .offline p { font-size:13px; color:#6b6478; margin:0 0 10px; }
+  .offline .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .offline a,.offline button { font:600 13px/1.2 ui-sans-serif,system-ui,sans-serif; color:#7c3aed; background:#f7f5ff; border:1px solid #e2daf8; border-radius:6px; padding:6px 10px; text-decoration:none; cursor:pointer; }
+  .offline a:hover,.offline button:hover { background:#f1ebfe; }
+  .offline [role="status"] { font-size:12.5px; color:#6b6478; }
+</style>
+<div class="tabs" role="tablist" aria-label="Rook panel views">
+  <img class="logo" src="icons/rook-logo-purple.svg" alt="">
+  <button type="button" role="tab" id="tab-environments" aria-controls="frame-environments" aria-selected="true">Environments</button>
+  <button type="button" role="tab" id="tab-settings" aria-controls="frame-settings" aria-selected="false">Observer settings</button>
+</div>
+<main class="view">
+  <div class="offline" id="offline" hidden>
+    <h1>Rook service unavailable</h1>
+    <p id="offline-status" role="status">The Environments view needs the local Rook service. Observer settings below keep working while offline.</p>
+    <div class="row"><button type="button" id="offline-retry">Retry connection</button><a href="options.html" target="_blank" rel="noopener">Open settings in a tab</a></div>
+  </div>
+  <iframe id="frame-environments" role="tabpanel" aria-labelledby="tab-environments" title="Rook environments" src="about:blank"></iframe>
+  <iframe id="frame-settings" role="tabpanel" aria-labelledby="tab-settings" title="Rook observer settings" src="options.html" hidden></iframe>
+</main>
+<script type="module" src="dist/panel.js"></script></html>
