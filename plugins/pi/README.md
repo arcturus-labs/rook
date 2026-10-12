@@ -1,6 +1,6 @@
 # Rook for Pi
 
-Thin extension for Pi **1.1.0**: contributes the shared [Rook skill](../skills/rook/SKILL.md) and a persistent system-prompt section (service location plus the shared [environment lifecycle guidance](../environment-lifecycle.md): compaction retention of relevant environment context and recovery by known environment ID). No dedicated tool, startup network probe, installer, package manifest, settings change, heartbeat, read reactivation, or environment-event delivery.
+Thin extension for Pi **1.1.0**: contributes the shared [Rook skill](../skills/rook/SKILL.md) and a persistent system-prompt section (service location plus the shared [Rook instructions](../rook-instructions.md): what Rook is, compaction retention of relevant environment context, and recovery by known environment ID). No dedicated tool, startup network probe, installer, package manifest, settings change, heartbeat, read reactivation, or environment-event delivery.
 
 ## Try it
 
@@ -24,14 +24,14 @@ Same precedence and validation as the [service](../../ARCHITECTURE/environment-s
 
 Configuration resolves once when the extension loads; restart or `/reload` after changes. Invalid configuration appears through Pi's standard extension-load diagnostics, rather than silently guessing a port. There is no service availability probe at startup: HTTP failures are reported by the skill when used.
 
-`resources_discover` supplies the absolute SKILL.md path. Each `before_agent_start` assigns `systemPromptOptions.sections.rook` to the service base URL plus the shared lifecycle guidance loaded verbatim from `plugins/environment-lifecycle.md` (the single source; Pi never forks it):
+`resources_discover` supplies the absolute SKILL.md path. Each `before_agent_start` assigns `systemPromptOptions.sections.rook` to the service base URL plus the shared instructions loaded verbatim from `plugins/rook-instructions.md` (the single source; Pi never forks it):
 
 ```text
 <rook>
 Rook environment service base URL: http://127.0.0.1:17665
 
-# Shared environment lifecycle guidance
-[... see plugins/environment-lifecycle.md and the review packet ...]
+# Rook instructions
+[... see plugins/rook-instructions.md and the review packet ...]
 </rook>
 ```
 

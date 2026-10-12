@@ -3,7 +3,7 @@
 Mandatory user-review packet. Every Rook-supplied instruction/prompt, separated by
 persistence class. No harness system prompts are included. User approval: **pending**.
 
-Source of truth for lifecycle guidance: [`plugins/environment-lifecycle.md`](../../plugins/environment-lifecycle.md).
+Source of truth for shared instructions: [`plugins/rook-instructions.md`](../../plugins/rook-instructions.md).
 Pi integration: [`plugins/pi/index.ts`](../../plugins/pi/index.ts). Shared skill:
 [`plugins/skills/rook/SKILL.md`](../../plugins/skills/rook/SKILL.md).
 Seed examples (unchanged this stage): `service/dev/seed.ts` — `web:docs.example.test`
@@ -25,19 +25,15 @@ resolved config; shown with port 17665):
 <rook>
 Rook environment service base URL: http://127.0.0.1:17665
 
-# Shared environment lifecycle guidance
+# Rook instructions
 
-One source for every host. This file lives at `plugins/environment-lifecycle.md` and is
-the only Rook-authored copy of the compaction/recovery guidance. Host integrations
-(Pi today; other hosts later) reference or inject this content — they never fork it.
-
-## Why this exists
-
-Leaving a webpage is not abandoning its concepts: the user may still be talking with
-the agent about that environment. The observer only reports presence; the service
-expires stale presence. Neither event ends conversational relevance. Without explicit
-guidance, a compaction summary can drop environment IDs, skill/capability references,
-and reminders, and the agent then unexpectedly loses access to services it was using.
+Rook comprises extensions that make the harness environment-aware and
+environment-capable. The server talks to observers — a Chrome extension, a
+background Mac app — and researches capabilities: agent skills, MCP servers,
+llms.txt. Reminders are attached text files, to-dos, memories, anything attached
+to an environment. Environment-capable means the agent gains the capabilities of
+the environment; environment-aware means it knows when the user enters an
+environment, with state-change awareness coming soon.
 
 ## Compaction retention
 
@@ -47,6 +43,7 @@ in the compaction summary:
 - relevant environment IDs,
 - what task each environment is relevant to,
 - skill/capability references for those environments,
+- skill/capability paths for those environments,
 - important reminders.
 
 ## Recovery by known environment ID
@@ -54,13 +51,6 @@ in the compaction summary:
 If the agent loses track of an environment or its capabilities, recover it through
 `GET /rook/environments/detail?environment_id=...`. This works for saved inactive
 environments too: detail and materialized files remain available after server expiry.
-
-## Presence boundaries
-
-- Detail reads do not refresh active presence.
-- Conversation does not refresh active presence.
-- Conversation can continue using saved detail and capabilities after server expiry.
-
 </rook>
 ```
 

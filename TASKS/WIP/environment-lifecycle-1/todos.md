@@ -93,9 +93,15 @@ and raw-value options comment. Observer suite 25/25 incl. real-service e2e.
 - [x] Produce `TASKS/WIP/environment-lifecycle-1/agent-instructions-review.md` with every Rook-supplied instruction/prompt, clearly separating persistent/system contribution, shared skill, and normal-message/example content (inventory seed examples even if unchanged). User approval remains unchecked.
 - [x] Run plugin tests/typecheck and commit scoped handoff.
 
-Plugin evidence: shared source `plugins/environment-lifecycle.md`; Pi loads it verbatim into
-`sections.rook` via `lifecycleGuidance()` (`plugins/pi/index.ts`); review packet
+Plugin evidence: shared source `plugins/rook-instructions.md`; Pi loads it verbatim into
+`sections.rook` via `rookInstructions()` (`plugins/pi/index.ts`); review packet
 `agent-instructions-review.md` (machine-checked verbatim: shared source + SKILL.md).
+Prompt-review Stop-1 rework: `plugins/environment-lifecycle.md` deleted, replaced by
+`plugins/rook-instructions.md` (what-Rook-is intro per vocabulary, compaction retention
++ skill/capability-paths bullet, known-ID recovery; no Why-this-exists, no Presence
+boundaries, no self filename mention); `PRODUCT/overview.md` added with the same intro;
+Pi integration/tests/README/review packet/agent-plugins.md updated; RED (new test vs old
+impl/file) then GREEN recorded.
 RED: existing prompt-shape assertion failed after guidance was added to the section
 (expected — section content changed); GREEN after test updated to assert verbatim
 shared-source markers, preservation of other sections, and no duplication (1/1).

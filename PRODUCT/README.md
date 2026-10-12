@@ -2,7 +2,7 @@
 
 Much of the work we do here will be patterned after the learnings from an earlier project /Users/johnberryman/projects/github/arcturus-labs/old-rook/. The distinction is that in the earlier project I built a full agent harness with a user interface. We decided that that was not business viable because everyone will want to use Codex or Claude Cowork and it would be difficult to compete. In this new attempt we are taking much of the same functionality but building it so that it serves as a plug-in for other agent harnesses.
 
-See [vocabulary](vocabulary.md) for the shared terms used here and throughout `ARCHITECTURE/`. See [environments](environments.md) for the environment concept, hierarchy, attachments, agent access, and lifecycle.
+See [overview](overview.md) for what Rook is. See [vocabulary](vocabulary.md) for the shared terms used here and throughout `ARCHITECTURE/`. See [environments](environments.md) for the environment concept, hierarchy, attachments, agent access, and lifecycle.
 
 ## Core Components
 
