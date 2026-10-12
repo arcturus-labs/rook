@@ -73,8 +73,12 @@ test('Pi directory loader discovers Rook and rebuilds structured prompt without 
     // The shared instruction source is injected verbatim: intro, compaction
     // retention (incl. skill/capability paths), and known-ID recovery persist.
     for (const marker of ['# Rook instructions', 'environment-aware', 'environment-capable',
-      '## Compaction retention', 'skill/capability paths', '## Recovery by known environment ID',
-      'relevant environment IDs', 'GET /rook/environments/detail?environment_id=...']) {
+      'web application (website or page)', 'native application, mobile application',
+      '## Compaction retention', 'still useful to the conversation',
+      'description of the environment and its capabilities and reminders (linked)',
+      'paths where capabilities and reminders can be found',
+      '## Recovery by known environment ID',
+      'GET /rook/environments/detail?environment_id=...']) {
       assert.ok(prompt.includes(marker), `persistent section keeps: ${marker}`);
     }
     // The injected guidance is the shared source, not a Pi-specific fork.

@@ -4,7 +4,11 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 ## Environments
 
-**Environment** — a surface the user is actually working in: a web page, an application, a project, a document. Environments are what Rook observes, remembers, and makes available to agents.
+**Environment** — a surface the user is actually working in: a web application (website or page), native application, mobile application, physical location, or real-life event, etc. Environments are what Rook observes, remembers, and makes available to agents.
+
+**Environment-aware** — the harness knows when the user enters an environment; state-change awareness is coming soon.
+
+**Environment-capable** — the agent gains the capabilities of the environment.
 
 **Environment identity** — the name of an environment, derived from what it is rather than from what noticed it. Two observers seeing the same thing report the same identity. Web environments are `web:<normalized URL>`; Mac environments are `mac:<application>`.
 

@@ -1,18 +1,21 @@
 # Overview
 
 Rook comprises extensions that make the harness environment-aware and
-environment-capable. The server talks to observers — a Chrome extension, a
-background Mac app — and researches capabilities: agent skills, MCP servers,
-llms.txt. Reminders are attached text files, to-dos, memories, anything attached
-to an environment. Environment-capable means the agent gains the capabilities of
-the environment; environment-aware means it knows when the user enters an
-environment, with state-change awareness coming soon.
+environment-capable. An environment is a web application (website or page),
+native application, mobile application, physical location, or real-life event,
+etc. The server talks to observers — a Chrome extension, a background Mac app —
+and researches capabilities: agent skills, MCP servers, llms.txt. Reminders are
+attached text files, to-dos, memories, anything attached to an environment.
+Environment-capable means the agent gains the capabilities of the environment;
+environment-aware means it knows when the user enters an environment, with
+state-change awareness coming soon.
 
 ## Environments
 
-An environment is a surface the user is actually working in: a web page, an
-application, a project, a document. See [environments](environments.md) for
-identity, hierarchy, attachments, agent access, and lifecycle.
+An environment is a surface the user is actually working in: a web application
+(website or page), native application, mobile application, physical location, or
+real-life event, etc. See [environments](environments.md) for identity,
+hierarchy, attachments, agent access, and lifecycle.
 
 ## Observers
 
