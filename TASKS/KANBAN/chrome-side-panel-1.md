@@ -25,6 +25,8 @@ That run timed out after 30 minutes with uncommitted partial work. Fallback work
 
 Progress: fallback worker completed the slice on `chrome-side-panel-1` as `82a9948` (native Side Panel toolbar behavior, hosted client reuse, narrow layout, offline-capable settings, unchanged observation). Worker reports observer tests 25/25, client typecheck/build passing, 12/12 existing Playwright client tests, and real-Chromium panel QA with screenshots/offline/recovery evidence. Stray debug file and QA runtime home deleted, never committed. Worktree clean; main untouched; no WebMCP seams touched. Human walkthrough in branded Chrome ("Show John" step) intentionally left for the orchestrator; reviewer gate still pending before integration.
 
+Follow-up: worker `28acc3c9-8cdc-4ba6-9c10-eff4563b425e` (same session/model) self-reviewing every walkthrough photo, redoing captures + reworking implementation where needed, committing fixes on the branch.
+
 ## Proposed approach
 
 Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse the existing Rook client and observer settings, adapting their layout for narrow widths. Keep settings accessible when the local service is unavailable, with clear service status and recovery behavior. These implementation recommendations remain to be validated during planning.
