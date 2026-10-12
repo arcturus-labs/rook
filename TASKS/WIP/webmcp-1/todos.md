@@ -33,7 +33,7 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 - [x] Test POST removal versus PUT merge, duplicate names, malformed schemas/JSON, limits, metadata/reminder behavior, preservation of personal content, and concurrent updates.
 - [x] Integrate raw persistence and generated materialization into `service/repositories/artifacts.ts`, artifact/environment services, validation, and files. Check datastore constraints/version handling before changing types; never auto-reset user data.
 - [x] Expose the bundle and generated skill path through list/detail so existing agent discovery can use it. Ensure restart retention, stale-file removal on regeneration, safe paths, root permissions, and activation failure bookkeeping remain correct.
-- [ ] Update client type handling/rendering so the new bundle does not crash or disappear from capability views; reuse existing visual patterns, do not redesign the client. Add regression coverage.
+- [x] Update client type handling/rendering so the new bundle does not crash or disappear from capability views; reuse existing visual patterns, do not redesign the client. Add regression coverage. ~ `webmcp` capability type in `client/src/api.ts`; list chip, environment row (`/webmcp` route), defensive tool accordions and `/webmcp` client page in `client/src/App.tsx`; SPA fallback allows `/webmcp` deep links in `service/app.ts`; `client/tests/webmcp.spec.ts` (4 tests: mocked payload rendering/collision, empty/missing/unnamed/non-object/unknown-type edges with UTF-8/escaping, webmcp absence, live activation plus restart saved-detail). Full Playwright (webmcp 4/4; client+revision 12/12), client typecheck/build, service 45/45 all pass.
 
 ### 3. Browser compatibility gate and deterministic fixture
 
