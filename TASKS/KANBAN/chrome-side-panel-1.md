@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 1500
 created: 2026-10-12
 touched: 2026-10-12
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-12 | created -> todo"
+  - "2026-10-12 | todo -> in_progress"
 ---
 
 # Chrome side panel — 1
@@ -16,23 +17,19 @@ status_history:
 
 Clicking the Rook Chrome extension toolbar icon opens a side panel containing the Rook client and observer options/settings beside the current webpage, within the same browser window. Users can inspect environments and configure the observer without switching to a separate tab.
 
-Promoted from `BACKLOG/external-observers.md`. Planning only; implementation not dispatched.
+Promoted from `BACKLOG/external-observers.md`. User skipped brainstorming and authorized worker start. Worker/run recorded below at dispatch.
 
 ## Proposed approach
 
 Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse the existing Rook client and observer settings, adapting their layout for narrow widths. Keep settings accessible when the local service is unavailable, with clear service status and recovery behavior. These implementation recommendations remain to be validated during planning.
 
-## Planning checklist
+## Agreed plan (brainstorming skipped by user)
 
-- [ ] Agree panel navigation/layout for client versus settings; produce and approve a rendered mockup.
-- [ ] Define toolbar-click behavior, panel lifetime across tab/window changes, and whether existing standalone client/options entry points remain available.
-- [ ] Decide how to host/reuse client UI inside the extension and honor the configured local-service port, extension CSP and network boundaries.
-- [ ] Specify offline settings access, service outage/restart recovery, and narrow-panel usability.
-- [ ] Coordinate with WebMCP observer/client changes to avoid overlapping writes or incompatible capability presentation.
-- [ ] Create `TASKS/WIP/chrome-side-panel-1/brainstorm.md` and template `todos.md` when brainstorming begins; finalize the execution plan only after brainstorming approval.
-- [ ] Define real-Chrome QA and regression coverage for ordinary observation while the panel is open.
+Planning directory: [TASKS/WIP/chrome-side-panel-1/](../WIP/chrome-side-panel-1/): [execution plan](../WIP/chrome-side-panel-1/todos.md). No brainstorm document for this task.
 
-## Acceptance criteria to finalize during planning
+The existing Rook client is reused directly, not forked or reimplemented; panel-specific work stays in the embedding shell and narrow layout. Toolbar click opens the native side panel beside the page in the same window. Observers settings remain usable offline and existing standalone entry points stay available. Coordinate overlapping WebMCP observer/client writes before browser/transport changes.
+
+## Acceptance criteria
 
 - Clicking the toolbar icon summons the panel alongside the current page, in the same window.
 - The panel exposes both the Rook client and observer settings without requiring a separate tab.
