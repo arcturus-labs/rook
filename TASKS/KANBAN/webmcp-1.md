@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 1000
 created: 2026-10-10
 touched: 2026-10-12
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-10 | created -> todo"
+  - "2026-10-12 | todo -> in_progress"
 ---
 
 # Incorporate WebMCP
@@ -45,6 +46,6 @@ Approval UX is deferred. No third-party bridge dependency, local MCP shim, Playw
 
 Planning directory: [TASKS/WIP/webmcp-1/](../WIP/webmcp-1/): [brainstorm](../WIP/webmcp-1/brainstorm.md), [execution checklist](../WIP/webmcp-1/todos.md), [prior conversation](../WIP/webmcp-1/prior-conversation.md).
 
-Brainstorming closed with user approval; execution plan written. Fresh-context GPT-6 Astra low review found no substantive unanswered questions. User authorized implementation and committing all current changes. Initial worker scope is section 1: transformation contract, renderer, tests and example; subsequent stages follow that checkpoint. No implementation worker launched yet. Browser/runtime feasibility remains an early implementation gate; clean committed main and an orchestrator-provisioned worktree are required before dispatch.
+Brainstorming closed with user approval; execution plan written. Fresh-context GPT-6 Astra low review found no substantive unanswered questions. User authorized implementation and committing all current changes. Initial worker scope is section 1: transformation contract, renderer, tests and example; subsequent stages follow that checkpoint. Worker launched asynchronously: `c275ebe5-80b9-4056-a508-5c29233f4743`, worktree `.worktrees/webmcp-1`, branch `webmcp-1`, base `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`. Scope: section 1 only; parent owns main-checkout bookkeeping. Result artifact: `/tmp/rook-webmcp-1-transform-result.md`. Browser/runtime feasibility remains an early implementation gate; clean committed main and an orchestrator-provisioned worktree are required before dispatch.
 
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
