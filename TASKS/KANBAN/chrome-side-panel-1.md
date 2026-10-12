@@ -23,6 +23,8 @@ Worker launched asynchronously: `6260da10-c740-43a5-8507-8fbc00a967ae` (`meta/mu
 
 That run timed out after 30 minutes with uncommitted partial work. Fallback worker `1ab75de9-94d3-4c01-9b82-fef3902c36f3` relaunched on operator-requested `deepseek/deepseek-v4-pro:high` as a fresh same-role handoff to inspect, finish and commit. Result artifact: `/tmp/rook-side-panel-deepseek-result.md`. Instructed to work efficiently, delete stray debug/QA-runtime artifacts, and commit incremental verified progress.
 
+Progress: fallback worker completed the slice on `chrome-side-panel-1` as `82a9948` (native Side Panel toolbar behavior, hosted client reuse, narrow layout, offline-capable settings, unchanged observation). Worker reports observer tests 25/25, client typecheck/build passing, 12/12 existing Playwright client tests, and real-Chromium panel QA with screenshots/offline/recovery evidence. Stray debug file and QA runtime home deleted, never committed. Worktree clean; main untouched; no WebMCP seams touched. Human walkthrough in branded Chrome ("Show John" step) intentionally left for the orchestrator; reviewer gate still pending before integration.
+
 ## Proposed approach
 
 Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse the existing Rook client and observer settings, adapting their layout for narrow widths. Keep settings accessible when the local service is unavailable, with clear service status and recovery behavior. These implementation recommendations remain to be validated during planning.
