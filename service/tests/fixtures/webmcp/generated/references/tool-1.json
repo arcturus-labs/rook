@@ -1,0 +1,36 @@
+{
+  "annotations": {
+    "readOnlyHint": true
+  },
+  "description": "Find items by query; optionally limit the results.",
+  "inputSchema": {
+    "$defs": {
+      "query": {
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "maximum": 20,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "query": {
+        "$ref": "#/$defs/query"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  },
+  "name": "find_items",
+  "outputSchema": {
+    "items": {
+      "type": "string"
+    },
+    "type": "array"
+  }
+}

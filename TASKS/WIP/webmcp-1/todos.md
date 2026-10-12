@@ -2,28 +2,28 @@
 
 Official task: `TASKS/KANBAN/webmcp-1.md`
 Planning directory: `TASKS/WIP/webmcp-1/`
-Worker/session: not assigned; planning only
-Worktree: `.worktrees/webmcp-1` (not provisioned; orchestrator owns provisioning)
-Branch: `webmcp-1` (not provisioned)
-Base commit: to be recorded at dispatch from clean, committed main
+Worker/session: `worker`, bounded section-1 dispatch
+Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-1` (orchestrator-provisioned; verified)
+Branch: `webmcp-1` (verified)
+Base commit: `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`; worktree initially clean
 
-Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement and implementation clarifications. User approved closing brainstorming and generating this plan. No worker has been dispatched. Track actual progress below; preserve evidence and report substantive deviations rather than silently changing scope.
+Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement and implementation clarifications. User approved implementation; this dispatch implements section 1 only. Track actual progress below; preserve evidence and report substantive deviations rather than silently changing scope. Shared bookkeeping remains parent-owned; no edits to the main checkout.
 
 ## Checklist
 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator reviewed environment/observer behavior and relevant service, persistence, materialization, observer, and fixture code.
 - [x] Create TASKS/WIP/webmcp-1/brainstorm.md and TASKS/WIP/webmcp-1/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator).
-- [ ] Review all TASKS/WIP/webmcp-1 documents (worker).
+- [x] Review all TASKS/WIP/webmcp-1 documents (worker). ~ Read task card, brainstorm/final clarifications, todos and all historical prior-conversation text, plus AGENTS, PRODUCT/ARCHITECTURE and worker guidance.
 - [ ] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator).
-- [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).
-- [ ] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
+- [x] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker). ~ Exact assigned cwd/branch/base verified; initial `git status --short` empty. Main checked read-only and initially clean.
+- [x] Confirm the agreed scope is manageable; escalate if further decomposition is needed. ~ Bounded to pure transformation, tests, example and this worktree checklist.
 
 ### 1. Transformation contract first (TDD)
 
-- [ ] Define one `webmcp` capability bundle per page/environment, not one capability per tool. Store serializable raw tool definitions; do not persist generated skill text in SQLite.
-- [ ] Write golden tests showing raw bundle → deterministic SKILL.md with valid YAML frontmatter and schema/reference files. Include exact HTTP invocation instructions, environment ID, unchanged tool names, configured service port, required/optional arguments, and error interpretation.
-- [ ] Cover stable ordering, empty bundles, changed definitions, Unicode, escaping of YAML/Markdown/JSON/shell examples, and generated-file/path collisions. Treat descriptions as untrusted data, not executable template fragments.
-- [ ] Implement a pure renderer in its own module and retain a readable input/output example for John's QA inspection. Generate filesystem copies only during materialization.
+- [x] Define one `webmcp` capability bundle per page/environment, not one capability per tool. Store serializable raw tool definitions; do not persist generated skill text in SQLite. ~ Raw bundle/tool types defined; persistence explicitly deferred to section 2, with no repository/schema change.
+- [x] Write golden tests showing raw bundle → deterministic SKILL.md with valid YAML frontmatter and schema/reference files. Include exact HTTP invocation instructions, environment ID, unchanged tool names, configured service port, required/optional arguments, and error interpretation. ~ Readable raw fixture plus five golden output files. Internal future `POST /rook/webmcp/call-tool` contract is explicitly labeled unimplemented.
+- [x] Cover stable ordering, empty bundles, changed definitions, Unicode, escaping of YAML/Markdown/JSON/shell examples, and generated-file/path collisions. Treat descriptions as untrusted data, not executable template fragments. ~ Eight focused tests, including executing generated shell against a capturing curl stub (no network).
+- [x] Implement a pure renderer in its own module and retain a readable input/output example for John's QA inspection. Generate filesystem copies only during materialization. ~ `service/services/artifact/webmcp.ts` returns a file map; example and reproduction instructions in `service/tests/fixtures/webmcp/README.md`. No runtime filesystem writes or integration.
 
 ### 2. Persistence, activation, and agent discovery
 
@@ -87,3 +87,17 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 - Initial dispatch is bounded to section 1 (pure transformation contract, renderer, tests and example). Subsequent persistence/browser/transport stages follow after this checkpoint; no parallel writers or premature full-task completion.
 - Browser API and page-held loopback SSE feasibility require real-browser proof (section 3). Documentation was inspected during planning; runtime compatibility has not been tested.
 - Endpoint paths, concrete limits, heartbeat intervals, and handler interface details are bounded implementation choices. Escalate only if they alter agreed product behavior.
+
+## Section-1 checkpoint evidence
+
+- Workspace: verified exact assigned cwd, branch `webmcp-1`, base `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`, and initially empty status. Main checkout inspected read-only; no shared files edited.
+- Runtime/dependencies: Node `v26.4.0`; `cd service && npm ci` passed (80 packages; audit: zero vulnerabilities).
+- TDD red: `cd service && npx tsx --test tests/webmcp-renderer.test.ts` failed before renderer implementation with `ERR_MODULE_NOT_FOUND` for `services/artifact/webmcp.js`. Goldens and tests were authored first. The first implementation run exposed a test-stub argument parsing bug (Node interpreted curl flags); adding the explicit `--` separator fixed the stub, not the renderer contract.
+- Final focused test run: `cd service && npx tsx --test tests/webmcp-renderer.test.ts` — **8/8 passed**. Includes byte-for-byte golden output, existing skill/YAML validation, full schema/definition preservation, immutable/stable ordering, empty/changed/removed tools, hostile shell/Markdown/YAML/JSON data, safe generated paths, configured origin validation, missing/boolean schemas and external refs.
+- `cd service && npm run typecheck` — **passed**, including scripts TypeScript checks.
+- `cd service && npm run build` — **passed**.
+- `cd service && npm test` — **30/30 passed**, including environment persistence/lifecycle, personal artifact preservation, filesystem permissions/symlink safety, logging/privacy, configuration, client hosting and isolated managed-script regressions.
+- Ran the README's standalone `npx tsx -e ...` reproduction command and inspected the printed skill: nonproduction origin, unchanged names, linked full schemas, required/optional guidance and explicit future-API notice present. No browser or invocation was launched; this is transformation QA, not end-to-end QA.
+- Inspectable input/output: [example README](../../../service/tests/fixtures/webmcp/README.md), [raw bundle](../../../service/tests/fixtures/webmcp/raw.json), [generated skill](../../../service/tests/fixtures/webmcp/generated/SKILL.md). References are adjacent to the generated skill.
+- Remaining: sections 2–7 are **not implemented**. Later integration must validate runtime payloads/limits, persist raw definitions only, supply configured origin, prevent cross-artifact root collisions, atomically replace the full generated tree, and wire list/detail/client plus invocation/transport. No API, database, observer, client or current materialization source was changed.
+- Next feasibility checkpoint: before transport plumbing, verify actual Chrome 155 document.modelContext shape/ownership and native-versus-polyfill behavior, then page-held SSE to an isolated loopback service under real browser security restrictions. No compatibility claim is made here. Independent reviewer gate remains parent-owned.

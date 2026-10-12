@@ -1,0 +1,16 @@
+{
+  "description": "Change the visible status to café-ready.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "status": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "status"
+    ],
+    "type": "object"
+  },
+  "name": "set_status"
+}
