@@ -40,6 +40,13 @@ test('Pi directory loader discovers Rook and rebuilds structured prompt without 
   assert.equal(extension.tools.size, 0);
   assert.equal(extension.commands.size, 0);
   assert.deepEqual([...extension.handlers.keys()].sort(), ['before_agent_start', 'resources_discover']);
+  const { rookInstructions } = await import('../index.ts');
+  const shared = rookInstructions();
+  assert.match(shared, /# Rook instructions/);
+  assert.match(shared, /## Compaction retention/);
+  assert.match(shared, /## Recovery by known environment ID/);
+  assert.equal(shared.includes('Why this exists') || shared.includes('Why-this-exists'), false);
+  assert.equal(shared.includes('Presence boundaries'), false);
   const runner = new ExtensionRunner(loaded.extensions, loaded.runtime, cwd, SessionManager.inMemory(cwd), {});
   const errors = [];
   runner.onError(error => errors.push(error));
@@ -62,7 +69,20 @@ test('Pi directory loader discovers Rook and rebuilds structured prompt without 
     assert.match(prompt, /Keep base instructions/);
     assert.match(prompt, /Keep other extension/);
     assert.match(prompt, /<name>rook<\/name>/);
-    assert.match(prompt, /<rook>\nRook environment service base URL: http:\/\/127\.0\.0\.1:17665\n<\/rook>/);
+    assert.match(prompt, /<rook>\nRook environment service base URL: http:\/\/127\.0\.0\.1:17665\n\n# Rook instructions[\s\S]*<\/rook>/);
+    // The shared instruction source is injected verbatim: intro, compaction
+    // retention (incl. skill/capability paths), and known-ID recovery persist.
+    for (const marker of ['# Rook instructions', 'environment-aware', 'environment-capable',
+      'web application (website or page)', 'native application, mobile application',
+      '## Compaction retention', 'still useful to the conversation',
+      'description of the environment and its capabilities and reminders (linked)',
+      'paths where capabilities and reminders can be found',
+      '## Recovery by known environment ID',
+      'GET /rook/environments/detail?environment_id=...']) {
+      assert.ok(prompt.includes(marker), `persistent section keeps: ${marker}`);
+    }
+    // The injected guidance is the shared source, not a Pi-specific fork.
+    assert.ok(prompt.includes(shared.trim()));
     assert.equal(prompt.split('Rook environment service base URL:').length - 1, 1);
     assert.equal(prompt.includes('17699'), false);
     // Cover both a fresh run's base options and already-contributed options.

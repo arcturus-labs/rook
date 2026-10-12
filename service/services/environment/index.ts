@@ -5,12 +5,19 @@ import { MaterializedFiles } from './files.js';
 
 type Capability = { type: 'skill'; name: string; files: Record<string, string>; path: string } | { type: 'llms_txt'; name: string; text: string; path: string };
 
+// Diagnostic-only sanitization: preserve paths, never URL credentials/query/fragment.
+function diagnosticId(id: string) {
+  const clean = id.split(/[?#]/, 1)[0]!;
+  return clean.replace(/(\/\/)[^/]*@/g, '$1').replace(/^([^:]+:)?[^/]*@/, '$1');
+}
+
 export class Environments {
   private active = new Set<string>();
   constructor(private saved: SavedArtifacts, private files: MaterializedFiles) {}
   // All validation, transactions and replacement writes are synchronous: conflicting
   // requests cannot interleave within this single local service process.
   activate(input: unknown, log: FastifyBaseLogger) {
+    const requestedAt = Date.now();
     const { id, artifacts } = activation(input);
     // A failed re-activation must not hide the last-good env: only clear
     // active presence on failure when this call did not start from active.
@@ -19,12 +26,26 @@ export class Environments {
     this.saved.save(id, artifacts, log);
     try { this.files.materialize(id, this.saved.get(id)!, log); }
     catch (error) { if (!wasActive) this.active.delete(id); throw error; }
+    // A failed bookkeeping write must not advertise presence it did not record.
+    // Log the failure with operation/outcome so it is diagnosable, then propagate.
+    try { this.saved.recordActivation(id, requestedAt, !wasActive); }
+    catch (error) {
+      if (!wasActive) this.active.delete(id);
+      log.error({ err: error, operation: 'environment.activate', outcome: 'failure' }, 'Activation bookkeeping failed');
+      throw error;
+    }
     this.active.add(id);
-    log.info({ operation: 'environment.activate', outcome: 'success' }, 'Environment activated');
+    log.info({ operation: 'environment.activate', outcome: 'success', environmentId: diagnosticId(id), presence: wasActive ? 'refresh' : 'session_start' }, 'Environment activated');
   }
-  deactivate(id: string, log: FastifyBaseLogger) {
-    this.active.delete(id);
-    log.info({ operation: 'environment.deactivate', outcome: 'success' }, 'Environment deactivated');
+  collectGarbage(ttlSeconds: number, log: FastifyBaseLogger) {
+    const now = Date.now();
+    for (const id of this.active) {
+      const requestedAt = this.saved.lastActivation(id);
+      if (requestedAt !== undefined && now - requestedAt > ttlSeconds * 1000) {
+        this.active.delete(id);
+        log.info({ operation: 'environment.expire', outcome: 'success', environmentId: diagnosticId(id) }, 'Environment expired');
+      }
+    }
   }
   list(active: boolean, inactive: boolean) {
     return Object.fromEntries(this.saved.ids().filter(id => this.active.has(id) ? active : inactive).map(id => {

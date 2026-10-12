@@ -2,28 +2,32 @@ import { settingsFrom } from './core.js';
 const form = document.querySelector<HTMLFormElement>('#settings')!;
 const error = document.querySelector<HTMLElement>('#error')!;
 const status = document.querySelector<HTMLElement>('#status')!;
-const names = ['activationDwell', 'attentionThreshold', 'servicePort', 'capabilityCacheTtl'] as const;
 async function render() {
   const stored = await chrome.storage.local.get(null);
   const settings = settingsFrom(stored);
-  for (const name of names) (form.elements.namedItem(name) as HTMLInputElement).value = String(settings[name]);
+  // Show the raw stored value when present (even if below the alarm minimum),
+  // so the user sees what they saved; the effective value is clamped at use.
+  // Fall back to the effective default only when nothing is stored yet.
+  (form.elements.namedItem('observerReactivatePeriodSeconds') as HTMLInputElement).value = String(stored.observerReactivatePeriodSeconds ?? settings.reactivatePeriod);
+  (form.elements.namedItem('servicePort') as HTMLInputElement).value = String(settings.servicePort);
   status.textContent = stored.serviceUnreachable ? 'Rook service unreachable. Observations are dropped until the next browsing event.' : '';
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const values: Record<string, number> = {};
-  for (const name of names) {
-    const input = form.elements.namedItem(name) as HTMLInputElement;
-    const number = Number(input.value);
-    const max = (name === 'activationDwell' || name === 'attentionThreshold') ? 30 : Number(input.max);
-    if (!Number.isFinite(number) || number < Number(input.min) || number > max || (input.step === '1' && !Number.isInteger(number))) {
-      error.textContent = (name === 'activationDwell' || name === 'attentionThreshold') ? 'Dwell/attention threshold must be between 0 and 30 seconds: Chrome may stop the background worker after 30 seconds.' : `Invalid ${name}.`;
-      return;
-    }
-    values[name] = number;
+  const periodInput = form.elements.namedItem('observerReactivatePeriodSeconds') as HTMLInputElement;
+  const portInput = form.elements.namedItem('servicePort') as HTMLInputElement;
+  const period = Number(periodInput.value);
+  const port = Number(portInput.value);
+  if (!Number.isInteger(period) || period <= 0) {
+    error.textContent = 'Reactivation period must be a positive whole number of seconds (Chrome alarms fire at most every 30 seconds; smaller values use 30).';
+    return;
+  }
+  if (!Number.isInteger(port) || port < Number(portInput.min) || port > Number(portInput.max)) {
+    error.textContent = 'Invalid servicePort.';
+    return;
   }
   error.textContent = '';
-  void chrome.storage.local.set(values).then(() => { status.textContent = 'Settings saved.'; });
+  void chrome.storage.local.set({ observerReactivatePeriodSeconds: period, servicePort: port }).then(() => { status.textContent = 'Settings saved.'; });
 });
 chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.serviceUnreachable) void render(); });
 void render();

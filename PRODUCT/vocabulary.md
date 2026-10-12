@@ -4,25 +4,31 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 ## Environments
 
-**Environment** — a surface the user is actually working in: a web page, an application, a project, a document. Environments are what Rook observes, remembers, and makes available to agents.
+**Environment** — a surface the user is actually working in: a web application (website or page), native application, mobile application, physical location, or real-life event, etc. Environments are what Rook observes, remembers, and makes available to agents.
+
+**Environment-aware** — the harness knows when the user enters an environment; state-change awareness is coming soon.
+
+**Environment-capable** — the agent gains the capabilities of the environment.
 
 **Environment identity** — the name of an environment, derived from what it is rather than from what noticed it. Two observers seeing the same thing report the same identity. Web environments are `web:<normalized URL>`; Mac environments are `mac:<application>`.
 
 **Environment hierarchy** — environments nest. A site, a project inside it, and a document inside that are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment; ancestor levels become environments only when they carry artifacts of their own.
 
-**Activation / deactivation** — an environment activates once the user has settled on it and deactivates once they have left. Active environments are the set Rook currently considers present.
+**Activation / expiry** — an environment activates when an observer reports it. Active environments are the set Rook currently considers present; the service expires stale presence while saved environments remain recoverable. There is no deactivation operation.
 
 ## Artifacts
 
 **Artifact** — anything attached to an environment. The umbrella term covering capabilities, reminders, and metadata.
 
-**Capability** — an artifact an agent can put to work: an agent skill, an `llms.txt` file, an MCP server, an A2A agent card, or another agent.
+**Capability** — an artifact an agent can put to work. Agent skills and `llms.txt` files are implemented; MCP servers, A2A agent cards, and other agent types are future examples, not current behavior.
 
 **Reminder** — notes carried along with an environment. A to-do list, things worth remembering next time, standing instructions for working here.
 
 **Metadata** — descriptive facts about the environment itself, such as its URL, title, and icon.
 
 **Personal** and **public** artifacts — personal artifacts are authored by the user and editable by them; public artifacts are published by whoever owns the environment. Rook keeps the two separate: incoming public content never overwrites personal content.
+
+**Materialization** — producing agent-readable filesystem files from saved artifacts under `ROOK_HOME/{capabilities|reminders}`. Materialization does not change active presence.
 
 ## Components
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { configuration } from '../config.js';
@@ -12,7 +12,7 @@ test('configuration defaults and env > root dotenv > YAML precedence', t => {
   mkdirSync(join(home, 'config'), { recursive: true });
   assert.equal(configuration({ ROOK_HOME: home }, root).port, 7665);
   writeFileSync(join(home, 'config/settings.yml'), 'ROOK_PORT: 17341\nLOG_LEVEL: warn\n');
-  assert.deepEqual(configuration({ ROOK_HOME: home }, root), { home, port: 17341, logLevel: 'warn' });
+  assert.deepEqual(configuration({ ROOK_HOME: home }, root), { home, port: 17341, logLevel: 'warn', environmentActivationTtlSeconds: 600, environmentGcRunPeriodSeconds: 60 });
   writeFileSync(join(root, '.env'), `ROOK_HOME=${home}\nROOK_PORT=17342\nLOG_LEVEL=error\n`);
   assert.equal(configuration({}, root).port, 17342);
   assert.equal(configuration({ ROOK_PORT: '17343' }, root).port, 17343);
@@ -55,4 +55,44 @@ test('plugin-shared configuration preserves home semantics and rejects invalid e
   writeFileSync(join(root, '.env'), `ROOK_HOME=${join(root, 'other')}\n`);
   writeFileSync(settings, 'ROOK_PORT: 17667\n');
   assert.equal(configuration({ ROOK_HOME: home }, root).port, 17667);
+});
+
+test('lifecycle settings create commented defaults, preserve files and validate precedence', t => {
+  const root = mkdtempSync(join(tmpdir(), 'rook-settings-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const home = join(root, 'home');
+  const env = { ROOK_HOME: home, ROOK_PORT: '17665' };
+  const result = configuration(env, root);
+  assert.equal(result.environmentActivationTtlSeconds, 600);
+  assert.equal(result.environmentGcRunPeriodSeconds, 60);
+  const path = join(home, 'config/settings.yml');
+  const original = readFileSync(path, 'utf8');
+  assert.match(original, /# ENVIRONMENT_ACTIVATION_TTL_SECONDS: 600/);
+  assert.match(original, /# ENVIRONMENT_GC_RUN_PERIOD_SECONDS: 60/);
+  configuration(env, root);
+  assert.equal(readFileSync(path, 'utf8'), original);
+  const custom = '# custom\nENVIRONMENT_ACTIVATION_TTL_SECONDS: 5\nENVIRONMENT_GC_RUN_PERIOD_SECONDS: 2\n';
+  writeFileSync(path, custom);
+  assert.equal(configuration(env, root).environmentActivationTtlSeconds, 5);
+  writeFileSync(join(root, '.env'), 'ENVIRONMENT_ACTIVATION_TTL_SECONDS=7\n');
+  assert.equal(configuration(env, root).environmentActivationTtlSeconds, 7);
+  assert.equal(configuration({ ...env, ENVIRONMENT_ACTIVATION_TTL_SECONDS: '9' }, root).environmentActivationTtlSeconds, 9);
+  for (const key of ['ENVIRONMENT_ACTIVATION_TTL_SECONDS', 'ENVIRONMENT_GC_RUN_PERIOD_SECONDS']) {
+    for (const value of ['0', '-1', '1.5', '', 'Infinity', 'secret', '2147483648']) assert.throws(() => configuration({ ...env, [key]: value }, root), new RegExp(`Invalid ${key}`));
+    assert.equal(configuration({ ...env, [key]: '2147483' }, root)[key === 'ENVIRONMENT_ACTIVATION_TTL_SECONDS' ? 'environmentActivationTtlSeconds' : 'environmentGcRunPeriodSeconds'], 2147483);
+  }
+  assert.equal(readFileSync(path, 'utf8'), custom);
+});
+
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+test('concurrent configuration readers exclusively create the same defaults', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'rook-concurrent-settings-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const home = join(root, 'home');
+  const script = `import { configuration } from './config.ts'; configuration({ROOK_HOME: ${JSON.stringify(home)}, ROOK_PORT: '17665'}, ${JSON.stringify(root)});`;
+  await Promise.all(Array.from({ length: 4 }, () => promisify(execFile)(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', script])));
+  const text = readFileSync(join(home, 'config/settings.yml'), 'utf8');
+  assert.equal(text.split('# ROOK_PORT:').length, 2);
+  assert.equal(configuration({ ROOK_HOME: home, ROOK_PORT: '17665' }, root).environmentActivationTtlSeconds, 600);
 });

@@ -1,14 +1,15 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 500
 created: 2026-10-11
-touched: 2026-10-11
+touched: 2026-10-12
 source_issue: ""
 tags: []
 status_history:
   - "2026-10-11 | created -> todo; planning started"
   - "2026-10-11 | todo -> in_progress; isolated TDD workflow launched"
+  - "2026-10-12 | in_progress -> done; user approved prompt text, merged"
 ---
 
 # Environment lifecycle — 1

@@ -52,7 +52,7 @@ test('list, environment tables, every artifact page, safe accordions and direct 
   await expect(page.getByRole('alert')).toContainText('Skill not found');
 });
 
-test('loading, empty, five-second poll, stable DOM, activation/deactivation', async ({ page, request }) => {
+test('loading, empty, five-second poll, stable DOM, activation and restart expiry', async ({ page, request }) => {
   await page.route('**/rook/environments?*', async route => { await new Promise(r => setTimeout(r, 500)); await route.continue(); });
   await page.goto('/rook/client/');
   await expect(page.getByRole('status')).toHaveText('Loading environments…');
@@ -65,10 +65,9 @@ test('loading, empty, five-second poll, stable DOM, activation/deactivation', as
   await expect(row).toBeFocused();
   await request.post('/rook/environments/activate', { data: { environment_id: 'web:poll-example' } });
   await expect(page.getByRole('link', { name: /web:poll-example/ })).toBeVisible({ timeout: 7000 });
-  await request.post('/rook/environments/deactivate', { data: { environment_id: 'web:poll-example' } });
+  // No deactivation endpoint: restart empties the active set (expiry contract).
+  run('stop'); run();
   await expect(page.getByRole('link', { name: /web:poll-example/ })).toHaveCount(0, { timeout: 7000 });
-  const active = await request.get('/rook/environments');
-  for (const environment_id of Object.keys(await active.json())) await request.post('/rook/environments/deactivate', { data: { environment_id } });
   await expect(page.getByText('No active environments')).toBeVisible({ timeout: 7000 });
   seed();
 });
@@ -139,7 +138,7 @@ test('initial connection failure recovers; rendering failures are friendly and p
 
 test('encoded environment IDs stay distinct through navigation and direct links', async ({ page, request }) => {
   const ids = ['web:qa/a', 'web:qa%2Fa'];
-  try {
+  { // block-scoped activations; restart cleanup at the end (no deactivation endpoint).
     for (const environment_id of ids) await request.post('/rook/environments/activate', { data: { environment_id, metadata: { identity: environment_id } } });
     for (const id of ids) {
       await page.goto('/rook/client/');
@@ -150,7 +149,7 @@ test('encoded environment IDs stay distinct through navigation and direct links'
       await page.reload();
       await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('.here')).toHaveText(id);
     }
-  } finally {
-    for (const environment_id of ids) await request.post('/rook/environments/deactivate', { data: { environment_id } });
   }
+  // Saved detail/files persist after restart empties presence; cleanup is a restart plus reseed.
+  run('stop'); run(); seed();
 });
