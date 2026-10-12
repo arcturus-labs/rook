@@ -37,11 +37,11 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 
 ### 3. Browser compatibility gate and deterministic fixture
 
-- [ ] Verify actual Chrome 155 APIs in an isolated QA profile before committing to transport plumbing: document.modelContext registration, getTools, executeTool, toolchange, main-world versus isolated-world access, and extension permissions.
-- [ ] Record browser version/flags, actual callable API shape, upstream package version, and native versus polyfilled behavior. Upstream currently documents `document.modelContext`; earlier navigator-based notes are historical, not implementation requirements.
-- [ ] Prove page-held SSE to the isolated loopback service works under Chrome's cross-origin/local-network/mixed-content restrictions. Keep connection credentials out of page-visible messages/URLs/logs where feasible. If the agreed transport cannot work, stop and report evidence rather than silently substituting a worker-held connection or third-party bridge.
-- [ ] Extend `dev/fixture-site/` with a locally built React/webmcp-react fixture and pinned dependencies: query with required/optional arguments, visible UI mutation, deliberate error, and conditional tool registration/removal. Preserve existing llms.txt checks.
-- [ ] Validate absent APIs report no tools without failing ordinary observation. Distinguish native API proof from the library's fallback polyfill; do not claim native support based only on fixture success.
+- [x] Verify actual Chrome 155 APIs in an isolated QA profile before committing to transport plumbing: document.modelContext registration, getTools, executeTool, toolchange, main-world versus isolated-world access, and extension permissions.
+- [x] Record browser version/flags, actual callable API shape, upstream package version, and native versus polyfilled behavior. Upstream currently documents `document.modelContext`; earlier navigator-based notes are historical, not implementation requirements.
+- [x] Prove page-held SSE to the isolated loopback service works under Chrome's cross-origin/local-network/mixed-content restrictions. Keep connection credentials out of page-visible messages/URLs/logs where feasible. If the agreed transport cannot work, stop and report evidence rather than silently substituting a worker-held connection or third-party bridge.
+- [x] Extend `dev/fixture-site/` with a locally built React/webmcp-react fixture and pinned dependencies: query with required/optional arguments, visible UI mutation, deliberate error, and conditional tool registration/removal. Preserve existing llms.txt checks.
+- [x] Validate absent APIs report no tools without failing ordinary observation. Distinguish native API proof from the library's fallback polyfill; do not claim native support based only on fixture success.
 
 ### 4. Observer discovery and single-owner lifecycle
 
@@ -114,3 +114,13 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 - Real HTTP QA against built service, isolated worktree home and ephemeral nonproduction port proved POST/PUT behavior, raw-only SQLite, collision-safe paths, schema v3, stale-file removal and empty active state on restart. All owned service instances stopped; home/evidence retained. See [backend evidence](./backend-evidence.md).
 - Durable docs now describe implemented backend behavior and the narrow migration. No client, observer or transport source changed. Client checkbox remains open; no actual WebMCP discovery/invocation or native browser support claimed.
 - Next: client capability types/views need WebMCP handling. Preserve section 3's real Chrome API/native-vs-polyfill and page-held loopback-SSE feasibility gate before any transport implementation. Review both branch commits before integration.
+
+## Section-3 checkpoint (browser feasibility + deterministic fixture)
+
+- Feasibility gate **passed** against real headed Chrome 155.0.8059.40 driven over CDP; evidence in [browser-feasibility.md](./browser-feasibility.md), raw probe scripts under `.rook-demo/feasibility/` (gitignored).
+- `document.modelContext` is **not** on by default: it is an Origin Trial (Chrome 149+) with a local-dev flag whose base feature is `WebMCP`, so the command-line form is `--enable-features=WebMCP` (the `chrome://flags/#enable-webmcp-testing` entry maps to `blink::features::kWebMCP`). Raw `--enable-webmcp-testing` does not work.
+- API shape corrected vs earlier notes: `executeTool(RegisteredTool, inputObject?)` takes a `RegisteredTool` object (from `getTools()`), not a name, and resolves to a stringified `DOMString` result. Tool map is per-document and shared across execution worlds: an isolated-world (content-script) context discovers and executes main-world tools with no main-world injection.
+- `getTools()` includes same-origin iframe tools; `tool.window === window` selects only the top-level document's own tools. A throwing tool rejects with a generic DOMException (`UnknownError` in 155; spec `OperationError`) without leaking the site exception.
+- Native vs polyfill is decidable: webmcp-react v1.2.1 marks its polyfill with `__isWebMCPPolyfill` and installs `document.modelContext` as a main-world expando, which an isolated-world observer cannot see — so absent native support reports no tools (correct degradation), and the fixture/QA must use the flag for the native proof.
+- Page-held SSE to a loopback service at a different port is cross-origin and requires CORS; verified working with `Access-Control-Allow-Origin: *`, failing without it. Loopback satisfies `SecureContext`.
+- Fixture built on `webmcp-react@1.2.1` + React 19 (pinned via `package-lock.json`): `query_fixture` (required+optional args), `set_status` (visible mutation), `fail_deliberately` (structured error), `dynamic_echo` (conditional registration/removal). Verified in real Chrome: native status shown, correct tool set, native `executeTool` returns structured JSON, `set_status` changes the visible banner, and toggling registers/removes `dynamic_echo`.
