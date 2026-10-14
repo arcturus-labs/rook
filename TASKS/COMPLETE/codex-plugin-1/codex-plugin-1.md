@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 320
 created: 2026-10-14
 touched: 2026-10-14
@@ -13,13 +13,17 @@ Implement Pi-equivalent Rook capability discovery, service-location and persiste
 
 Operator waived interactive brainstorming and authorized autonomous implementation, live fixture QA, local merge and cleanup. First in the serial queue; no remote publication.
 
-Planning: [brainstorm](../WIP/codex-plugin-1/brainstorm.md) · [todos](../WIP/codex-plugin-1/todos.md).
+Planning: [brainstorm](brainstorm.md) · [todos](todos.md).
+
+Result: [outcome](outcome.md) · [live QA evidence](qa-evidence.md).
+
+Merged as `191c47f`; parent reran Codex tests (3/3) on main and Pi loader (1/1) on task checkout. Completed worktree and branch removed; no worktree-local processes remained.
 
 ## Dispatch
 
 - Workflow: `6f6cdd4c-5db6-428a-ab8e-079f66612b91`, child key `codex-implementation`, native async worker, fresh context, `openai-codex/gpt-6.1-sol:low`.
 - Worktree: `.worktrees/codex-plugin-1`; branch: `codex-plugin-1`; base: `2d5ec004f595fb7dbc7c3446aff6625688cdf53e`.
-- Parent owns integration/archive/cleanup and serial continuation to Claude Code, then OMP/OpenCode. See [rollout](../WIP/agent-plugin-rollout.md).
+- Parent owns integration/archive/cleanup and serial continuation to Claude Code, then OMP/OpenCode. Serial continuation: Claude Code next, then OMP/OpenCode. Parent owns the remaining rollout.
 
 ## Acceptance
 

@@ -3,7 +3,7 @@
 Operator authorization (2026-10-14): skip interactive brainstorming; orchestrator writes plans and runs background implementation workers, one task at a time through real-agent fixture QA, local merge, archive and cleanup. No remote push/publication. No say or audible updates until user explicitly lifts the meeting restriction.
 
 Order:
-1. codex-plugin-1 — Codex CLI / supported local ChatGPT desktop Codex; truthful desktop/cloud support matrix.
+1. codex-plugin-1 — DONE: merged 191c47f, archived COMPLETE/codex-plugin-1, worktree/branch removed. CLI live proof passed; desktop local Codex supported but unverified; host cross-event duplicate context documented.
 2. claude-code-plugin-1 — Claude Code native plugin.
 3. omp-opencode-plugins-1 — OMP then OpenCode v2 native adapter slices.
 
