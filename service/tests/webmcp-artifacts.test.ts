@@ -71,9 +71,8 @@ test('PUT merges exact tool names but replaces complete matching definitions; PO
   assert.equal(result.capabilities.length, 4);
   assert.equal((await send('POST', { capabilities: [bundle()], metadata: {} })).statusCode, 204);
   assert.deepEqual((await detail()).metadata, {});
-  assert.deepEqual((await detail()).capabilities.find((c: any) => c.type === 'webmcp').tools, []);
-  assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
-  assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /No tools/);
+  assert.equal((await detail()).capabilities.find((c: any) => c.type === 'webmcp'), undefined);
+  assert.ok(!existsSync(web.path));
 });
 
 test('public POST/PUT preserve personal artifacts and restart retains raw definitions/files without presence', async t => {
@@ -263,4 +262,27 @@ test('WebMCP definitions and schema validation details never appear in service l
   const logs = readdirSync(join(home, 'logs')).filter(name => name.endsWith('.log')).map(name => readFileSync(join(home, 'logs', name), 'utf8')).join('\n');
   assert.ok(!logs.includes(secret));
   assert.ok(logs.includes(String(response.headers['x-request-id'])));
+});
+
+test('an empty webmcp bundle is not a capability: no chip source, no files, saved empties are hidden', async t => {
+  const { home, app, send, detail } = fixture(t);
+  const headers = { host: '127.0.0.1:17665' };
+  const sync = async (tools: object[]) => {
+    const registered = await app.inject({ method: 'POST', url: '/rook/webmcp/register', headers, payload: { environment_id: id } });
+    const token = registered.json().document_token;
+    assert.equal((await app.inject({ method: 'PUT', url: '/rook/webmcp/tools', headers, payload: { environment_id: id, document_token: token, tools } })).statusCode, 204);
+  };
+  await send('POST', { capabilities: [bundle(tool('query'))] });
+  const path = (await detail()).capabilities.find((c: any) => c.type === 'webmcp').path;
+  assert.ok(existsSync(path));
+  await sync([]);
+  assert.deepEqual((await detail()).capabilities, []);
+  assert.deepEqual((await app.inject('/rook/environments')).json()[id], []);
+  // Rows saved by older builds hold an empty bundle: they are hidden without migration.
+  const emptyId = 'web:fixture.local/stale';
+  const db = new DatabaseSync(join(home, 'rook.sqlite'));
+  db.prepare('INSERT INTO environments(environment_id) VALUES(?)').run(emptyId);
+  db.prepare('INSERT INTO artifacts(environment_id,type,name,personal,content_json) VALUES(?,?,?,?,?)').run(emptyId, 'webmcp', 'webmcp', 0, JSON.stringify(bundle()));
+  db.close();
+  assert.deepEqual((await app.inject('/rook/environments?inactive=true')).json()[emptyId], []);
 });

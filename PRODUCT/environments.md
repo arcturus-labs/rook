@@ -23,7 +23,7 @@ Three artifact kinds attach to environments:
 - **Reminders** — notes, to-dos, and standing instructions for working there.
 - **Metadata** — descriptive facts about the environment (URL, title, icon).
 
-Incoming public content never overwrites personal content; the two stay separate. POST and PUT activation preserve omitted artifacts and replace matching ordinary artifacts. For WebMCP, POST supplies a full bundle snapshot (an empty tools list clears it); PUT merges tools by exact name, replacing matching definitions and preserving other tools.
+Incoming public content never overwrites personal content; the two stay separate. POST and PUT activation preserve omitted artifacts and replace matching ordinary artifacts. For WebMCP, POST supplies a full bundle snapshot (an empty tools list clears it: a bundle with no tools is never listed as a capability and its materialized skill is removed, including empty bundles saved earlier); PUT merges tools by exact name, replacing matching definitions and preserving other tools.
 
 ## Agent access
 
