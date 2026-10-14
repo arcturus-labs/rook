@@ -10,7 +10,7 @@ Worker/base: official card at dispatch.
 - [x] Review task plan, instructions, PRODUCT/ and ARCHITECTURE/. ~ Parent inspected current Pi and both host primary APIs; worker rereads actual merged code.
 - [x] Create brainstorm.md and todos.md, complete operator-waived planning (orchestrator).
 - [x] Review all WIP documents (worker).
-- [ ] Verify predecessors merged/cleaned and main clean/committed; provision matching worktree, verify docs, launch (orchestrator).
+- [x] Verify predecessors merged/cleaned and main clean/committed; provision matching worktree, verify docs, launch (orchestrator). ~ Base 4a05e2d; sequential native workers.
 - [x] Verify assigned worktree/branch before task edits; never create worktrees or implement in main (worker).
 - [x] Confirm scope manageable; maintain sequential exclusive ownership of OMP then OpenCode adapter slices.
 
@@ -41,8 +41,9 @@ Worker/base: official card at dispatch.
 - [x] Update ARCHITECTURE/agent-plugins.md to reflect implemented host contracts; no unrelated audit/product fixes.
 - [x] Self-review combined diff and actual evidence; sync current main, resolve conflicts, rerun affected validation.
 - [x] Commit outcome.md and QA report with separate host results, commands, source references and residual limitations.
-- [ ] Parent independently checks, merges locally, marks done and archives card/WIP flat; no push/publish or user QA gate.
-- [ ] Parent confirms merged clean branch/resources stopped and removes task worktree/branch, records completion and final serial-queue status.
+- [x] Parent independently reviews adapter/evidence and merges safe implementation locally, preserving blocked OpenCode live acceptance. ~ Merge d6c9e93; 12 plugin tests and OpenCode typecheck rerun on main passed. No push/publish.
+- [ ] After working OpenCode authentication and outstanding live QA, mark done and archive card/WIP flat. ~ NOT complete; component tests are not live proof.
+- [x] Parent confirms merged clean branch/resources stopped and removes task worktree/branch; record serial-queue checkpoint. ~ Ancestry/clean state/no worktree-local processes verified; task checkout/branch removed. New checkout required when live QA resumes.
 
 ## Blockers
 
@@ -50,4 +51,4 @@ Missing auth/host contracts or failed live QA must be explicit. Keep working on 
 
 ## OpenCode checkpoint
 
-BLOCKED: existing target-host authentication failed three bounded model attempts; supervisor directed safe partial commit. Native loader/types/components passed; live fixture/recovery/compaction acceptance remains unchecked. See opencode-qa-evidence.md and outcome.md. Parent review/integration/archive/cleanup pending.
+BLOCKED: existing target-host authentication failed three bounded model attempts; supervisor directed safe partial commit. Native loader/types/components passed; live fixture/recovery/compaction acceptance remains unchecked. See opencode-qa-evidence.md and outcome.md. Parent review and implementation merge/cleanup completed; archive remains pending successful OpenCode live acceptance. See official card for exact merge/test/cleanup record.
