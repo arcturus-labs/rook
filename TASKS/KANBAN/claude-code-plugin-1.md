@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 330
 created: 2026-10-14
 touched: 2026-10-14
@@ -14,6 +14,12 @@ Implement the current Pi Rook capability set as a native Claude Code plugin: sha
 Operator waived brainstorming and authorized autonomous planning, implementation, real-agent fixture QA, local merge and cleanup. Second serial task; starts only after Codex task lands and is cleaned up. No remote publication.
 
 Planning: [brainstorm](../WIP/claude-code-plugin-1/brainstorm.md) · [todos](../WIP/claude-code-plugin-1/todos.md).
+
+## Dispatch
+
+- Async workflow `7e69d9e7-f8a3-4115-a1e6-de9d502b2e06`, child key `claude-implementation`, native worker, fresh context, `openai-codex/gpt-6.1-sol:low`.
+- Worktree `.worktrees/claude-code-plugin-1`, branch `claude-code-plugin-1`, base `b62d4fd8d6b9bc64376b0062fb1ae9159b6120b4`.
+- Codex predecessor merged/archived/cleaned. Parent owns final merge/archive/cleanup, then OMP/OpenCode dispatch.
 
 ## Acceptance
 
