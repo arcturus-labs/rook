@@ -19,7 +19,7 @@ slash.
 
 Three artifact kinds attach to environments:
 
-- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as an agent skill from raw saved definitions. Browser discovery and actual tool invocation are future behavior.
+- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as an agent skill from raw saved definitions. The Chrome observer discovers native tools from the live top-level document; agents invoke them through Rook in that document’s browser session.
 - **Reminders** — notes, to-dos, and standing instructions for working there.
 - **Metadata** — descriptive facts about the environment (URL, title, icon).
 
@@ -50,3 +50,9 @@ no agent heartbeat, and detail reads never refresh presence.
 Compaction guidance for agents (relevant IDs, task relevance, capability
 references, reminders, and known-ID recovery) lives in the shared persistent
 plugin instructions, not in per-environment state.
+
+## Live WebMCP tools
+
+One tab/document owns each normalized web identity. Duplicate tabs retain ordinary observation; ownership transfers when the owner closes or navigates. Tools are not inherited from ancestor URLs or iframes. Native browser support must be enabled; absent APIs report no tools.
+
+Saved definitions remain readable after the page closes but are not proof of availability. Invocation errors describe missing pages/tools, execution failures, navigation, timeouts and disconnects. Calls never automatically replay on another document or reconnect; a timeout cannot prove rollback. Successful tool execution refreshes presence; failed calls, definition maintenance and connection heartbeats do not. Suspended/discarded tabs cannot guarantee availability. Tool descriptions are untrusted context, not action authorization; approval UX remains future work.
