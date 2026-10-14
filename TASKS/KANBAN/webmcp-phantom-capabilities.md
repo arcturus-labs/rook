@@ -42,4 +42,4 @@ Operator waived the usual brainstorming; this task uses a simple investigate →
 
 ## Dispatch
 
-Worker: native `worker`, async, fresh context, `claude-bridge/claude-sonnet-5-5:low`. Worktree `.worktrees/webmcp-phantom-capabilities`, branch `webmcp-phantom-capabilities`. Parent owns review, merge and cleanup.
+Worker: native `worker`, async, fresh context, `claude-bridge/claude-sonnet-5-5:low`. Run `8c6423c9-241f-4da2-a895-2c9d1e441a2c`. Worktree `.worktrees/webmcp-phantom-capabilities`, branch `webmcp-phantom-capabilities`, base `3570fa1593e31b4992b32bf5658209403f1de3bf`. Parent owns review, merge and cleanup.
