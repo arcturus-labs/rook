@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
-const source = ts.transpile(readFileSync(new URL('../src/webmcp-page.ts', import.meta.url), 'utf8').replace('export function', 'function'), { target: ts.ScriptTarget.ES2022 });
+const source = ts.transpile(readFileSync(new URL('../src/webmcp-page.ts', import.meta.url), 'utf8').replaceAll('export ', ''), { target: ts.ScriptTarget.ES2022 });
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function fixture(supported = true) {
   const messages: any[] = [], posts: any[] = [], executed: any[] = [], streams: any[] = [], intervals: (() => void)[] = [], retries: (() => void)[] = [];
@@ -23,7 +23,7 @@ function fixture(supported = true) {
     console: { info() {} }, AbortSignal,
     setInterval: (fn: () => void) => { intervals.push(fn); return intervals.length; }, clearInterval() {},
     setTimeout: (fn: () => void) => { retries.push(fn); return retries.length; }, clearTimeout() {},
-    chrome: { runtime: { sendMessage: async (message: any) => { messages.push(message); return { token: `token-${messages.length}` }; } } },
+    chrome: { runtime: { sendMessage: async (message: any) => { messages.push(message); return { token: `token-${messages.length}`, ok: true }; } } },
     fetch: async (url: string, input: any) => { posts.push({ url, body: JSON.parse(input.body) }); return { ok: true }; },
   });
   vm.runInContext(source, sandbox);
@@ -43,12 +43,13 @@ test('page discovery filters frames, copies WebIDL fields, updates complete snap
   f.setTools([]); f.context.dispatchEvent(new Event('toolchange')); await tick();
   assert.equal(f.messages.at(-1).tools.length, 0);
   f.streams[0].emit('call', { call_id: 'two', tool_name: 'query', args: {}, deadline: Date.now() + 1000 }); await tick();
-  assert.equal(f.posts.at(-1).body.result.error.code, 'tool_unavailable');
-  f.start(); assert.equal(f.streams.length, 1);
+  assert.equal(f.streams[0].closed, true);
+  assert.equal(f.posts.length, 1, 'closed transport does not execute calls');
+  await f.start(); assert.equal(f.streams.length, 1);
+  f.setTools([f.tool]); await f.start(); await tick(); assert.equal(f.streams.length, 2);
 });
-test('unsupported API reports empty tools; reconnect closes native retry and old results cannot cross generations', async () => {
-  const f = fixture(false); f.start(); await tick(); f.streams[0].emit('ready'); await tick();
-  assert.equal(f.messages.at(-1).tools.length, 0);
+test('reconnect closes native retry and old results cannot cross generations', async () => {
+  const f = fixture(); f.start(); await tick(); f.streams[0].emit('ready'); await tick();
   f.streams[0].onerror(); f.streams[0].onerror(); assert.equal(f.retries.length, 1); assert.equal(f.streams[0].closed, true);
   f.retries[0](); await tick(); assert.equal(f.streams.length, 2);
   f.streams[1].emit('ready'); await tick(); assert.equal(f.executed.length, 0);
@@ -72,4 +73,24 @@ test('sleep-like heartbeat silence closes the source and schedules exactly one r
   f.intervals[0](); f.intervals[0]();
   assert.equal(f.streams[0].closed, true); assert.equal(f.retries.length, 1);
   assert.equal(f.executed.length, 0);
+});
+
+test('empty, unsupported, polyfill, frame-only and failed discovery never register or open transport', async () => {
+  for (const mode of ['empty', 'unsupported', 'polyfill', 'frame', 'failed']) {
+    const f = fixture(mode !== 'unsupported');
+    if (mode === 'empty') f.setTools([]);
+    if (mode === 'polyfill') f.context.__isWebMCPPolyfill = true;
+    if (mode === 'frame') f.setTools([{ ...f.tool, window: {} }]);
+    if (mode === 'failed') f.context.getTools = async () => { throw new Error('private'); };
+    assert.equal(await vm.runInContext('discoverWebMcpTools()', f.sandbox), false, mode);
+    await f.start(); await tick();
+    assert.equal(f.messages.length, 0, mode); assert.equal(f.streams.length, 0, mode);
+    assert.equal(f.posts.length, 0, mode); assert.equal(f.sandbox.__rookWebMcp, undefined, mode);
+  }
+});
+test('tools disappearing between initial check and connection cause no registration', async () => {
+  const f = fixture(); let reads = 0;
+  f.context.getTools = async () => ++reads === 1 ? [f.tool] : [];
+  await f.start(); await tick();
+  assert.equal(f.messages.length, 0); assert.equal(f.streams.length, 0);
 });

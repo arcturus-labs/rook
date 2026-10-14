@@ -1,15 +1,42 @@
+// Short-lived, network-free probe serialized into the elected isolated world.
+export async function discoverWebMcpTools(): Promise<boolean> {
+  const context = (document as Document & { modelContext?: { getTools(): Promise<{ window: Window }[]> } }).modelContext;
+  if (window !== window.top || !context || '__isWebMCPPolyfill' in context) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const tools = await Promise.race([
+      context.getTools(),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Discovery timed out')), 3_000); }),
+    ]);
+    const found = tools.some(tool => tool.window === window);
+    if (!found) (globalThis as typeof globalThis & { __rookWebMcp?: { refresh(): void } }).__rookWebMcp?.refresh();
+    return found;
+  } catch { return false; } finally { clearTimeout(timer); }
+}
+
+// Teardown must not inject the connection implementation into an empty page.
+export function stopWebMcpPage() {
+  (globalThis as typeof globalThis & { __rookWebMcp?: { stop(): void } }).__rookWebMcp?.stop();
+}
+
 // Serialized by chrome.scripting.executeScript: keep all runtime dependencies
 // inside this function. Runs only in the elected top-level isolated world.
-export function webMcpPage(environmentId: string, port: number, stop = false) {
+export async function webMcpPage(environmentId: string, port: number) {
   interface Tool { name: string; description: string; window: Window; title?: string; inputSchema?: unknown; annotations?: unknown; origin?: string }
   interface Context extends EventTarget { getTools(): Promise<Tool[]>; executeTool(tool: Tool, args: object): Promise<string> }
   const root = globalThis as typeof globalThis & { __rookWebMcp?: { id: string; port: number; refresh(): void; stop(): void } };
   const prior = root.__rookWebMcp;
-  if (stop) { prior?.stop(); delete root.__rookWebMcp; return { rook: 'stopped' }; }
-  if (prior?.id === environmentId && prior.port === port) { prior.refresh(); return { rook: 'refreshed' }; }
-  prior?.stop();
   const context = (document as Document & { modelContext?: Context }).modelContext;
   const native = context && !('__isWebMCPPolyfill' in context) ? context : undefined;
+  try {
+    if (window !== window.top || !native || !(await native.getTools()).some(tool => tool.window === window)) {
+      // Existing transport must publish its empty snapshot before closing.
+      if (native && window === window.top) prior?.refresh(); else prior?.stop();
+      return { rook: 'no_tools' };
+    }
+  } catch { prior?.stop(); return { rook: 'discovery_failed' }; }
+  if (prior?.id === environmentId && prior.port === port) { prior.refresh(); return { rook: 'refreshed' }; }
+  prior?.stop();
   const origin = `http://127.0.0.1:${port}`;
   let stopped = false, source: EventSource | undefined, token = '', lastSeen = 0, retry: ReturnType<typeof setTimeout> | undefined;
   let attempt = 0, generation = 0, revision = 0, disconnects = 0, reconnects = 0, downSince = Date.now();
@@ -33,7 +60,8 @@ export function webMcpPage(environmentId: string, port: number, stop = false) {
       }) : [];
       if (!valid() || !credential || current !== revision || connection !== generation) return;
       // Serialize sends as well as reads so an older HTTP request cannot win.
-      await chrome.runtime.sendMessage({ type: 'webmcp-snapshot', environmentId, token: credential, revision: current, tools });
+      const response = await chrome.runtime.sendMessage({ type: 'webmcp-snapshot', environmentId, token: credential, revision: current, tools });
+      if (response?.ok && tools.length === 0 && current === revision && connection === generation) controller.stop();
     } catch { log('snapshot_failed'); }
   }
   function lost() {
@@ -48,10 +76,14 @@ export function webMcpPage(environmentId: string, port: number, stop = false) {
     if (!valid()) { controller.stop(); return; }
     const connection = ++generation;
     try {
+      if (!native || !(await native.getTools()).some(tool => tool.window === window)) { controller.stop(); return; }
+      if (!valid() || connection !== generation) return;
       const registration = await chrome.runtime.sendMessage({ type: 'webmcp-register', environmentId });
       if (!valid() || connection !== generation) return;
       if (!registration?.token) { lost(); return; }
       token = registration.token;
+      if (!(await native.getTools()).some(tool => tool.window === window)) { await snapshot(); return; }
+      if (!valid() || connection !== generation) return;
       const credential = token;
       source = new EventSource(`${origin}/rook/webmcp/events?environment_id=${encodeURIComponent(environmentId)}&document_token=${encodeURIComponent(token)}`);
       lastSeen = Date.now();

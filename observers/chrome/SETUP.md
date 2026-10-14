@@ -12,6 +12,8 @@ Use the Google Chrome profile where Rook is installed. A successful check in a s
 6. If Chrome asks whether `googlechromelabs.github.io` may **Access other apps and services on this device**, allow that site to connect to local Rook. If previously blocked, open the page's site information, then **Site settings**, and inspect its local/loopback access setting (labels vary by Chrome version). This site permission is distinct from Rook's extension host permission. Chrome documents the [local network permission](https://developer.chrome.com/blog/local-network-access), including connections to loopback servers.
 7. Keep the owner page open and awake for live calls. A duplicate tab may not be the elected owner. Frozen/discarded pages cannot guarantee availability; Chrome [unfreezes a frozen tab on activation](https://developer.chrome.com/docs/extensions/reference/api/tabs#property-Tab-frozen). Other frozen tabs should not prevent discovery or registration.
 
+Rook first checks for native top-level tools without contacting the local server. Only tool-bearing pages start the persistent transport and may need this local access grant. Ordinary pages, unsupported APIs, library polyfills and iframe-only tools should not cause a Rook local access prompt. Tools registered later are discovered on subsequent refresh; removing the final tool clears the snapshot and closes the connection.
+
 ## Checks from scripts
 
 From any directory, invoke the repository script by path:
@@ -59,6 +61,7 @@ A visible library polyfill does not prove native support in Rook's isolated worl
 
 - Missing native context: check the WebMCP flag in this profile, relaunch if changed, and refresh the page.
 - Missing host access: enable Rook site access for the demo and refresh.
+- No controller on an empty-tool page: expected. Verify the native top-level tool count before investigating transport.
 - Missing owner/controller: rebuild and reload the intended unpacked extension; inspect `webmcp.inject` in the worker Console.
 - Injection starts but no registration completes: inspect `webmcp.message`. Older Rook builds awaited frozen renderers while holding the registration queue. Current builds keep injection/teardown independent and deduplicate pending injections.
 - Saved tools but `page_unavailable` on a live call: activate the elected owner, allow local/loopback access and inspect the page Console's `webmcp.connection` events. Discovery and persistence can succeed while Chrome still blocks SSE.

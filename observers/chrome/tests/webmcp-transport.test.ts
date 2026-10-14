@@ -54,8 +54,12 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
     await duplicate.evaluate(() => (window as any).registration.abort());
     await eventually(async () => (await tools())?.length === 0);
     const removed = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'removed tool' } }) });
-    assert.equal(removed.status, 404);
-    assert.equal((await removed.json()).content.code, 'tool_unavailable');
+    assert.equal(removed.status, 503);
+    assert.equal((await removed.json()).content.code, 'page_unavailable');
+    await install(duplicate, 'rediscovered');
+    // A normal history/focus/periodic refresh discovers newly registered tools.
+    await duplicate.evaluate(() => history.pushState({}, '', '#refresh'));
+    await eventually(async () => (await callJson()).content.owner === 'rediscovered');
     await duplicate.close();
     await eventually(async () => {
       const response = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'closed page' } }) });
