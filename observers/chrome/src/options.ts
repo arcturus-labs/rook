@@ -1,4 +1,9 @@
 import { settingsFrom } from './core.js';
+// The panel embeds this page as options.html?embed=panel; the native side panel
+// already shows the extension icon and product name, so hide the duplicated
+// brand header. The MV3 extension CSP (script-src 'self') blocks inline
+// scripts, so the flag is set from this module instead of an inline script.
+if (new URLSearchParams(location.search).get('embed') === 'panel') document.body.dataset.embed = 'panel';
 const form = document.querySelector<HTMLFormElement>('#settings')!;
 const error = document.querySelector<HTMLElement>('#error')!;
 const status = document.querySelector<HTMLElement>('#status')!;

@@ -23,6 +23,7 @@ Discovering an artifact is never a precondition for reporting the surface the us
 - **Discovery:** each hierarchy level runs `probe_and_report(url, report_even_if_no_artifacts_present)` with the flag set only for the leaf.
 - **Boundaries:** non-`http(s)` schemes, the exact configured service origin (`http://127.0.0.1:<service-port>`), and incognito windows are never observed. Chrome's own per-site access control is authoritative: a host the user has not granted is skipped silently rather than probed. The extension holds no separate exclusion list.
 - **Degradation:** when the service is unreachable the observation is logged and dropped. There is no retry queue, because a stale activation is worse than a missing one.
+- **Side panel:** clicking the toolbar icon opens a native side panel beside the focused page in the same window. The panel hosts the existing Rook client in an iframe and reuses the observer options page in a second tab, so client and settings logic are not duplicated. The client iframe is pointed at the configured service only while it is reachable, with an explicit outage/recovery card while settings stay editable offline. The panel owns no observation, probing, or activation state.
 
 Chrome quitting or crashing sends nothing, leaving affected presence to server-side expiry.
 

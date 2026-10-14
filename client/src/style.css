@@ -51,6 +51,29 @@
   .files summary .arrow { color: #8b5cf6; font-size: 10px; }
   .file-text { margin: 0; padding: 12px 16px 15px 34px; font-size: 12px; line-height: 1.6; color: #6b6478; background: #fdfdff; white-space: pre-wrap; overflow: auto; max-height: 240px; overflow-wrap: anywhere; }
   .doc { background: #fff; border: 1px solid #e6e3ee; border-radius: 10px; padding: 16px 19px; font-size: 13px; line-height: 1.65; color: #2f263b; white-space: pre-wrap; overflow: auto; max-height: 520px; box-shadow: 0 1px 2px rgba(47, 38, 59, 0.04); overflow-wrap: anywhere; }
+  /* Narrow-panel rules: the same client build is hosted inside the extension
+     side panel (~360px). Only the embedding width changes; no route, API, or
+     rendering logic differs. Rows wrap instead of clipping, artifact tables
+     stack their columns, and long IDs/paths ellipsize with full text on hover. */
+  /* Embed cleanup (?embed=panel): hide the redundant brand header and tighten
+     the top spacing. Attribute selectors keep the standalone client identical
+     even at matching widths. */
+  body[data-embed="panel"] .site { display: none; }
+  body[data-embed="panel"] main { padding-top: 6px; }
+  @media (max-width: 560px) {
+    main { padding: 10px 12px 32px; }
+    .site { padding: 8px 12px; }
+    .row { height: auto; min-height: 44px; padding: 8px 12px; gap: 8px; }
+    .row.env { grid-template-columns: 1fr; }
+    .row.env .chips { flex-wrap: wrap; }
+    .row.artifact { grid-template-columns: 1fr; }
+    .row.artifact .type { color: #8b5cf6; }
+    .crumbs { font-size: 12px; margin: 2px 0 12px; }
+    .crumbs .here { font-size: 13.5px; overflow-wrap: anywhere; }
+    .pathline { flex-wrap: wrap; }
+    .meta-block,.file-text,.doc { font-size: 12px; }
+    .file-text { padding: 10px 12px 12px; }
+  }
   .banner { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; border-radius: 10px; padding: 12px 16px; margin: 0 0 14px; font-size: 13px; }
   .empty { background: #fff; border: 1px dashed #e6e3ee; border-radius: 10px; padding: 32px; text-align: center; color: #8a8398; }
 }

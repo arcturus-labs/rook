@@ -18,7 +18,7 @@
   #error { color:#7f1d1d; font-size:13px; }
 </style>
 <div class="site"><span class="brand"><img class="logo" src="icons/rook-logo-purple.svg" alt="Rook"><span>Rook</span></span></div>
-<main><h1>Observer settings</h1><p id="status" role="status"></p><form id="settings" class="panel">
+<style>body[data-embed="panel"] .site{display:none}body[data-embed="panel"] main{padding-top:6px}</style><main><h1>Observer settings</h1><p id="status" role="status"></p><form id="settings" class="panel">
 <label>Reactivation period (seconds)<small>Re-observe the currently focused page and its qualifying ancestors this often; previously viewed pages are never replayed. Chrome alarms fire at most every 30 seconds, so smaller values use 30.</small><input name="observerReactivatePeriodSeconds" type="number" min="1" step="1" required></label>
 <label>Rook service port<small>Port for the local Rook service (default 7665).</small><input name="servicePort" type="number" min="1" max="65535" step="1" required></label>
 <p id="error" role="alert"></p><button type="submit">Save settings</button></form></main><script type="module" src="dist/options.js"></script></html>
