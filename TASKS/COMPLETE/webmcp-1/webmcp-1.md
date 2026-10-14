@@ -38,14 +38,14 @@ Approval UX is deferred. No third-party bridge dependency, local MCP shim, Playw
 
 - [x] Raw bundle persists and deterministically materializes into usable skill files, with tests and an inspectable transformation example. ~ Raw-only SQLite plus golden `SKILL.md` renderer; example under `service/tests/fixtures/webmcp/`.
 - [x] POST snapshot/PUT merge behavior and modular handlers preserve unrelated and personal artifacts. ~ `service/tests/webmcp-artifacts.test.ts` and `webmcp-migration.test.ts`.
-- [x] Real browser discovery and Pi invocation work through Rook; a tool visibly changes fixture UI and returns structured output. ~ [QA walkthrough](WIP/qa-walkthrough.md) step 5 plus `evidence/pi-tool-transcript.json`.
+- [x] Real browser discovery and Pi invocation work through Rook; a tool visibly changes fixture UI and returns structured output. ~ [QA walkthrough](qa-walkthrough.md) step 5 plus `evidence/pi-tool-transcript.json`.
 - [x] Dynamic removal, owner transfer, navigation, disconnects, unavailable pages and service restart have tested behavior without action replay. ~ Observer `webmcp-*.test.ts`, `service/tests/webmcp-transport.test.ts`, `evidence/recovery.json`.
 - [x] Existing environment lifecycle, client display, observation and privacy guarantees remain intact. ~ Service 52/52, observer 32/32, `scripts/qa.sh` Playwright 16/16 including privacy regressions.
 - [x] Browser prerequisites, diagnostics, limitations and reproducible QA evidence are documented; Demo — 1 is updated with the validated scenario. ~ `dev/fixture-site/README.md`, `observers/chrome/README.md`, `ARCHITECTURE/environment-service.md`, `TASKS/KANBAN/demo-1.md`.
 
 ## Planning and readiness
 
-Archived planning directory (`TASKS/COMPLETE/webmcp-1/WIP/`): [brainstorm](WIP/brainstorm.md), [execution checklist](WIP/todos.md), [prior conversation](WIP/prior-conversation.md), [outcome](outcome.md).
+Archived planning directory (`TASKS/COMPLETE/webmcp-1/`): [brainstorm](brainstorm.md), [execution checklist](todos.md), [prior conversation](prior-conversation.md), [outcome](outcome.md).
 
 Brainstorming closed with user approval; execution plan written. Fresh-context GPT-6 Astra low review found no substantive unanswered questions. User authorized implementation and committing all current changes. Initial worker scope is section 1: transformation contract, renderer, tests and example; subsequent stages follow that checkpoint. Worker launched asynchronously: `c275ebe5-80b9-4056-a508-5c29233f4743`, worktree `.worktrees/webmcp-1`, branch `webmcp-1`, base `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`. Scope: section 1 only; parent owns main-checkout bookkeeping. Result artifact: `/tmp/rook-webmcp-1-transform-result.md`.
 

@@ -14,7 +14,7 @@ status_history:
 
 Demo direction: a Chrome website visit equips a local Pi agent with the website's capabilities, using WebMCP for the concrete demo action.
 
-Prerequisite: [WebMCP — 1](webmcp-1.md), prioritized before this task per the user's 2026-10-10 decision. Select and validate that integration first, then revise the walkthrough below; the existing llms.txt flow is supporting context, not the final demo scope.
+Prerequisite: [WebMCP — 1](../COMPLETE/webmcp-1/webmcp-1.md), prioritized before this task per the user's 2026-10-10 decision. Select and validate that integration first, then revise the walkthrough below; the existing llms.txt flow is supporting context, not the final demo scope.
 
 ## Walkthrough (validated WebMCP scenario)
 
@@ -39,7 +39,7 @@ The earlier llms.txt-only baseline is replaced by this WebMCP core; llms.txt dis
 
 ## Remaining planning
 
-- [x] Complete WebMCP — 1 and select its validated website/action as this demo's basis; revise walkthrough and completion criteria accordingly. ~ Validated fixture scenario recorded; see `TASKS/WIP/webmcp-1/qa-walkthrough.md`.
+- [x] Complete WebMCP — 1 and select its validated website/action as this demo's basis; revise walkthrough and completion criteria accordingly. ~ Validated fixture scenario recorded; see `TASKS/COMPLETE/webmcp-1/qa-walkthrough.md`.
 - [x] Agree Chrome visit/focus behavior, environment identity, discovery permissions, and activation trigger. ~ Native `document.modelContext` on the focused top-level document; one owner tab per normalized identity; see WebMCP — 1.
 - [x] Decide whether well-known skill discovery belongs in this demo or a later iteration. ~ WebMCP invocation is the core; llms.txt/skills are supporting context only.
 - [x] Specify setup/run instructions for service, Chrome extension, Rook client, and Pi plugin. ~ Isolated `ROOK_HOME`/port, `--enable-features=WebMCP` Chrome profile, `observers/chrome/` unpacked load, `plugins/pi` plugin.

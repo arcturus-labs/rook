@@ -1,6 +1,6 @@
 # WebMCP — 1 product QA walkthrough
 
-Official task: [webmcp-1.md](../../KANBAN/webmcp-1.md)
+Official task: [webmcp-1.md](webmcp-1.md)
 Planning directory: `TASKS/WIP/webmcp-1/`
 Related evidence: [brainstorm](./brainstorm.md), [browser feasibility](./browser-feasibility.md), [backend evidence](./backend-evidence.md), [section-4/5 transport notes](./todos.md)
 

@@ -7,11 +7,11 @@ browser fixture, transport, QA) plus this landing pass in the same
 orchestrator-provisioned worktree; no separate review child.
 
 Planning and evidence:
-[brainstorm](WIP/brainstorm.md), [execution checklist](WIP/todos.md),
-[prior conversation](WIP/prior-conversation.md),
-[backend evidence](WIP/backend-evidence.md),
-[browser feasibility](WIP/browser-feasibility.md),
-[QA walkthrough](WIP/qa-walkthrough.md) and [evidence/](WIP/evidence/).
+[brainstorm](brainstorm.md), [execution checklist](todos.md),
+[prior conversation](prior-conversation.md),
+[backend evidence](backend-evidence.md),
+[browser feasibility](browser-feasibility.md),
+[QA walkthrough](qa-walkthrough.md) and [evidence/](evidence/).
 
 ## Result
 
@@ -48,7 +48,7 @@ agent skill, and invoked by a real Pi agent through the user's live page session
   400, and forged/duplicate results 403/409; a tool that actually ran and
   returned `isError:true` is page-originated (500, or the site's recognized
   code) with the page payload preserved under `pageContent`. Rationale and
-  taxonomy in [mcp-http-error-mapping.md](WIP/mcp-http-error-mapping.md).
+  taxonomy in [mcp-http-error-mapping.md](mcp-http-error-mapping.md).
 - **Single-file generated skill** replaces the earlier per-tool `references/`
   design; the materialized root is `capabilities/<encoded-id>/webmcp/SKILL.md`
   rather than `.webmcp`. The accepted collision risk with an ordinary skill
@@ -100,7 +100,7 @@ ports, and production `~/.rook`/port 7665 were never touched.
 - Pi plugin (`node --test plugins/pi/tests/extension.test.mjs`): **1/1**.
 
 Real-Chrome product QA is recorded with images and JSON evidence in
-[qa-walkthrough.md](WIP/qa-walkthrough.md); the fixture is the deterministic
+[qa-walkthrough.md](qa-walkthrough.md); the fixture is the deterministic
 gate and the public demo sites are exploratory.
 
 ## Hands-on walkthrough
@@ -129,9 +129,9 @@ node dev/fixture-site/server.mjs 17676
    returns the raw `webmcp.tools` array plus the generated skill path; open that
    `SKILL.md` and compare it with
    `service/tests/fixtures/webmcp/generated/SKILL.md`. The same content is
-   captured in [evidence/observed-bundle.json](WIP/evidence/observed-bundle.json)
-   and [evidence/generated-SKILL.md](WIP/evidence/generated-SKILL.md); raw only
-   in SQLite per [evidence/sqlite-artifacts.json](WIP/evidence/sqlite-artifacts.json).
+   captured in [evidence/observed-bundle.json](evidence/observed-bundle.json)
+   and [evidence/generated-SKILL.md](evidence/generated-SKILL.md); raw only
+   in SQLite per [evidence/sqlite-artifacts.json](evidence/sqlite-artifacts.json).
 4. Invoke through HTTP, or let an agent do it:
 
    ```sh
@@ -144,13 +144,13 @@ node dev/fixture-site/server.mjs 17676
    the same exported home/port, `pi -e "$PWD/plugins/pi"` discovers the
    environment from the Rook skill, reads the generated `SKILL.md` and input
    schemas, and calls `query_fixture`/`set_status` the same way — transcript in
-   [evidence/pi-tool-transcript.json](WIP/evidence/pi-tool-transcript.json).
+   [evidence/pi-tool-transcript.json](evidence/pi-tool-transcript.json).
 5. Observe the boundaries: `fail_deliberately` returns `isError:true` (HTTP 500)
    without refreshing presence; unchecking the dynamic toggle removes
    `dynamic_echo`, after which invocation returns `tool_unavailable` (404);
    closing the owner page returns `page_unavailable` (503) while saved tools
    remain readable through detail. Cases in
-   [evidence/recovery.json](WIP/evidence/recovery.json).
+   [evidence/recovery.json](evidence/recovery.json).
 6. Stop only these owned processes: Ctrl-C the fixture, then
    `scripts/run.sh stop` with the same exported home/port.
 
@@ -161,13 +161,26 @@ node dev/fixture-site/server.mjs 17676
   `TASKS/WIP/chrome-side-panel-1/todos.md`, `BACKLOG/external-observers.md`) and
   `webmcp-1` was 10 commits ahead. No conflicts; the branch's implemented
   behavior is unchanged by the sync.
-- Merged into local `main` with `--no-ff`; the operator's uncommitted
-  `BACKLOG/GENERAL.md` and `BACKLOG/environment-service.md` notes were left
-  untouched and uncommitted. No remote push; the worktree and branch are
-  intentionally retained for the parent's cross-task worktree audit.
-- The official card and planning artifacts were archived to
-  `TASKS/COMPLETE/webmcp-1/` (card and `outcome.md` alongside `WIP/`), per the
-  markdown task-directory adapter.
+- Merged into local `main` as merge commit `b2c51dd39e27112120fc9e6f7f26ac6ba91e1f25`
+  with `--no-ff`; nothing was pushed. The operator's uncommitted
+  `BACKLOG/GENERAL.md` and `BACKLOG/environment-service.md` notes were preserved
+  byte-identical and still uncommitted. The worktree `.worktrees/webmcp-1` and
+  the branch `webmcp-1` are intentionally retained for the parent's cross-task
+  worktree audit.
+- Re-validated the merged `main` before archiving: service `npm test`
+  **52/52**, `npm run typecheck`, `npm run build`; observer typecheck/build and
+  `npm test` **32/32**; `scripts/qa.sh` Playwright **16/16** in an isolated home
+  (`/tmp/rook-client-qa-7NDLy7`).
+- The official card and planning artifacts were archived into
+  `TASKS/COMPLETE/webmcp-1/`: the card (`webmcp-1.md`) and `outcome.md` beside the
+  planning and evidence artifacts (`brainstorm.md`, `todos.md`, `evidence/`,
+  `images/`, and the checkpoint notes), per the markdown task-directory adapter;
+  the card's status is `done`. Relative links in the card, outcome, brainstorm,
+  qa-walkthrough, and todos were repointed at the new locations, as were the
+  board's references to the moved card and walkthrough in
+  `TASKS/KANBAN/demo-1.md` and `TASKS/KANBAN/chrome-side-panel-1.md`; the flat
+  layout keeps the artifacts' existing `../../../service/...` links valid, which a
+  nested `WIP/` level would have broken.
 
 ## Residual risks
 

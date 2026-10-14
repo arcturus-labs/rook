@@ -50,5 +50,5 @@ The existing Rook client is reused directly, not forked or reimplemented; panel-
 
 ## Related work
 
-- [WebMCP — 1](webmcp-1.md): coordinate observer/client integration; avoid concurrent overlapping implementation.
+- [WebMCP — 1](../COMPLETE/webmcp-1/webmcp-1.md): coordinate observer/client integration; avoid concurrent overlapping implementation.
 - [Demo — 1](demo-1.md): the panel can make environment discovery and agent actions easier to demonstrate.
