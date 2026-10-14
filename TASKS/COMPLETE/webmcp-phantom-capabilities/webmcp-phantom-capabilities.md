@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 350
 created: 2026-10-14
 touched: 2026-10-14
@@ -15,7 +15,7 @@ status_history:
 
 ## The problem
 
-In the Rook Chrome Observer side panel, several environments carry a `webmcp · 1` chip, but opening their WebMCP detail shows **no tools**. Screenshot: [observer-screenshot.png](../WIP/webmcp-phantom-capabilities/observer-screenshot.png) (copied into the task directory because the original drop location is temporary).
+In the Rook Chrome Observer side panel, several environments carry a `webmcp · 1` chip, but opening their WebMCP detail shows **no tools**. Screenshot: [observer-screenshot.png](observer-screenshot.png) (copied into the task directory because the original drop location is temporary).
 
 Environments in the screenshot:
 
@@ -38,8 +38,12 @@ Find out **why these environments get a WebMCP capability attached** when the pa
 
 ## Planning
 
-Operator waived the usual brainstorming; this task uses a simple investigate → document → plan → fix checklist: [todos.md](../WIP/webmcp-phantom-capabilities/todos.md), with context in [brainstorm.md](../WIP/webmcp-phantom-capabilities/brainstorm.md). Findings go in `TASKS/WIP/webmcp-phantom-capabilities/findings.md`.
+Operator waived the usual brainstorming; this task uses a simple investigate → document → plan → fix checklist: [todos.md](todos.md), with context in [brainstorm.md](brainstorm.md). Findings go in [findings.md](findings.md) and [outcome.md](outcome.md).
 
 ## Dispatch
 
 Worker: native `worker`, async, fresh context, `claude-bridge/claude-sonnet-5-5:low`. Run `8c6423c9-241f-4da2-a895-2c9d1e441a2c`. Worktree `.worktrees/webmcp-phantom-capabilities`, branch `webmcp-phantom-capabilities`, base `3570fa1593e31b4992b32bf5658209403f1de3bf`. Parent owns review, merge and cleanup.
+
+## Result
+
+Root cause: the service saved and listed an empty WebMCP bundle as a capability, so the chip counted a bundle with zero tools. Fixed in `fef0a54`; merged locally. The service now hides empty bundles and removes their materialized skill, so previously saved phantom rows disappear after the service restarts (rows are not deleted). Parent reran service (54) and observer (35) tests and typechecks. Worktree and branch removed.
