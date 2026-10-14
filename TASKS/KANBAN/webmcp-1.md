@@ -64,4 +64,6 @@ DeepSeek autonomous run timed out after landing the section-3 milestone (`dd85e4
 
 Progress: sections 4-5 completed on `webmcp-1` as `a6b4690` (document-owned discovery, authenticated SSE invocation). Worker reports 51/51 service tests, 32/32 observer tests, native flagged-Chromium integration proof. Worktree clean. Sections 6-7 (full QA walkthrough, public demos, docs, integration) remain. Reviewer gate still pending.
 
+Sections 6-7 dispatched to resumed worker `2c3baa11-81af-4477-9e04-9b202eea4a05` (same session/model): full QA, public demos, docs, Demo-1 update, photo walkthrough with mandatory self-review.
+
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
