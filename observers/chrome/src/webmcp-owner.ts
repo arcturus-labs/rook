@@ -1,5 +1,5 @@
 import { levels, observable, webId } from './core.js';
-import { webMcpPage } from './webmcp-page.js';
+import { webMcpPage, discoverWebMcpTools, stopWebMcpPage } from './webmcp-page.js';
 // chrome.scripting.executeScript can reject for reasons worth seeing (target
 // frame navigated away mid-reconcile, extension context invalidated, host
 // permission revoked between election and injection); log instead of a bare
@@ -48,7 +48,10 @@ export class WebMcpOwners {
   reconcile(): Promise<void> {
     return this.serial(async () => {
       const port = await this.getPort(), previous = await this.saved();
-      const candidates = (await Promise.all((await chrome.tabs.query({})).map(tab => this.eligible(tab, port)))).filter((owner): owner is Owner => !!owner);
+      const tabs = await chrome.tabs.query({});
+      const liveTabs = new Set(tabs.map(tab => tab.id));
+      for (const key of this.injecting) if (!liveTabs.has(Number(key.split(':')[0]))) this.injecting.delete(key);
+      const candidates = (await Promise.all(tabs.map(tab => this.eligible(tab, port)))).filter((owner): owner is Owner => !!owner);
       const owners = electOwners(candidates, previous);
       const activeKeys = new Set(owners.map(owner => `${owner.tabId}:${owner.documentId}`));
       for (const key of injectionStates.keys()) if (!activeKeys.has(key)) injectionStates.delete(key);
@@ -56,24 +59,33 @@ export class WebMcpOwners {
       for (const old of previous) {
         if (owners.includes(old)) continue;
         if (old.token) await this.request(old.port, '/release', { environment_id: old.id, document_token: old.token }).catch(() => {});
-        void chrome.scripting.executeScript({ target: { tabId: old.tabId, documentIds: [old.documentId] }, func: webMcpPage, args: [old.id, old.port, true] })
+        void chrome.scripting.executeScript({ target: { tabId: old.tabId, documentIds: [old.documentId] }, func: stopWebMcpPage })
           .catch(() => log('stop_failed', { tabId: old.tabId, documentId: old.documentId }));
       }
       // Frozen renderers can leave executeScript pending until they resume.
       // Never hold the ownership/message queue while waiting for a renderer.
       for (const owner of owners) {
         const pendingKey = `${owner.tabId}:${owner.documentId}:${owner.port}`;
-        if (this.injecting.has(pendingKey)) continue;
+        if ([...this.injecting].some(key => key.startsWith(`${owner.tabId}:`))) continue;
         this.injecting.add(pendingKey);
-        void chrome.scripting.executeScript({ target: { tabId: owner.tabId, documentIds: [owner.documentId] }, func: webMcpPage, args: [owner.id, owner.port] })
-          .then(results => reportInjection(owner.tabId, owner.documentId, results))
-          .catch(error => {
-            const key = `${owner.tabId}:${owner.documentId}`, signature = `failed:${String(error)}`;
-            if (injectionStates.get(key) !== signature) {
-              injectionStates.set(key, signature);
-              log('failed', { tabId: owner.tabId, documentId: owner.documentId });
-            }
-          }).finally(() => { this.injecting.delete(pendingKey); });
+        const target = { tabId: owner.tabId, documentIds: [owner.documentId] };
+        const deadline = Date.now() + 5_000;
+        void chrome.scripting.executeScript({ target, func: discoverWebMcpTools })
+          .then(async results => {
+            if (Date.now() >= deadline || !results.some(result => result.frameId === 0 && result.documentId === owner.documentId && result.result === true)) return;
+            // Re-enter the queue only for ownership validation, never renderer work.
+            const current = await this.serial(async () => {
+              const elected = (await this.saved()).some(saved => saved.id === owner.id && saved.tabId === owner.tabId && saved.documentId === owner.documentId && saved.port === owner.port);
+              const tab = elected && await chrome.tabs.get(owner.tabId).catch(() => undefined);
+              const eligible = tab && await this.eligible(tab, await this.getPort());
+              return eligible && eligible.id === owner.id && eligible.documentId === owner.documentId && eligible.port === owner.port;
+            });
+            if (!current || Date.now() >= deadline) return;
+            return chrome.scripting.executeScript({ target, func: webMcpPage, args: [owner.id, owner.port] })
+              .then(results => reportInjection(owner.tabId, owner.documentId, results));
+          })
+          .catch(() => log('discovery_failed', { tabId: owner.tabId, documentId: owner.documentId }))
+          .finally(() => { this.injecting.delete(pendingKey); });
       }
     });
   }
