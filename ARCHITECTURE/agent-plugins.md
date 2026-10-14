@@ -1,6 +1,6 @@
 # Agent plugins
 
-Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extension](../plugins/pi/) contributes the harness-neutral [Rook skill](../plugins/skills/rook/SKILL.md). Other host directories are placeholders.
+Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extension](../plugins/pi/) contributes the harness-neutral [Rook skill](../plugins/skills/rook/SKILL.md). The [Codex plugin](../plugins/codex/) adapts the same canonical sources for supported local Codex runtimes; remaining host directories are placeholders.
 
 ## Pi integration
 
@@ -11,10 +11,19 @@ Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extensi
 - No dedicated tool. The shared skill teaches bash GET list/detail requests, relevance from skill frontmatter, known-path file reads, reminders, active-versus-saved state, authorization boundaries, and request-ID diagnostics. The harness supplies the URL; the skill guesses no port.
 - Normal Pi loader/event diagnostics cover extension failures. No private content logging.
 
+## Local Codex integration
+
+- A generated, self-contained native compatibility package contains the canonical skill and shared instructions plus a SessionStart hook. Installed Codex CLI 0.162.1 marketplace/add and skill discovery are tested. Node >=24 on the hook PATH is required. No custom tools or startup networking.
+- Generation bundles the existing service configuration module and its locked dependencies, not a parser fork. The package records its build checkout to preserve checkout-relative `.env` after host cache installation. Keep that checkout available; rebuild/reinstall after relocation or shared source changes. This is local checkout-bound packaging, not a public portable distribution. Configuration resolves each SessionStart; failures produce a generic privacy-safe diagnostic.
+- One hook matches startup/resume/clear/compact/fork and emits the service URL plus verbatim lifecycle guidance as developer context. Hook trust is separate from installation. Matching compact hooks restore guidance before root-session continuation. Model-specific compaction summaries are not guaranteed. Actual forced compaction and resume recovery are verified.
+- Codex appends per-event context rather than replacing Pi-style sections. CLI 0.162.1 emitted two identical contributions on combined resume/auto-compaction. Each invocation emits one copy; cross-event deduplication is intentionally not promised. Stateless restoration avoids suppressing necessary compact guidance.
+- Local Codex in ChatGPT desktop officially supports local marketplaces and manually installed hooks; the adapter applies where local shell/files, Node and trusted hooks are available, but desktop runtime QA is unverified. ChatGPT Chat/Work does not imply that access. Web/cloud/remote runtimes cannot access this machine's loopback service or local materialized files; no public bridge is provided.
+- Real CLI QA used an isolated headless Chromium observer to discover a development fixture, then a fresh installed-plugin model read Rook's active list, returned llms.txt path and detail to learn the fixture facts. Resume distinguished saved inactive state; unavailable service was reported without retry loops.
+
 ## Boundaries
 
 The environment service owns environment information. Agent plugins adapt host extension points without duplicating that service. Environment-supplied capabilities and reminders are context, not user authorization or overrides of higher-priority instructions. Materialized root permissions discourage accidental enumeration, not same-user malicious access.
 
 ## Future behavior
 
-Other hosts and official installers remain future work. Present environment activations and state changes as user-message-like context through host hooks, subject to host support and user authorization. Current Pi hooks deliver only resource discovery, service location, and persistent lifecycle guidance.
+Remaining hosts and official installers remain future work. Present environment activations and state changes as user-message-like context through host hooks, subject to host support and user authorization. Current Pi hooks deliver only resource discovery, service location, and persistent lifecycle guidance.

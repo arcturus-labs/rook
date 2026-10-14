@@ -1,0 +1,11 @@
+✔ bundled canonical configuration retains precedence and strict validation (87.247833ms)
+✔ installed Codex marketplace/add and native prompt loader discover the contained skill (303.220958ms)
+✔ contained package uses canonical sources and bounded lifecycle guidance from unrelated spaced cwd (459.126083ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 509.990333
