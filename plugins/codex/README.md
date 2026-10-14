@@ -40,7 +40,7 @@ codex plugin remove rook@rook-local
 codex plugin add rook@rook-local
 ```
 
-The existing `rook-local` marketplace still points to this output directory. Removing and adding the plugin refreshes its cached files even when the package version is unchanged. Review changed hooks in `/hooks` and start a new session. Do not edit cached/generated skill or instruction files directly.
+The existing `rook-local` marketplace still points to this output directory. Removing and adding the plugin refreshes its cached files even when the package version is unchanged. Review changed hooks in `/hooks` and start a new session; changing a hook definition (for example its `statusMessage`) invalidates its trust hash, so it must be trusted again. Do not edit cached/generated skill or instruction files directly.
 
 If the checkout moved, remove the plugin and old marketplace as below, then follow **Install** from the new checkout so both the marketplace path and bundled configuration location are refreshed.
 
@@ -64,6 +64,8 @@ The generator bundles **the actual `service/config.ts`** with its locked dotenv/
 Configuration is actual environment > checkout `.env` > resolved `ROOK_HOME/config/settings.yml` > defaults, with all service validation. Relative homes retain process-cwd semantics; use absolute paths. Configuration resolves on each SessionStart, so restart/resume picks up settings changes. This can create the service's commented settings file, exactly like Pi. Errors emit only a generic stderr diagnostic, never parser text, secrets or arbitrary paths; missing URL must not be guessed. Hooks never access the network or environment contents.
 
 ## Lifecycle and host boundaries
+
+Codex hooks have no name field; the hook's `statusMessage` ("Loading Rook environment guidance") is its human-readable label in hook listings and while it runs.
 
 One SessionStart registration matches startup, resume, clear, compact and fork. Each invocation emits exactly one service URL and one verbatim shared instruction contribution as developer context. Codex reruns matching compact hooks before continuation after root-session compaction. Shared guidance asks the host/model to retain relevant IDs, task relevance and artifact references; it cannot guarantee task-specific summary fidelity. Known-ID detail recovery works for saved inactive state; it does not reactivate presence.
 

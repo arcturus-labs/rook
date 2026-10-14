@@ -10,7 +10,7 @@ const json = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2)
 for (const dir of ['.agents/plugins', 'plugin/.codex-plugin', 'plugin/hooks', 'plugin/scripts', 'plugin/skills/rook']) mkdirSync(join(output, dir), { recursive: true });
 json(join(output, '.agents/plugins/marketplace.json'), { name: 'rook-local', plugins: [{ name: 'rook', source: { source: 'local', path: './plugin' }, policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Productivity' }] });
 json(join(plugin, '.codex-plugin/plugin.json'), { name: 'rook', version: '0.1.0', description: 'Discover user environments through the local Rook service', skills: './skills/', hooks: './hooks/hooks.json' });
-json(join(plugin, 'hooks/hooks.json'), { hooks: { SessionStart: [{ matcher: 'startup|resume|clear|compact|fork', hooks: [{ type: 'command', command: 'node "$PLUGIN_ROOT/scripts/session-start.mjs"', timeout: 10, additionalContextLimit: 12000 }] }] } });
+json(join(plugin, 'hooks/hooks.json'), { hooks: { SessionStart: [{ matcher: 'startup|resume|clear|compact|fork', hooks: [{ type: 'command', command: 'node "$PLUGIN_ROOT/scripts/session-start.mjs"', timeout: 10, statusMessage: 'Loading Rook environment guidance', additionalContextLimit: 12000 }] }] } });
 for (const [source, target] of [['plugins/skills/rook/SKILL.md', 'skills/rook/SKILL.md'], ['plugins/rook-instructions.md', 'instructions.md']]) writeFileSync(join(plugin, target), readFileSync(join(checkout, source)));
 // Bundle the canonical parser and locked dependencies, never an independently maintained parser.
 // Preserve checkout-relative .env semantics after Codex copies the package into its cache.
