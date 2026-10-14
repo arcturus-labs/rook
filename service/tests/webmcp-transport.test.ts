@@ -1,0 +1,149 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, realpathSync, readFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import type { FastifyBaseLogger } from 'fastify';
+import { buildApp } from '../app.js';
+import { removeTestHome } from './cleanup.js';
+import { WebMcpGateway, structureResult, type SseSink } from '../services/webmcp/gateway.js';
+import type { Environments } from '../services/environment/index.js';
+const logger = { info() {} } as unknown as FastifyBaseLogger;
+class Sink implements SseSink {
+  chunks: string[] = []; close = () => {}; ended = false;
+  write(chunk: string) { this.chunks.push(chunk); return true; }
+  end() { this.ended = true; this.close(); }
+  on(_event: 'close', listener: () => void) { this.close = listener; }
+  calls() { return this.chunks.filter(chunk => chunk.startsWith('event: call')).map(chunk => JSON.parse(chunk.split('data: ')[1]!)); }
+}
+function fixture(timeout = 1000, limit = 128) {
+  const refreshed: string[] = [];
+  const gateway = new WebMcpGateway({ refreshPresence(id: string) { refreshed.push(id); } } as unknown as Environments, logger, 10, timeout, limit);
+  const id = 'web:example.test/page', token = gateway.register(id)!, sink = new Sink();
+  assert.equal(gateway.connect(id, token, sink), true);
+  return { gateway, id, token, sink, refreshed };
+}
+test('native strings are best-effort parsed; structured tool errors remain errors', () => {
+  assert.deepEqual(structureResult({ ok: true, value: '{"n":1}' }), { isError: false, content: { n: 1 } });
+  assert.deepEqual(structureResult({ ok: true, value: 'opaque' }), { isError: false, content: 'opaque' });
+  assert.equal(structureResult({ ok: true, value: '{"isError":true}' }).isError, true);
+});
+test('simultaneous calls correlate once, forged and duplicate results rejected; only success refreshes', async () => {
+  const { gateway, id, token, sink, refreshed } = fixture();
+  try {
+    const first = gateway.callTool(id, 'query', { secret: 'argument' });
+    const second = gateway.callTool(id, 'fail', {});
+    const [a, b] = sink.calls();
+    assert.notEqual(a.call_id, b.call_id);
+    assert.equal(gateway.resolve(a.call_id, 'forged', { ok: true, value: '1' }), false);
+    assert.equal(gateway.resolve(b.call_id, token, { ok: true, value: '{"isError":true}' }), true);
+    assert.equal((await second).isError, true);
+    assert.equal(gateway.resolve(a.call_id, token, { ok: true, value: '{"ok":1}' }), true);
+    assert.deepEqual(await first, { isError: false, content: { ok: 1 } });
+    assert.equal(gateway.resolve(a.call_id, token, { ok: true, value: '1' }), false);
+    assert.deepEqual(refreshed, [id]);
+  } finally { gateway.shutdown(); }
+});
+test('ownership replacement, disconnect, shutdown and reconnect never replay pending calls', async () => {
+  const { gateway, id, token, sink, refreshed } = fixture();
+  const pending = gateway.callTool(id, 'mutate', {});
+  const nextToken = gateway.register(id)!;
+  assert.equal((await pending).isError, true); assert.equal(sink.ended, true);
+  assert.equal(gateway.resolve(sink.calls()[0].call_id, token, { ok: true, value: '1' }), false);
+  const next = new Sink(); gateway.connect(id, nextToken, next);
+  assert.deepEqual(next.calls(), []);
+  const disconnected = gateway.callTool(id, 'mutate', {}); next.close();
+  assert.equal((await disconnected).isError, true);
+  assert.equal((await gateway.callTool(id, 'query', {})).isError, true);
+  const lastToken = gateway.register(id)!; gateway.connect(id, lastToken, new Sink());
+  const shutdown = gateway.callTool(id, 'mutate', {}); gateway.shutdown();
+  assert.equal((await shutdown).isError, true); assert.deepEqual(refreshed, []);
+});
+test('deadlines, pending limits, token authentication and heartbeats do not refresh presence', async () => {
+  const { gateway, id, token, sink, refreshed } = fixture(30, 1);
+  try {
+    assert.equal(gateway.connect(id, token, new Sink()), false);
+    assert.equal(gateway.connect(id, 'forged', new Sink()), false);
+    const pending = gateway.callTool(id, 'slow', {});
+    assert.equal((await gateway.callTool(id, 'other', {})).isError, true);
+    assert.match(JSON.stringify(await pending), /timeout.*rollback/);
+    assert.equal(gateway.resolve(sink.calls()[0].call_id, token, { ok: true, value: '1' }), false);
+    assert.ok(sink.chunks.some(chunk => chunk.includes('heartbeat')));
+    assert.deepEqual(refreshed, []);
+  } finally { gateway.shutdown(); }
+});
+test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browser-origin boundaries', async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-webmcp-transport-')));
+  const app = buildApp({ home, port: 17665, logLevel: 'info', environmentActivationTtlSeconds: 1, environmentGcRunPeriodSeconds: 1 });
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  const address = app.server.address() as { port: number };
+  const base = `http://127.0.0.1:${address.port}/rook/webmcp`;
+  const id = 'web:fixture.test/project', secret = 'PRIVATE_WEBMCP_SENTINEL';
+  const post = (path: string, body: object, method = 'POST', headers: Record<string, string> = {}) => fetch(base + path, { method, headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  try {
+    for (const path of ['/call-tool', '/register', '/release']) {
+      const response = await post(path, {}, 'POST', { origin: 'https://evil.test' });
+      assert.equal(response.status, 403); assert.equal(response.headers.get('access-control-allow-origin'), null);
+    }
+    assert.equal((await post('/call-tool', {}, 'POST', { origin: 'null' })).status, 403);
+    const rebound = await app.inject({ method: 'POST', url: '/rook/webmcp/register', headers: { host: 'evil.test' }, payload: { environment_id: id } });
+    assert.equal(rebound.statusCode, 403);
+    assert.equal((await fetch(base + '/events?environment_id=' + encodeURIComponent(id) + '&document_token=forged')).status, 409);
+    const token = (await (await post('/register', { environment_id: id })).json()).document_token;
+    const events = await fetch(base + '/events?environment_id=' + encodeURIComponent(id) + '&document_token=' + token);
+    assert.equal(events.headers.get('access-control-allow-origin'), '*');
+    reader = events.body!.getReader();
+    let buffer = '';
+    async function event(name: string) {
+      while (true) {
+        const match = buffer.match(new RegExp(`event: ${name}\\ndata: ([^\\n]+)\\n\\n`));
+        if (match) { buffer = buffer.slice(buffer.indexOf(match[0]) + match[0].length); return JSON.parse(match[1]!); }
+        const { value, done } = await reader!.read(); if (done) throw new Error('SSE ended'); buffer += new TextDecoder().decode(value);
+      }
+    }
+    await event('ready');
+    const snapshot = { environment_id: id, document_token: token, tools: [{ name: 'echo', description: secret }] };
+    assert.equal((await post('/tools', snapshot, 'PUT')).status, 204);
+    assert.equal((await post('/tools', { ...snapshot, document_token: 'forged' }, 'PUT')).status, 409);
+    const db = new DatabaseSync(join(home, 'rook.sqlite'));
+    const state = () => db.prepare('SELECT last_activation_requested_at AS time, activation_session_count AS count FROM environments WHERE environment_id = ?').get(id)!;
+    assert.equal(state().time, null);
+    async function call(value: string) {
+      const pending = post('/call-tool', { environment_id: id, tool_name: 'echo', args: { secret } });
+      const dispatch = await event('call');
+      const result = { call_id: dispatch.call_id, document_token: token, result: { ok: true, value } };
+      assert.equal((await post('/result', { ...result, document_token: 'wrong' })).status, 409);
+      assert.equal((await post('/result', result)).status, 204);
+      assert.equal((await post('/result', result)).status, 409);
+      return (await pending).json();
+    }
+    assert.equal((await call(JSON.stringify({ secret }))).isError, false);
+    assert.equal(state().count, 1);
+    const first = state().time;
+    assert.equal((await call('{"isError":true}')).isError, true); assert.equal(state().time, first);
+    await new Promise(resolve => setTimeout(resolve, 2100));
+    assert.deepEqual(await (await fetch(base.replace('/webmcp', '/environments'))).json(), {});
+    assert.equal((await call('1')).isError, false); assert.equal(state().count, 2);
+    assert.equal((await post('/tools', { ...snapshot, tools: [] }, 'PUT')).status, 204);
+    db.close();
+    await reader.cancel(); reader = undefined;
+  } finally {
+    await reader?.cancel(); await app.close();
+    const logs = readdirSync(join(home, 'logs')).map(name => readFileSync(join(home, 'logs', name), 'utf8')).join('');
+    assert.equal(logs.includes(secret), false);
+    removeTestHome(home);
+  }
+});
+test('registration capacity and dispatch backpressure bound resources and release capacity', async () => {
+  const { gateway, id, sink, refreshed } = fixture();
+  try {
+    for (let i = 0; i < 255; i++) assert.ok(gateway.register(`web:tab-${i}.test`));
+    assert.equal(gateway.register('web:overflow.test'), undefined);
+    sink.write = () => false;
+    assert.equal((await gateway.callTool(id, 'mutate', {})).isError, true);
+    assert.ok(gateway.register('web:overflow.test'));
+    assert.deepEqual(refreshed, []);
+  } finally { gateway.shutdown(); }
+});

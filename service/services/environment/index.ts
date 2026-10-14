@@ -1,7 +1,8 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { SavedArtifacts } from '../artifact/index.js';
-import { activation } from './validation.js';
+import { activation, InputError } from './validation.js';
 import type { UpsertMode } from '../artifact/handlers/types.js';
+import { artifactHandlers } from '../artifact/handlers/index.js';
 import { MaterializedFiles } from './files.js';
 
 // Diagnostic-only sanitization: preserve paths, never URL credentials/query/fragment.
@@ -64,5 +65,26 @@ export class Environments {
     });
     const reminders = artifacts.filter(a => a.type === 'reminder').map(artifact => ({ name: artifact.name, personal: artifact.personal, text: artifact.content as string, path: this.files.path(id, artifact) }));
     return { environment_id: id, capabilities, reminders, metadata: artifacts.find(a => a.type === 'metadata' && !a.personal)?.content ?? {} };
+  }
+
+  // Persist and materialize a complete raw WebMCP bundle without changing active
+  // presence. Content scripts call this for definition sync (init/toolchange/
+  // reconnect); it is not an activation and never refreshes presence.
+  syncWebMcpTools(id: string, bundle: unknown, log: FastifyBaseLogger) {
+    const artifact = artifactHandlers.webmcp.parse(bundle);
+    if (!artifact) throw new InputError('Invalid WebMCP bundle');
+    this.files.validate(id, [artifact]);
+    this.saved.save(id, [artifact], 'replace', a => this.files.validate(id, [a]), log);
+    this.files.materialize(id, this.saved.get(id)!, log);
+  }
+
+  // Successful tool execution refreshes environment presence through the existing
+  // lifecycle bookkeeping. Unknown environments (no saved artifacts) are ignored.
+  refreshPresence(id: string, log: FastifyBaseLogger) {
+    if (this.saved.get(id) === undefined) return;
+    const wasActive = this.active.has(id);
+    this.saved.recordActivation(id, Date.now(), !wasActive);
+    this.active.add(id);
+    log.info({ operation: 'environment.presence', outcome: 'success', environmentId: diagnosticId(id), presence: wasActive ? 'refresh' : 'session_start' }, 'Environment presence refreshed by tool call');
   }
 }

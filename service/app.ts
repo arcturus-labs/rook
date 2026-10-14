@@ -9,7 +9,9 @@ import { SavedArtifacts } from './services/artifact/index.js';
 import { MaterializedFiles, assertSafePath } from './services/environment/files.js';
 import { Environments } from './services/environment/index.js';
 import { InputError } from './services/environment/validation.js';
+import { WebMcpGateway } from './services/webmcp/gateway.js';
 import { environmentRoutes } from './api/environments/index.js';
+import { webMcpRoutes } from './api/webmcp/index.js';
 import { ensureSettings, projectRoot, resolveHome } from './config.js';
 
 export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
@@ -24,8 +26,10 @@ export function buildApp(options: AppOptions) {
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);
   const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files);
+  const webmcp = new WebMcpGateway(environments, logging.logger);
   app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);
+  webMcpRoutes(app, webmcp, environments);
   const clientRoot = options.clientRoot ?? join(projectRoot, 'client/dist');
   if (existsSync(join(clientRoot, 'index.html'))) {
     app.register(fastifyStatic, { root: clientRoot, prefix: '/rook/client/', wildcard: false });
@@ -59,8 +63,10 @@ export function buildApp(options: AppOptions) {
     gcTimer.unref();
   });
   app.addHook('onReady', async () => { app.log.info({ operation: 'startup', outcome: 'success' }, 'Service ready'); });
+  app.addHook('preClose', async () => { webmcp.shutdown(); });
   app.addHook('onClose', async () => {
     clearInterval(gcTimer);
+    webmcp.shutdown();
     db.close();
     app.log.info({ operation: 'shutdown', outcome: 'success' }, 'Service stopped');
     await logging.close();
