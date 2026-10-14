@@ -36,3 +36,15 @@ Supervisor then explicitly stopped further model attempts. Real fixture browser 
 Owned manual native API servers stopped by exact tracked PIDs; test-owned servers stopped in test cleanup. Disposable QA root/config/raw errors/probe outputs and test roots removed. No Rook service/browser/fixture was started for this slice. Normal host-managed auth/cache initialization was allowed; no credential reads, normal settings edits or unrelated sessions inspected. Host may retain normal project/cache metadata; only exact owned sessions were deleted, never broad cache deletion. No visible UI, tunnels, push, audio or subagents.
 
 Live acceptance remains blocked on existing OpenCode authentication. Requires operator auth repair and a subsequent fresh actual OpenCode observed-fixture QA, including recovery/compaction as feasible. Local CLI only; desktop/WebMCP/model summary retention unverified.
+
+## Review correction: component-test home isolation
+
+Parent review identified that the original component tests did not override ROOK_HOME, so previous runs could resolve/create normal default-home settings. No claim of prior default-home isolation should be inferred; normal ~/.rook was not inspected or changed during this correction. Adapter behavior is unchanged.
+
+Both component tests now allocate unique temporary ROOK_HOME and explicit nonproduction ROOK_PORT before setup. Test cleanup restores both previous environment values and removes the owned home even after assertion/setup failure. Assertions verify setup creates settings only in its owned initially empty home and the canonical resolver returns that exact home/port. Invalid owned settings, invalid port and invalid home each reject with the exact generic diagnostic; invalid home cannot silently fall back to default configuration.
+
+Validation without externally supplied Rook configuration:
+
+- `env -u ROOK_HOME -u ROOK_PORT sh -c 'cd plugins/opencode && npm test && npm run typecheck'`: 3 tests passed and typecheck passed.
+- `env -u ROOK_HOME -u ROOK_PORT node --test plugins/omp/tests/*.test.mjs plugins/pi/tests/*.test.* plugins/codex/tests/*.test.mjs plugins/claude-code/tests/*.test.mjs`: 9 passed.
+- Test-owned native API server stopped by existing test cleanup; component homes removed. No further live/provider attempts, credential operations or normal-home inspection. Existing live-auth blocker remains unchanged.
