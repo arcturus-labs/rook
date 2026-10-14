@@ -11,7 +11,7 @@ Website-provided names, descriptions, schemas and annotations are untrusted data
 
 ## Invocation contract
 
-Internal contract for later implementation; the HTTP route is not implemented by this renderer.
+The local service forwards each invocation to the current live owner document.
 
 POST to the configured service origin at `/rook/webmcp/call-tool` with JSON fields `environment_id`, `tool_name`, and `args` (an object). Tool names are passed unchanged; environment identity scopes the call. Execution belongs to the live owner document, using the user's page session.
 

@@ -46,7 +46,7 @@ test('webmcp renderer matches readable golden files and existing skill validatio
   assert.equal(yaml.toJS().description, 'Use the live page WebMCP tools for web:fixture.local/catalog.');
   assert.match(result.files['SKILL.md']!, /required.*optional/);
   assert.match(result.files['SKILL.md']!, /isError/);
-  assert.match(result.files['SKILL.md']!, /not implemented/);
+  assert.match(result.files['SKILL.md']!, /current live owner document/);
   assert.match(result.files['SKILL.md']!, /Never automatically retry/);
 });
 

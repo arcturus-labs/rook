@@ -35,6 +35,9 @@ test('mocked webmcp bundle renders in list, environment, and tool views without 
   await expect(page).toHaveURL(new RegExp('/webmcp$'));
   await expect(page.getByRole('button', { name: 'Copy path' })).toBeVisible();
   await page.getByText('find_items', { exact: true }).click();
+  // Reuse skill accordion styling: one custom disclosure marker, not two.
+  await expect(page.locator('summary').filter({ hasText: 'find_items' })).toHaveCSS('display', 'flex');
+  await expect(page.locator('summary').filter({ hasText: 'find_items' })).toHaveCSS('list-style-type', 'none');
   await expect(page.getByText('café', { exact: false })).toBeVisible();
   await expect(page.getByText('set_status', { exact: true })).toBeVisible();
   // Markup inside tool definitions stays plaintext, never elements.
@@ -128,6 +131,9 @@ test('live webmcp activation renders, survives restart as saved detail, then cle
   await expect(page.getByRole('link', { name: /^webmcp.+webmcp.+observer supplied/ })).toBeVisible();
   await page.getByRole('link', { name: /^webmcp.+webmcp.+observer supplied/ }).click();
   await page.getByText('find_items', { exact: true }).click();
+  // Reuse skill accordion styling: one custom disclosure marker, not two.
+  await expect(page.locator('summary').filter({ hasText: 'find_items' })).toHaveCSS('display', 'flex');
+  await expect(page.locator('summary').filter({ hasText: 'find_items' })).toHaveCSS('list-style-type', 'none');
   await expect(page.getByText('café', { exact: false })).toBeVisible();
   await expect(page.getByText('set_status', { exact: true })).toBeVisible();
   await page.goto(`${liveUrl}/skills/webmcp`);
@@ -140,6 +146,9 @@ test('live webmcp activation renders, survives restart as saved detail, then cle
   await page.goto(`${liveUrl}/webmcp`);
   await expect(page.getByText('find_items', { exact: true })).toBeVisible({ timeout: 15000 });
   await page.getByText('find_items', { exact: true }).click();
+  // Reuse skill accordion styling: one custom disclosure marker, not two.
+  await expect(page.locator('summary').filter({ hasText: 'find_items' })).toHaveCSS('display', 'flex');
+  await expect(page.locator('summary').filter({ hasText: 'find_items' })).toHaveCSS('list-style-type', 'none');
   await expect(page.getByText('café', { exact: false })).toBeVisible();
   await expect(page.getByText('set_status', { exact: true })).toBeVisible();
   run('stop'); run(); seed();

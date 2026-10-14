@@ -180,7 +180,7 @@ function WebMcpPage() {
       : !capability ? <Banner>WebMCP bundle not found</Banner> : <>
         <Pathline path={capability.path} />
         <div className="section-label">Tools</div>
-        {tools.length === 0 ? <p className="subtle">No tools</p> : <ul className="panel">
+        {tools.length === 0 ? <p className="subtle">No tools</p> : <ul className="panel files">
           {tools.map(tool => <li key={tool.name}>
             <details>
               <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{tool.name}</span></summary>
