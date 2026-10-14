@@ -1,0 +1,76 @@
+---
+type: task
+status: todo
+board_order: 320
+created: 2026-10-14
+touched: 2026-10-14
+source_issue: ""
+tags: [chrome-extension, webmcp, bug]
+status_history:
+  - "2026-10-14 | created -> todo (bug and fix specified)"
+---
+
+# Discover WebMCP tools before injecting the connection script
+
+## What's the bug?
+
+Rook injects `webMcpPage` into every eligible elected web document. That function immediately registers with Rook and opens an EventSource connection to `http://127.0.0.1:<port>`, even when the document exposes zero native top-level WebMCP tools. Chrome consequently asks ordinary websites for permission to “Access other apps and services on this device.” Users see unrelated site origins in the prompt, including `idmsa.apple.com`.
+
+The WebMCP testing flag exposes the browser API; API presence does not mean the page publishes tools. The previous frozen-tab fix (`214ed1e`) allowed injections to reach more pages and exposed this connection behavior.
+
+Code: `observers/chrome/src/webmcp-owner.ts` (reconciliation/injection), `observers/chrome/src/webmcp-page.ts` (unconditional connect).
+
+## How do you trigger the bug?
+
+1. Run Rook with the Chrome observer enabled and site access granted. Enable native WebMCP support in Chrome.
+2. Visit an ordinary HTTPS page with no native top-level WebMCP tools and no existing local access grant.
+3. Let focused observation or owner reconciliation run.
+4. Rook starts the page connection despite the empty tool list. Chrome displays the local access permission prompt naming that website.
+
+Observed in the user's production Chrome after the frozen-tab fix. Do not approve unrelated sites just to work around this bug.
+
+## How should we fix it?
+
+Never inject the full WebMCP connection/execution content script into a document unless that same live document currently exposes at least one usable native top-level WebMCP tool.
+
+- Discover before injecting: use a short-lived isolated-world probe to inspect native `document.modelContext.getTools()`, filtering to `tool.window === window`. The probe performs no fetch, registration, EventSource connection or persistent page setup. Native API presence alone, iframe tools, library polyfills and saved capability records do not qualify.
+- Bind the discovery result to the elected tab/document and revalidate eligibility before starting the transport. Recheck in the transport before connecting to cover tools disappearing between probe and injection.
+- Missing APIs, zero tools and probe failures cause no connection-script injection or page-origin request to local Rook. Ordinary environment and llms.txt observation still work.
+- Reuse reconciliation/focused refresh to discover tools registered later; no persistent discovery listener needs injecting into empty pages. A subsequent eligible refresh should start transport when tools appear.
+- Keep discovery/injection independent of the owner/message queue so a frozen renderer cannot block other pages. Bound/deduplicate pending discovery work.
+- If an already-connected page loses its last tool, preserve existing empty-snapshot clearing semantics and end the unnecessary transport; rediscover later through refresh. Preserve owner validation, duplicate-tab handling and no action replay.
+
+Terminology: a lightweight discovery probe is technically injected JavaScript. The full persistent Rook content script is what must not be injected into empty pages. Chrome has no worker-only API to retrieve a page's live WebMCP tool map.
+
+## API clue
+
+The live discovery API is `document.modelContext`, not a worker-global API. Run this network-free check in the elected document's isolated world:
+
+```js
+const context = document.modelContext;
+const native = context && !('__isWebMCPPolyfill' in context);
+const tools = native ? await context.getTools() : [];
+const pageTools = tools.filter(tool => tool.window === window);
+return pageTools.length > 0;
+```
+
+A positive result permits injecting the full Rook connection script into that same document. API presence by itself does not qualify. Keep the probe self-contained for `chrome.scripting.executeScript` serialization.
+
+Original transport rationale: [WebMCP brainstorm](../COMPLETE/webmcp-1/brainstorm.md#architecture-sketch-to-validate-in-planning). The page-held SSE connection was selected to avoid depending on the lifetime of an MV3 worker; this bug fix gates its startup on actual tools.
+
+## Acceptance criteria and QA
+
+- [ ] An ordinary empty-tool page gets no full Rook WebMCP script, registration or page-origin local-server connection, and no Rook-triggered local access prompt.
+- [ ] Unsupported native APIs, polyfill-only pages, iframe-only tools and discovery failures behave like empty pages.
+- [ ] A page registering tools later is discovered on a subsequent refresh; a page losing its last tool clears its reported bundle and closes transport.
+- [ ] Frozen or stalled discovery on one tab cannot block another document's discovery or registration.
+- [ ] Existing owner/sender validation and duplicate ownership remain correct.
+- [ ] PizzaMaker still reports seven tools and passes `scripts/check-chrome-webmcp.sh --live` in branded Chrome with the intended site permission.
+- [ ] Add relevant regression tests; run observer tests, typecheck and build. Verify the absence of prompts in branded Chrome on a page without a prior local access grant; Chromium alone is insufficient evidence.
+- [ ] Update Chrome setup/diagnostics and architecture documentation to explain when local access is legitimately needed.
+
+## Planning
+
+Artifacts: [brainstorm.md](../WIP/webmcp-discovery-before-injection/brainstorm.md), [todos.md](../WIP/webmcp-discovery-before-injection/todos.md).
+
+No substantial product questions identified. The discovery probe and refresh strategy are implementation details that preserve the requested behavior. The user authorized implementation and sub-agent dispatch, explicitly waiving further brainstorming. Permission explanation UI remains deferred in BACKLOG/external-observers.md.
