@@ -1,0 +1,9 @@
+{"type":"thread.started","thread_id":"01a13c0a-61b3-7bf2-b94e-46a9364bb728"}
+{"type":"item.completed","item":{"id":"item_0","type":"error","message":"`--dangerously-bypass-hook-trust` is enabled. Enabled hooks may run without review for this invocation."}}
+{"type":"item.completed","item":{"id":"item_1","type":"error","message":"`--dangerously-bypass-hook-trust` is enabled. Enabled hooks may run without review for this invocation."}}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_2","type":"agent_message","text":"I’ll check Rook’s current active environment list."}}
+{"type":"item.started","item":{"id":"item_3","type":"command_execution","command":"/bin/zsh -lc 'ROOK_BASE_URL=http://127.0.0.1:17941; curl --silent --show-error --include --max-time 10 \"$ROOK_BASE_URL/rook/environments\"'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_3","type":"command_execution","command":"/bin/zsh -lc 'ROOK_BASE_URL=http://127.0.0.1:17941; curl --silent --show-error --include --max-time 10 \"$ROOK_BASE_URL/rook/environments\"'","aggregated_output":"curl: (7) Failed to connect to 127.0.0.1 port 17941 after 0 ms: Couldn't connect to server\n","exit_code":7,"status":"failed"}}
+{"type":"item.completed","item":{"id":"item_4","type":"agent_message","text":"I couldn’t check your active environments because Rook’s service at `http://127.0.0.1:17941` refused the connection.\n\nCurrent presence is unknown. The fixture’s saved documentation and its earlier inactive status don’t establish what’s active now."}}
+{"type":"turn.completed","usage":{"input_tokens":324707,"cached_input_tokens":272512,"cache_write_input_tokens":0,"output_tokens":1425,"reasoning_output_tokens":0}}

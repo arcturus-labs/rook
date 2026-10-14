@@ -1,0 +1,3 @@
+Owned thread resumed
+{"event":"item/completed","itemType":"contextCompaction"}
+Installed host compaction completed
