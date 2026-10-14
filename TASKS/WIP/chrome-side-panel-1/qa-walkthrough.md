@@ -48,15 +48,19 @@ toolbar icon.
 ![Panel Environments tab](images/01-environments.png)
 
 Click the Rook toolbar icon. The native side panel opens beside the focused
-page. The **Environments** tab is selected (top-left logo plus the two tab
-buttons) and the hosted Rook client renders inside the panel, showing the
-active environments list (`web:` rows with capability chips such as
-`agent skill · 1` / `llms.txt · 1`).
+page. The **Environments** tab is selected (the two tab buttons; the tab bar
+carries no logo of its own because the native side panel already shows the
+extension icon) and the hosted Rook client renders inside the panel, showing
+the active environments list (`web:` rows with capability chips such as
+`agent skill · 1`, `llms.txt · 1` and `webmcp · 1`; a row with none shows
+`No capabilities`). The `webmcp · 1` chip is on the document the observer
+elected as WebMCP owner (the plain fixture page exposes no native tools in
+this harness, so that bundle is empty — the chip counts bundles, not tools).
 
 What this confirms:
 
 - The toolbar behavior contract is set — `chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })` returns `openPanelOnActionClick: true`.
-- The panel hosts the unchanged client (`http://127.0.0.1:<port>/rook/client/`) rather than a fork.
+- The panel hosts the unchanged client (`http://127.0.0.1:<port>/rook/client/?embed=panel`) rather than a fork. The `embed=panel` flag only hides the client's own brand header, which the panel would otherwise duplicate; the standalone client at `/rook/client/` is byte-for-byte unaffected.
 - The page behind the panel is untouched (the QA run asserts the original URL and title are unchanged after the panel opens).
 
 ## Step 2 — Narrow-width legibility
@@ -82,10 +86,14 @@ panel with the same storage schema and validation:
 - **Reactivation period (seconds)** — the observer re-observation period.
 - **Rook service port** — the loopback service port.
 
-The QA run asserts the port field shows the isolated port, that an invalid
-period (`0`) triggers the "whole number" validation alert, and that a valid save
-reports "Settings saved." The standalone options entry point
-(`chrome://extensions` → **Extension options**) remains available.
+The same `embed=panel` flag hides the options page's duplicated brand header in
+the panel; the flag is set from `dist/options.js` because the MV3 extension CSP
+(`script-src 'self'`) blocks inline scripts. The QA run asserts the embedded
+header is hidden and the standalone header still shown, that the port field
+shows the isolated port, that an invalid period (`0`) triggers the "whole
+number" validation alert, and that a valid save reports "Settings saved." The
+standalone options entry point (`chrome://extensions` → **Extension options**)
+remains available.
 
 ## Step 4 — Offline / outage and recovery
 
@@ -115,6 +123,9 @@ These are asserted by the QA script rather than captured as screenshots:
 - **Observation is unchanged** — the worker's post-focus probe-and-report
   pipeline activates a fixture hierarchy end to end while the panel is open
   (root + artifact-bearing ancestor + leaf), twice.
+- **WebMCP discovery is unchanged** — the fixture page still reports its
+  `webmcp` capability with the panel open (visible in step 1), and the
+  observer's WebMCP ownership and dispatch tests pass on the synced branch.
 - **Standalone options entry point preserved** — `options.html` still loads
   directly.
 - **Panel owns no observation state** — focus changes, navigation, and panel
@@ -136,10 +147,18 @@ document correspond to `panel-environments.png`, `panel-narrow.png`,
 
 ## Evidence provenance
 
-- Source QA run: `ROOK_HOME=/tmp/rook-panel-qa-aZV05Y ROOK_PORT=52885`.
-- `qa-note.txt`: `panel QA against http://127.0.0.1:52885 with fixture http://127.0.0.1:53010`.
+- Source QA run (landing pass, after de-branding and the `embed=panel` CSP fix):
+  `ROOK_HOME=<worktree>/.rook-panel-qa ROOK_PORT=55966`.
+- `qa-note.txt`: `panel QA against http://127.0.0.1:55966 with fixture http://127.0.0.1:55974`.
+  The QA home holds runtime service data and was deleted after the images were
+  harvested; the command above regenerates it.
 - Screenshots (renamed for step ordering):
   - `images/01-environments.png` ← `panel-environments.png` (1280×720)
   - `images/02-narrow.png` ← `panel-narrow.png` (360×700)
   - `images/03-settings.png` ← `panel-settings.png` (500×700)
   - `images/04-offline.png` ← `panel-offline.png` (500×700)
+
+All four images come from this one run. They were all stale before it: the
+earlier captures showed the dropped tab-bar logo on every step, and step 3 also
+showed the settings brand header that the blocked inline `embed` flag failed to
+hide.

@@ -2,10 +2,10 @@
 
 Official task: `TASKS/KANBAN/chrome-side-panel-1.md`
 Planning directory: `TASKS/WIP/chrome-side-panel-1/`
-Worker/session: chrome-side-panel-1 (fallback worker; prior worker timed out leaving partial work)
+Worker/session: chrome-side-panel-1 (several workers across the task: initial run timed out, then fallback, self-review, and de-branding wrap-up; landing run is a fresh same-role fallback after a Codex usage-limit failure before any work)
 Worktree: `.worktrees/chrome-side-panel-1`
 Branch: `chrome-side-panel-1`
-Base commit: `0b502a2d1cb266a32e66e348b77c67bb98e047b0`
+Base commit: `0b502a2d1cb266a32e66e348b77c67bb98e047b0`; synced with `main` at `b359ac0`
 
 Requirements: [`TASKS/KANBAN/chrome-side-panel-1.md`](../../KANBAN/chrome-side-panel-1.md). User explicitly skipped brainstorming and requested detailed todos plus worker start. Decisions recorded below preserve behavior; the worker must not reopen user-level planning.
 
@@ -57,15 +57,15 @@ Requirements: [`TASKS/KANBAN/chrome-side-panel-1.md`](../../KANBAN/chrome-side-p
 - [x] Verify in a real isolated browser profile with the locally built extension: toolbar click opens the native panel in the same window; both client and settings tabs work; narrow layouts remain legible.
 - [x] Run real browsing against an isolated Rook home/nonproduction port: focus/ancestors, settings changes, failed loads, offline service behavior and restart/recovery behave correctly through the panel.
 - [x] Document browser requirements, setup/install/reload steps, service-port handling and troubleshooting. Never touch normal `~/.rook` or port 7665.
-- [ ] Show John the working panel beside a live page using the isolated service and seeded/observed environment data, reusing the existing show-me guidance for isolation and expected confirmation.
+- [ ] Show John the working panel beside a live page using the isolated service and seeded/observed environment data, reusing the existing show-me guidance for isolation and expected confirmation. ~ Still open for the operator: the panel QA run and its recaptured images are ready to show, but the user-driven walkthrough itself has not happened. The `show-me` skill now carries the scripted-Chromium recipe for it (`--load-extension` with an auto-installed extension and `setPanelBehavior`).
 
 ### 6. Completion and integration
 
 - [x] Update durable observer/product documentation with implemented panel behavior, requirements, hosting reuse, narrow layout and recovery behavior. Keep planning references out of durable docs.
-- [ ] Sync current main, resolve conflicts, and repeat relevant validation.
-- [ ] Record outcome and evidence in main; update shared task state/artifacts.
-- [ ] Merge locally when ready.
-- [ ] Clean up worktree.
+- [x] Sync current main, resolve conflicts, and repeat relevant validation. ~ Sync `b359ac0`: two conflicts (`observers/chrome/manifest.json`, `ARCHITECTURE/rook-client.md`), both resolved with both features preserved; service 52/52 + typecheck/build, observer 32/32 + typecheck/build, client typecheck/build, Playwright 16/16, panel QA — all green on Node v26.4.0.
+- [x] Record outcome and evidence in main; update shared task state/artifacts. ~ [outcome.md](./outcome.md); card acceptance criteria checked and status set to done; walkthrough images recaptured from the post-de-branding run.
+- [x] Merge locally when ready. ~ Merged `chrome-side-panel-1` into local `main` with `--no-ff`; service tests/typecheck and Playwright re-ran green on `main`. No remote push.
+- [ ] Clean up worktree. ~ Deliberately deferred to the parent: `.worktrees/chrome-side-panel-1` and branch `chrome-side-panel-1` are retained for the cross-task worktree audit.
 
 ## Wrap-up record (chrome-side-panel-1)
 
@@ -73,9 +73,15 @@ Wrap-up launch inspected the operator's six uncommitted files (`show-me` scripte
 
 Repeated validation on Node 26.4.0: `observers/chrome` typecheck, build and 25/25 tests; `client` typecheck and build; `scripts/qa.sh` 12/12 (isolated temporary home and port); `observers/chrome/tests/panel-qa.ts` against `ROOK_HOME=/tmp/rook-panel-wrapup-home ROOK_PORT=17841` with the fixture site. Never `~/.rook` or port 7665.
 
-Known drift for the evidence artifact: the four screenshots and the header wording in `qa-walkthrough.md` predate the operator's de-branding edit and this fix, so `images/01-environments.png` still shows the tab-bar logo and `images/03-settings.png` still shows the settings brand header; that prose and those images should be regenerated from a fresh panel QA run before showing John.
+Known drift for the evidence artifact (resolved at landing): the four screenshots and the header wording in `qa-walkthrough.md` predated the operator's de-branding edit and this fix. All four were recaptured from a fresh panel QA run on the synced branch (every one showed the dropped tab-bar logo, and step 3 also showed the settings brand header), and the walkthrough prose now matches the de-branded panel.
 
-Still open and intentionally untouched by wrap-up (no merge, push, or cleanup): showing John the live panel, syncing main, recording the outcome in main, merging locally, and worktree cleanup.
+Still open and intentionally untouched by wrap-up (no merge, push, or cleanup): showing John the live panel. Landing then synced `main`, recorded the outcome, merged locally, and left the worktree/branch in place for the parent.
+
+## Landing record (chrome-side-panel-1)
+
+- Sync: `main` merged into `chrome-side-panel-1` as `b359ac0`. Two conflicts, both resolved by keeping both features: `observers/chrome/manifest.json` (`scripting` for WebMCP owner injection plus `sidePanel` and `side_panel.default_path`) and `ARCHITECTURE/rook-client.md` (WebMCP CORS note plus side-panel hosting sentence). Auto-merged seams reviewed: `observers/chrome/src/worker.ts`, `ARCHITECTURE/external-observers.md`, `observers/chrome/README.md`.
+- Validation on the merged branch (Node v26.4.0): service `npm ci` + 52/52 + typecheck + build; observer typecheck + build + 32/32; client typecheck + build; `scripts/qa.sh` 16/16 (`/tmp/rook-client-qa-BP87yp`); real-Chromium panel QA at `ROOK_HOME=<worktree>/.rook-panel-qa ROOK_PORT=55966` with the observer fixture on `127.0.0.1:55974` (7 environments observed).
+- Evidence: the four walkthrough images were recaptured from that panel QA run; the QA home is runtime data and was deleted after harvesting, never committed.
 
 ## Dispatch prerequisites and residual risks
 

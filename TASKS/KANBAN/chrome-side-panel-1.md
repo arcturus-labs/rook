@@ -1,14 +1,15 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 1500
 created: 2026-10-12
-touched: 2026-10-12
+touched: 2026-10-14
 source_issue: ""
 tags: []
 status_history:
   - "2026-10-12 | created -> todo"
   - "2026-10-12 | todo -> in_progress"
+  - "2026-10-14 | in_progress -> done; synced with main, merged locally, archived"
 ---
 
 # Chrome side panel — 1
@@ -29,6 +30,8 @@ Follow-up: worker `28acc3c9-8cdc-4ba6-9c10-eff4563b425e` (same session/model) se
 
 Wrap-up: worker `9b2427aa-ae00-4eb0-9935-804909b14da8` (deepseek-flash) committed operator's 6 direct-session edits as `0171f16` plus a minimal CSP fix (embed flag moved from blocked inline script to options.ts module; QA assertions added). All validation passing (25/25 observer, 12/12 Playwright, panel QA). Note: walkthrough images 01/03 predate the de-branding edit and need regeneration before show-John. Branch ready for sync + merge.
 
+Landing (fallback worker after a Codex usage-limit failure before any work): `main` synced into `chrome-side-panel-1` as `b359ac0`, preserving both sides in the two conflicts (`observers/chrome/manifest.json` keeps `scripting` + `sidePanel`; `ARCHITECTURE/rook-client.md` keeps the WebMCP CORS note plus the side-panel hosting sentence). All validation re-ran green on Node v26.4.0: service 52/52 + typecheck/build, observer 32/32 + typecheck/build, client typecheck/build, `scripts/qa.sh` Playwright 16/16, and real-Chromium panel QA. The four walkthrough images were recaptured from a fresh post-de-branding panel QA run because all four still showed the dropped tab-bar logo (step 3 also showed the stale settings header). Branch merged into local `main` with `--no-ff`; no remote push. Card, outcome, and planning artifacts archived to `TASKS/COMPLETE/chrome-side-panel-1/`. The worktree `.worktrees/chrome-side-panel-1` and the branch were deliberately left in place for the parent's cross-task worktree audit. The operator's uncommitted `BACKLOG/GENERAL.md` and `BACKLOG/environment-service.md` notes were untouched.
+
 ## Proposed approach
 
 Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse the existing Rook client and observer settings, adapting their layout for narrow widths. Keep settings accessible when the local service is unavailable, with clear service status and recovery behavior. These implementation recommendations remain to be validated during planning.
@@ -41,12 +44,12 @@ The existing Rook client is reused directly, not forked or reimplemented; panel-
 
 ## Acceptance criteria
 
-- Clicking the toolbar icon summons the panel alongside the current page, in the same window.
-- The panel exposes both the Rook client and observer settings without requiring a separate tab.
-- Environment/capability inspection remains usable at panel widths.
-- Settings remain usable offline; client outage and recovery states are clear.
-- Panel interactions do not break existing page observation or WebMCP behavior.
-- Setup, supported Chrome requirements and a reproducible real-browser walkthrough are documented.
+- [x] Clicking the toolbar icon summons the panel alongside the current page, in the same window. ~ `chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })` asserted in the worker and in real-Chromium panel QA; the Click affordance itself is a Chrome UI behavior, documented in `observers/chrome/README.md`.
+- [x] The panel exposes both the Rook client and observer settings without requiring a separate tab. ~ `panel.html` tab shell hosting the unchanged client and the reused options page; [QA walkthrough](WIP/chrome-side-panel-1/qa-walkthrough.md) steps 1 and 3.
+- [x] Environment/capability inspection remains usable at panel widths. ~ The ~360px narrow rules in the shared `client/src/style.css`; panel QA asserts no horizontal overflow at 360px and captures it (walkthrough step 2).
+- [x] Settings remain usable offline; client outage and recovery states are clear. ~ Outage card with retry, offline-editable settings, and probe-based recovery; panel QA saves settings offline and recovers through **Retry connection** (walkthrough step 4).
+- [x] Panel interactions do not break existing page observation or WebMCP behavior. ~ Panel QA reports a fixture hierarchy end to end with the panel open (twice) and shows the WebMCP owner bundle; observer 32/32, service 52/52, Playwright 16/16 on the synced branch.
+- [x] Setup, supported Chrome requirements and a reproducible real-browser walkthrough are documented. ~ `observers/chrome/README.md`, `ARCHITECTURE/external-observers.md`, [QA walkthrough](WIP/chrome-side-panel-1/qa-walkthrough.md).
 
 ## Related work
 
