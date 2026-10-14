@@ -14,7 +14,7 @@ status_history:
 
 # October 14 audit
 
-Periodic project audit per the software-factory skill's [audits reference](../../.agents/skills/software-factory/references/audits.md).
+Periodic project audit per the software-factory skill's [audits reference](../../../.agents/skills/software-factory/references/audits.md).
 
 ## Desired outcome
 
@@ -36,4 +36,4 @@ Brainstorming explicitly skipped for this task by operator instruction. No `todo
 
 Findings notes in `TASKS/WIP/october-14-audit/` for operator review. The worker does not edit `PRODUCT/`, `ARCHITECTURE/`, or implementation code, and does not create new `TASKS/KANBAN/` cards — it proposes/flags; promotion happens after review.
 
-Done: [2026-10-14-findings.md](../WIP/october-14-audit/2026-10-14-findings.md).
+Done: [2026-10-14-findings.md](2026-10-14-findings.md). Findings merged into main and archived; all completed task worktrees and branches removed on 2026-10-14. See [cleanup record](cleanup.md).
