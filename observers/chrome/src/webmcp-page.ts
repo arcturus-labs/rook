@@ -5,8 +5,8 @@ export function webMcpPage(environmentId: string, port: number, stop = false) {
   interface Context extends EventTarget { getTools(): Promise<Tool[]>; executeTool(tool: Tool, args: object): Promise<string> }
   const root = globalThis as typeof globalThis & { __rookWebMcp?: { id: string; port: number; refresh(): void; stop(): void } };
   const prior = root.__rookWebMcp;
-  if (stop) { prior?.stop(); delete root.__rookWebMcp; return; }
-  if (prior?.id === environmentId && prior.port === port) { prior.refresh(); return; }
+  if (stop) { prior?.stop(); delete root.__rookWebMcp; return { rook: 'stopped' }; }
+  if (prior?.id === environmentId && prior.port === port) { prior.refresh(); return { rook: 'refreshed' }; }
   prior?.stop();
   const context = (document as Document & { modelContext?: Context }).modelContext;
   const native = context && !('__isWebMCPPolyfill' in context) ? context : undefined;
@@ -100,4 +100,5 @@ export function webMcpPage(environmentId: string, port: number, stop = false) {
   // Suspended/discarded documents cannot promise availability. Watchdog and
   // deadline checks recover on resume without replaying earlier actions.
   void connect();
+  return { rook: 'started', hasNativeContext: !!native, identityMatches: identity() === environmentId, topFrame: window === window.top };
 }

@@ -26,7 +26,11 @@ test('owner manager injects only eligible documents, persists across worker wake
     tabs: { query: async () => [...tabs.values()], get: async (id: number) => tabs.get(id) },
     permissions: { contains: async () => allowed },
     webNavigation: { getFrame: async ({ tabId }: any) => ({ url: tabs.get(tabId).url, documentId: `doc-${tabId}` }) },
-    scripting: { executeScript: async (input: any) => { injected.push(input); } },
+    scripting: { executeScript: async (input: any) => {
+      injected.push(input);
+      const tabId = input.target.tabId;
+      return [{ frameId: 0, documentId: `doc-${tabId}`, result: { rook: input.args[2] ? 'stopped' : 'started', hasNativeContext: true, identityMatches: true, topFrame: true } }];
+    } },
   };
   const original = globalThis.fetch;
   globalThis.fetch = (async (url: string, options: any) => { requests.push({ url, body: JSON.parse(options.body) }); return new Response(JSON.stringify({ document_token: 'secret' }), { status: 200 }); }) as any;
@@ -47,5 +51,44 @@ test('owner manager injects only eligible documents, persists across worker wake
     assert.ok(requests.some(request => request.url.endsWith('/release')));
     assert.equal(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, sender), undefined);
     allowed = false; await manager.reconcile(); assert.deepEqual(stored.webMcpOwners, []);
+  } finally { globalThis.fetch = original; }
+});
+test('pending frozen injections and teardown do not block registration, snapshots or transfer', { timeout: 2000 }, async () => {
+  let stored: Record<string, unknown> = {};
+  const tabs = new Map<number, any>([
+    [1, { id: 1, url: 'https://frozen.test', status: 'complete', incognito: false, frozen: true }],
+    [2, { id: 2, url: 'https://pizza.test', status: 'complete', incognito: false }],
+    [3, { id: 3, url: 'https://pizza.test', status: 'complete', incognito: false }],
+  ]);
+  const injected: any[] = [], requests: string[] = [];
+  (globalThis as any).chrome = {
+    runtime: { id: 'extension' },
+    storage: { session: { get: async () => structuredClone(stored), set: async (value: object) => { stored = structuredClone(value); } } },
+    tabs: { query: async () => [...tabs.values()], get: async (id: number) => tabs.get(id) },
+    permissions: { contains: async () => true },
+    webNavigation: { getFrame: async ({ tabId }: any) => ({ url: tabs.get(tabId).url, documentId: `doc-${tabId}` }) },
+    scripting: { executeScript: (input: any) => {
+      injected.push(input);
+      if (input.target.tabId === 1) return new Promise(() => {});
+      return Promise.resolve([{ frameId: 0, documentId: `doc-${input.target.tabId}`, result: { rook: 'started' } }]);
+    } },
+  };
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => { requests.push(url); return new Response(JSON.stringify({ document_token: 'secret' }), { status: 200 }); }) as any;
+  try {
+    const manager = new WebMcpOwners(async () => 17665, () => false);
+    await manager.reconcile();
+    assert.deepEqual(injected.map(input => input.target.tabId), [1, 2]);
+    const sender = { id: 'extension', tab: tabs.get(2), frameId: 0, documentId: 'doc-2' };
+    assert.deepEqual(await manager.message({ type: 'webmcp-register', environmentId: 'web:pizza.test' }, sender), { token: 'secret' });
+    assert.deepEqual(await manager.message({ type: 'webmcp-snapshot', environmentId: 'web:pizza.test', token: 'secret', revision: 1, tools: [] }, sender), { ok: true });
+    assert.ok(requests.some(url => url.endsWith('/tools')));
+    await manager.reconcile();
+    assert.equal(injected.filter(input => input.target.tabId === 1).length, 1, 'pending injection is not duplicated');
+    tabs.delete(1); tabs.delete(2);
+    await manager.reconcile();
+    assert.ok(injected.some(input => input.target.tabId === 1 && input.args[2]), 'pending frozen teardown is independent');
+    assert.ok(injected.some(input => input.target.tabId === 3 && !input.args[2]), 'ownership transfers');
+    assert.equal(await manager.message({ type: 'webmcp-register', environmentId: 'web:pizza.test' }, sender), undefined);
   } finally { globalThis.fetch = original; }
 });

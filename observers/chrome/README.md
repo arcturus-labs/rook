@@ -42,6 +42,8 @@ Fixture for local QA (ephemeral port, test-only): `cd observers/chrome && ./node
 
 ## WebMCP
 
+See [Chrome setup and checks](SETUP.md) for branded Chrome, local access permission, production verification and the reusable diagnostic scripts.
+
 Build before tests: the browser tests load `dist/worker.js`. Launch an isolated Chrome profile with `--enable-features=WebMCP`, then load this unpacked extension via `chrome://extensions` and configure its nonproduction service port. Version alone is insufficient. Without native support, the fixture's in-page library polyfill is invisible to the isolated observer; ordinary llms.txt observation still works.
 
 The `scripting` permission injects a page-lived isolated script into one eligible owner tab/document per normalized URL. It discovers only top-level native tools, maintains the raw bundle, holds SSE, executes RegisteredTool objects and POSTs results. Duplicates keep normal observation but no connection. Closing/navigating the owner transfers to an eligible duplicate. Session storage retains ownership across worker suspension, not presence/history.

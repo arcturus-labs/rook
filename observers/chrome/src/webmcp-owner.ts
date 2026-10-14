@@ -1,5 +1,24 @@
 import { levels, observable, webId } from './core.js';
 import { webMcpPage } from './webmcp-page.js';
+// chrome.scripting.executeScript can reject for reasons worth seeing (target
+// frame navigated away mid-reconcile, extension context invalidated, host
+// permission revoked between election and injection); log instead of a bare
+// catch so a persistently empty webmcp bundle is diagnosable from the
+// background console rather than indistinguishable from "never elected".
+const log = (outcome: string, detail?: Record<string, unknown>) => console.info(JSON.stringify({ component: 'rook.chrome', operation: 'webmcp.inject', outcome, ...detail }));
+const injectionStates = new Map<string, string>();
+const transportLog = (outcome: string, detail?: Record<string, unknown>) => console.info(JSON.stringify({ component: 'rook.chrome', operation: 'webmcp.message', outcome, ...detail }));
+function reportInjection(tabId: number, expectedDocumentId: string, results: chrome.scripting.InjectionResult[]) {
+  const matched = results.find(result => result.frameId === 0 && result.documentId === expectedDocumentId);
+  const marker = matched?.result as { rook?: string; hasNativeContext?: boolean; identityMatches?: boolean; topFrame?: boolean } | undefined;
+  const outcome = !matched ? results.length ? 'wrong_target' : 'no_result' : marker?.rook ?? 'executed_without_marker';
+  const key = `${tabId}:${expectedDocumentId}`;
+  const signature = JSON.stringify({ outcome, hasNativeContext: marker?.hasNativeContext, identityMatches: marker?.identityMatches, topFrame: marker?.topFrame });
+  if (injectionStates.get(key) === signature) return;
+  injectionStates.set(key, signature);
+  log(outcome, { tabId, frameId: matched?.frameId, documentId: matched?.documentId, resultCount: results.length,
+    hasNativeContext: marker?.hasNativeContext, identityMatches: marker?.identityMatches, topFrame: marker?.topFrame });
+}
 export interface Owner { id: string; tabId: number; documentId: string; port: number; token?: string; revision?: number }
 export function pageIdentity(url: string): string | undefined { const hierarchy = levels(url); return hierarchy ? webId(hierarchy.at(-1)!) : undefined; }
 export function electOwners(candidates: Owner[], previous: Owner[]): Owner[] {
@@ -14,6 +33,7 @@ export function electOwners(candidates: Owner[], previous: Owner[]): Owner[] {
 // Chrome document IDs, not tab IDs, keep late callbacks out of a new document.
 export class WebMcpOwners {
   private queue: Promise<unknown> = Promise.resolve();
+  private injecting = new Set<string>();
   constructor(private getPort: () => Promise<number>, private failed: (tab: chrome.tabs.Tab) => boolean) {}
   private serial<T>(work: () => Promise<T>): Promise<T> { const next = this.queue.then(work, work); this.queue = next.catch(() => {}); return next; }
   private async saved(): Promise<Owner[]> { return (await chrome.storage.session.get('webMcpOwners')).webMcpOwners as Owner[] ?? []; }
@@ -30,14 +50,30 @@ export class WebMcpOwners {
       const port = await this.getPort(), previous = await this.saved();
       const candidates = (await Promise.all((await chrome.tabs.query({})).map(tab => this.eligible(tab, port)))).filter((owner): owner is Owner => !!owner);
       const owners = electOwners(candidates, previous);
+      const activeKeys = new Set(owners.map(owner => `${owner.tabId}:${owner.documentId}`));
+      for (const key of injectionStates.keys()) if (!activeKeys.has(key)) injectionStates.delete(key);
       await this.save(owners);
       for (const old of previous) {
         if (owners.includes(old)) continue;
         if (old.token) await this.request(old.port, '/release', { environment_id: old.id, document_token: old.token }).catch(() => {});
-        await chrome.scripting.executeScript({ target: { tabId: old.tabId, documentIds: [old.documentId] }, func: webMcpPage, args: [old.id, old.port, true] }).catch(() => {});
+        void chrome.scripting.executeScript({ target: { tabId: old.tabId, documentIds: [old.documentId] }, func: webMcpPage, args: [old.id, old.port, true] })
+          .catch(() => log('stop_failed', { tabId: old.tabId, documentId: old.documentId }));
       }
+      // Frozen renderers can leave executeScript pending until they resume.
+      // Never hold the ownership/message queue while waiting for a renderer.
       for (const owner of owners) {
-        await chrome.scripting.executeScript({ target: { tabId: owner.tabId, documentIds: [owner.documentId] }, func: webMcpPage, args: [owner.id, owner.port] }).catch(() => {});
+        const pendingKey = `${owner.tabId}:${owner.documentId}:${owner.port}`;
+        if (this.injecting.has(pendingKey)) continue;
+        this.injecting.add(pendingKey);
+        void chrome.scripting.executeScript({ target: { tabId: owner.tabId, documentIds: [owner.documentId] }, func: webMcpPage, args: [owner.id, owner.port] })
+          .then(results => reportInjection(owner.tabId, owner.documentId, results))
+          .catch(error => {
+            const key = `${owner.tabId}:${owner.documentId}`, signature = `failed:${String(error)}`;
+            if (injectionStates.get(key) !== signature) {
+              injectionStates.set(key, signature);
+              log('failed', { tabId: owner.tabId, documentId: owner.documentId });
+            }
+          }).finally(() => { this.injecting.delete(pendingKey); });
       }
     });
   }
@@ -46,24 +82,32 @@ export class WebMcpOwners {
   }
   message(message: Record<string, unknown>, sender: chrome.runtime.MessageSender): Promise<unknown> {
     return this.serial(async () => {
-      if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || !sender.tab || !sender.documentId) return;
+      if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || !sender.tab || !sender.documentId) {
+        transportLog('rejected_sender', { frameId: sender.frameId, hasTab: !!sender.tab, hasDocumentId: !!sender.documentId }); return;
+      }
       const owners = await this.saved();
       const owner = owners.find(owner => owner.tabId === sender.tab!.id && owner.documentId === sender.documentId && owner.id === message.environmentId);
-      if (!owner) return;
+      if (!owner) { transportLog('rejected_unowned_sender', { tabId: sender.tab.id, frameId: sender.frameId }); return; }
       const tab = await chrome.tabs.get(owner.tabId).catch(() => undefined);
       const current = tab && await this.eligible(tab, await this.getPort());
-      if (!current || current.id !== owner.id || current.documentId !== owner.documentId || current.port !== owner.port) return;
+      if (!current || current.id !== owner.id || current.documentId !== owner.documentId || current.port !== owner.port) {
+        transportLog('rejected_stale_document', { tabId: owner.tabId, eligible: !!current, identityMatches: current?.id === owner.id,
+          documentMatches: current?.documentId === owner.documentId, portMatches: current?.port === owner.port }); return;
+      }
       if (message.type === 'webmcp-register') {
         const response = await this.request(owner.port, '/register', { environment_id: owner.id });
-        if (!response.ok) return;
+        if (!response.ok) { transportLog('register_http_error', { tabId: owner.tabId, status: response.status }); return; }
         owner.token = (await response.json()).document_token; owner.revision = 0;
         await this.save(owners);
+        transportLog('registered', { tabId: owner.tabId });
         return { token: owner.token };
       }
       if (message.type === 'webmcp-snapshot' && message.token === owner.token && typeof message.revision === 'number' && message.revision > (owner.revision ?? 0)) {
         owner.revision = message.revision;
         await this.save(owners);
         const response = await this.request(owner.port, '/tools', { environment_id: owner.id, document_token: owner.token, tools: message.tools }, 'PUT');
+        transportLog(response.ok ? 'snapshot_saved' : 'snapshot_http_error', { tabId: owner.tabId, status: response.status,
+          toolCount: Array.isArray(message.tools) ? message.tools.length : undefined, revision: message.revision });
         return { ok: response.ok };
       }
     });

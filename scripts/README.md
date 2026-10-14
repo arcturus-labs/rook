@@ -5,6 +5,7 @@ Run from any directory; Node >=24 and npm required. See [configuration](../ARCHI
 - `run.sh [start]`: install missing/outdated dependencies, build changed sources, start Fastify in background; reuse only the selected verified managed instance. Obeys resolved settings; **does not force a development home or port**.
 - `run.sh stop`: stop only the selected owned process. No port-based killing; mismatched ownership fails closed.
 - `seed.sh`: upsert three public examples through the API (two skills, llms.txt, reminders, metadata, empty-capability environment). Repeat-safe; does not clear other data. Refuses canonical `~/.rook` (also case-folded aliases) **or** port `7665`, and anything except the matching script-managed server.
+- `check-chrome-webmcp.sh [--port PORT] [--live]`: inspect saved PizzaMaker WebMCP tools in the existing server (ROOK_PORT or 7665); optionally verify a no-change live call. JSON output and exit status, no startup/seed/browser launch. See [Chrome setup](../observers/chrome/SETUP.md).
 - `qa.sh [Playwright args]`: create a temporary home/free nonproduction port, start/seed, run Chromium tests, stop; retain home/logs and print its path. First install browser: `cd client && npm ci && npx playwright install chromium`.
 
 ```sh

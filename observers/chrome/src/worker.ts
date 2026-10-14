@@ -57,7 +57,12 @@ const webMcpOwners = new WebMcpOwners(async () => (await settings()).servicePort
 });
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message?.type !== 'webmcp-register' && message?.type !== 'webmcp-snapshot') return;
-  void webMcpOwners.message(message, sender).then(reply, () => reply(undefined));
+  console.info(JSON.stringify({ component: 'rook.chrome', operation: 'webmcp.message', outcome: 'received', type: message.type,
+    tabId: sender.tab?.id, frameId: sender.frameId, hasDocumentId: !!sender.documentId }));
+  void webMcpOwners.message(message, sender).then(reply, () => {
+    console.info(JSON.stringify({ component: 'rook.chrome', operation: 'webmcp.message', outcome: 'handler_failed', type: message.type }));
+    reply(undefined);
+  });
   return true;
 });
 async function observeCurrentFocus() {
