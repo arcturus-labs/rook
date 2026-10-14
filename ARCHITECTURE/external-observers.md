@@ -6,7 +6,7 @@ Observers identify environments and report activations through the common enviro
 
 Environment identities are often hierarchical. The observer activates the full normalized identity even when it carries no artifacts, and separately activates ancestor levels only when an artifact was discovered at that level. Artifact-less ancestors are never invented. Composition across levels is the environment and artifact services' responsibility, not the observer's. This technique applies to all observers over hierarchical identities.
 
-Observers keep no reference counts, history, or retained memberships. Each observation of the currently focused surface is independent; started probes finish and report even after focus changes.
+Presence observation keeps no reference counts, history, or retained memberships. WebMCP separately retains live document ownership for routing, not presence. Each observation of the currently focused surface is independent; started probes finish and report even after focus changes.
 
 Discovering an artifact is never a precondition for reporting the surface the user is actually on. Whether a surface carries artifacts determines only whether its ancestors are activated.
 
@@ -15,7 +15,7 @@ Discovering an artifact is never a precondition for reporting the surface the us
 - **Identity:** `web:<host>/<path>`. The scheme is never part of the identity, so `http` and `https` for the same host and path are one environment. Normalization lowercases the host, drops default ports, query strings, and fragments, and strips the trailing slash, so `…/project-x/` and `…/project-x` are one environment.
 - **Hierarchy:** for `https://example.org/project-x/doc-y`, the levels are the origin, `/project-x`, and `/project-x/doc-y`. Each level is probed at `<level>/llms.txt`.
 - **Page eligibility:** the visited URL activates whatever its content type — HTML, plain text, and PDF all count as environments. A load that failed activates nothing. Eligibility comes from the main-frame request record: a completed tab whose recorded response was `2xx` or `304`, or for which no record exists because the navigation was served from cache or happened in-page. A pending or errored request is not eligible.
-- **Discovery:** a single traversal drives a list of probes, each owning its relative path and its conversion into a capability. Additional artifact types are added as probe entries. `llms_txt` is the only type currently implemented.
+- **Discovery:** a single traversal drives a list of probes, each owning its relative path and its conversion into a capability. Additional artifact types are added as probe entries. `llms_txt` uses ancestor probes; WebMCP discovery is restricted to the live owner document.
 - **Probe acceptance:** only a direct, non-redirected `2xx` response whose content type is `text/*` other than `text/html` becomes a capability. HTML served at a probe path, redirects, and errors yield nothing, so sign-in pages and soft 404s are not mistaken for artifacts.
 - **Fetching:** the background service worker always fetches with credentials included, so logged-in users discover what they can actually see. Each hierarchy level is probed independently and concurrently under a fixed timeout; one slow or failing ancestor never blocks another level. There is no discovery cache.
 - **Reporting:** each level reports once after its own probe finishes. The focused leaf always reports; ancestors report only when discovery finds content there. Started probes finish independently after focus changes, with no cancellation or reconciliation.
@@ -32,7 +32,7 @@ Chrome quitting or crashing sends nothing, leaving affected presence to server-s
 Code: [`observers/chrome/`](../observers/chrome/).
 
 - A Chrome extension observes visited websites and reports `web:` environments.
-- Discovers published capability information. `llms.txt` is the only implemented discovery format; well-known agent files, A2A agent cards, and similar formats are future work, not current behavior.
+- Discovers published capability information. `llms.txt` and native WebMCP tools are implemented; well-known agent files and A2A agent cards remain future work.
 - Supplies discovered information to the environment service.
 
 ## Mac observer
@@ -46,3 +46,13 @@ Code: [`observers/mac/`](../observers/mac/).
 
 - Add more observers, including application-specific observers and participating environments.
 - Implement access boundaries for observation, data sharing, and capability use, including permissions and review of discovered content. Logged-in browser access does not imply blanket authorization.
+
+## Native WebMCP owner lifecycle
+
+The `scripting` permission injects only into the elected top-level owner. Election shares the ordinary normalized web identity (scheme/query/fragment variants share an owner), preserves the first eligible owner, and transfers to an already-open eligible duplicate after closure/navigation. Chrome tab plus document IDs bind ownership; session storage survives MV3 worker suspension. Reconciliation rechecks host grants, incognito/service-origin exclusions and failed loads. Duplicate tabs retain normal focus observation but get no WebMCP script.
+
+Native `document.modelContext` is visible in the isolated world and shares the document tool map with the page. `getTools()` includes frame tools, so discovery and invocation filter `tool.window === window`. Serializable name/description/title/schema/annotations/origin are copied, never window handles or callbacks. `executeTool` receives the selected RegisteredTool object, not a name. Unsupported APIs and the invisible main-world library polyfill yield no tools without breaking ordinary observation. Local Chrome QA requires `--enable-features=WebMCP`; version alone is insufficient.
+
+Focused observation, toolchange and reconnection refresh complete snapshots. Serialized worker forwarding checks sender extension, top-level frame, current tab/document/identity, credential and monotonically increasing snapshot revision, preventing stale reports from replacing a new owner's definitions. This maintenance does not reactivate an unfocused environment.
+
+The content script, not the MV3 worker, holds SSE. On failure it closes EventSource before one custom retry loop with bounded exponential backoff/jitter (nominal 0.5–30 seconds). A heartbeat watchdog handles silent/sleep-like failures; stale dispatch deadlines are checked before execution. Reconnection re-registers through the trusted worker and never replays actions. Suspended/discarded documents cannot promise continuous availability; recovery occurs when execution resumes. Browser diagnostics record disconnect/reconnect counts and downtime, never tool data.

@@ -3,7 +3,8 @@ import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Artifact } from '../../repositories/artifacts.js';
-import { encodeId, environmentId, InputError, relativeFile, skillData } from './validation.js';
+import { encodeId, environmentId, InputError, relativeFile } from './validation.js';
+import { artifactHandlers } from '../artifact/handlers/index.js';
 
 export function assertSafePath(home: string, path: string) {
   const rel = relative(home, path);
@@ -24,7 +25,7 @@ function assertSafeTree(home: string, path: string) {
 }
 
 export class MaterializedFiles {
-  constructor(private home: string) {
+  constructor(private home: string, private serviceOrigin: string) {
     for (const name of ['capabilities', 'reminders']) {
       const root = join(home, name);
       assertSafePath(home, root);
@@ -37,16 +38,27 @@ export class MaterializedFiles {
   path(id: string, artifact: Artifact): string {
     const root = join(this.home, artifact.type === 'reminder' ? 'reminders' : 'capabilities', encodeId(id));
     const owner = artifact.personal ? join(root, 'personal') : root;
-    return join(owner, artifact.name);
+    return join(owner, artifactHandlers[artifact.type].directoryName ?? artifact.name);
+  }
+  private render(id: string, artifact: Artifact) {
+    return artifactHandlers[artifact.type].render(artifact.content, { environmentId: id, serviceOrigin: this.serviceOrigin });
+  }
+  capability(id: string, artifact: Artifact, detailed: boolean): Record<string, unknown> | undefined {
+    const handler = artifactHandlers[artifact.type];
+    if (!handler.detail) return undefined;
+    const rendered = this.render(id, artifact);
+    return { type: artifact.type, name: artifact.name, path: this.path(id, artifact),
+      ...(detailed ? handler.detail(artifact.content) : rendered.kind === 'tree' ? { header: rendered.header } : {}) };
   }
   validate(id: string, artifacts: Artifact[]) {
     environmentId(id);
     for (const artifact of artifacts) {
-      if (artifact.type === 'metadata') continue;
+      const rendered = this.render(id, artifact);
+      if (rendered.kind === 'none') continue;
       relativeFile(artifact.name);
       if (artifact.name.includes('/')) throw new InputError('Invalid artifact name');
       const path = this.path(id, artifact);
-      const files = artifact.type === 'skill' ? skillData(artifact.content).files : {};
+      const files = rendered.kind === 'tree' ? rendered.files : {};
       for (const candidate of [path, ...Object.keys(files).flatMap(file => [join(path, file), join(dirname(path), '.rook-' + 'x'.repeat(36), file)])]) {
         if (Buffer.byteLength(candidate) >= 1024) throw new InputError('Materialized path is too long');
       }
@@ -56,12 +68,13 @@ export class MaterializedFiles {
     try {
       this.validate(id, artifacts);
       for (const artifact of artifacts) {
-        if (artifact.type === 'metadata') continue;
+        const rendered = this.render(id, artifact);
+        if (rendered.kind === 'none') continue;
         const target = this.path(id, artifact);
         assertSafeTree(this.home, target);
         mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
-        if (artifact.type === 'skill') this.replaceSkill(target, skillData(artifact.content).files);
-        else this.replaceText(target, artifact.content as string);
+        if (rendered.kind === 'tree') this.replaceSkill(target, rendered.files);
+        else this.replaceText(target, rendered.text);
       }
       log.info({ operation: 'files.materialize', outcome: 'success', artifactCount: artifacts.length }, 'Materialized artifacts');
     } catch (err) {

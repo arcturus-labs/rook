@@ -1,6 +1,6 @@
 # Brainstorm: WebMCP — 1
 
-Official task: [webmcp-1.md](../../KANBAN/webmcp-1.md)
+Official task: [webmcp-1.md](webmcp-1.md)
 Planning directory: `TASKS/WIP/webmcp-1/`
 Execution plan: [todos.md](./todos.md)
 Status: brainstorming closed; user approved execution-plan generation. Plan written; independent fresh-context review pending. No implementation dispatched.

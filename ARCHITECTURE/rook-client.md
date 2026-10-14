@@ -1,6 +1,6 @@
 # Rook client
 
-Read-only browser inspection in [`client/`](../client/), not chat. Vite, React, TypeScript, React Router, Tailwind; plain typed fetch. Fastify serves the build at `/rook/client/`, including nested direct links. APIs remain JSON outside that client route; no CORS or browser service configuration. The same build is hosted unchanged inside the Chrome observer's native side panel; narrow-width (~360px) media rules in [`client/src/style.css`](../client/src/style.css) adapt the layout without forking routes, API calls, polling, or diagnostics.
+Read-only browser inspection in [`client/`](../client/), not chat. Vite, React, TypeScript, React Router, Tailwind; plain typed fetch. Fastify serves the build at `/rook/client/`, including nested direct links. APIs remain JSON outside that client route; no browser service configuration (WebMCP page transport has separate token-protected CORS routes). The same build is hosted unchanged inside the Chrome observer's native side panel; narrow-width (~360px) media rules in [`client/src/style.css`](../client/src/style.css) adapt the layout without forking routes, API calls, polling, or diagnostics.
 
 ## Views and data
 
@@ -21,3 +21,5 @@ Browser Console records startup, API failure/recovery, and rendering failures wi
 ## Future behavior
 
 Ordering, recently active environments, search, richer inspection, authoring, and capability approval/rejection workflows. A dedicated per-capability API may replace full-environment reads. Authorization remains separate from content delivery; automated review cannot replace user consent.
+
+WebMCP capabilities use a `/webmcp` detail view with the generated skill header/path and a single-file SKILL.md accordion of tool-named sections carrying each tool's complete inline definition. This is inspection, not a browser tool-invocation UI.

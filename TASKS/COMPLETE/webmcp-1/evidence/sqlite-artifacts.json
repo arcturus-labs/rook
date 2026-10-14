@@ -1,0 +1,17 @@
+[
+  {
+    "type": "llms_txt",
+    "name": "llms.txt",
+    "content_json": "\"# Fixture API\\n\\nVersion: v9.3.1-quokka\\n\\nGET /api/quokka-status returns the fictional quokka status. This endpoint is documentation only.\\n\\nWebMCP tools: query_fixture, set_status, fail_deliberately (and dynamic_echo when its toggle is enabled).\\n\""
+  },
+  {
+    "type": "metadata",
+    "name": "metadata",
+    "content_json": "{\"url\":\"http://127.0.0.1:17676\",\"title\":\"Fixture API documentation\"}"
+  },
+  {
+    "type": "webmcp",
+    "name": "webmcp",
+    "content_json": "{\"type\":\"webmcp\",\"tools\":[{\"name\":\"fail_deliberately\",\"description\":\"Always fails with a deliberate, structured error result. Used to prove error-as-result handling.\",\"title\":\"\",\"origin\":\"http://127.0.0.1:17676\"},{\"name\":\"query_fixture\",\"description\":\"Query the fictional fixture catalog by substring match on name or category. Returns matching items.\",\"title\":\"\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"Substring to match against item name or category. Empty matches all.\"},\"limit\":{\"type\":\"number\",\"description\":\"Optional maximum number of results to return.\"}},\"required\":[\"query\"]},\"annotations\":{\"consequentialHint\":false,\"readOnlyHint\":true,\"untrustedContentHint\":false},\"origin\":\"http://127.0.0.1:17676\"},{\"name\":\"set_status\",\"description\":\"Set the visible fixture status banner to a new text value (and optional CSS color).\",\"title\":\"\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"status\":{\"type\":\"string\",\"description\":\"New status text to display in the banner.\"},\"color\":{\"type\":\"string\",\"description\":\"Optional CSS color (hex or name) for the banner.\"}},\"required\":[\"status\"]},\"origin\":\"http://127.0.0.1:17676\"}]}"
+  }
+]

@@ -1,0 +1,17 @@
+import type { Artifact } from '../../../repositories/artifacts.js';
+import type { WebMcpRenderContext } from '../webmcp.js';
+
+export type UpsertMode = 'replace' | 'merge';
+export type RenderedArtifact = { kind: 'tree'; files: Record<string, string>; header: string } | { kind: 'text'; text: string } | { kind: 'none' };
+
+export interface ArtifactHandler {
+  parse(value: unknown): Artifact | undefined;
+  upsert(incoming: Artifact, previous: Artifact | undefined, mode: UpsertMode): Artifact;
+  render(content: unknown, context: WebMcpRenderContext): RenderedArtifact;
+  /** Present only for agent capabilities; supplies raw detail fields, never persisted derived output. */
+  detail?(content: unknown): Record<string, unknown>;
+  /** Reserved segment outside the ordinary skill-name grammar, when necessary. */
+  directoryName?: string;
+}
+
+export const replaceArtifact: ArtifactHandler['upsert'] = incoming => incoming;

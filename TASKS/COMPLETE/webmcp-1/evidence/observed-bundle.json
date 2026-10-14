@@ -1,0 +1,60 @@
+{
+  "type": "webmcp",
+  "tools": [
+    {
+      "name": "fail_deliberately",
+      "description": "Always fails with a deliberate, structured error result. Used to prove error-as-result handling.",
+      "title": "",
+      "origin": "http://127.0.0.1:17676"
+    },
+    {
+      "name": "query_fixture",
+      "description": "Query the fictional fixture catalog by substring match on name or category. Returns matching items.",
+      "title": "",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Substring to match against item name or category. Empty matches all."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Optional maximum number of results to return."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "consequentialHint": false,
+        "readOnlyHint": true,
+        "untrustedContentHint": false
+      },
+      "origin": "http://127.0.0.1:17676"
+    },
+    {
+      "name": "set_status",
+      "description": "Set the visible fixture status banner to a new text value (and optional CSS color).",
+      "title": "",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "New status text to display in the banner."
+          },
+          "color": {
+            "type": "string",
+            "description": "Optional CSS color (hex or name) for the banner."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "origin": "http://127.0.0.1:17676"
+    }
+  ]
+}

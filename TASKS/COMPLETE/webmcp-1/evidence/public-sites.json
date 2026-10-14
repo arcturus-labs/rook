@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://agentcathq.github.io/webmcp-react/playground/",
+    "finalUrl": "https://agentcathq.github.io/webmcp-react/playground/",
+    "status": 200,
+    "native": {
+      "available": true,
+      "polyfill": false,
+      "tools": [
+        "slow_hint",
+        "start_game"
+      ]
+    },
+    "observerTools": [
+      "slow_hint",
+      "start_game"
+    ]
+  },
+  {
+    "url": "https://googlechromelabs.github.io/webmcp-tools/demos/pizza-maker/",
+    "finalUrl": "https://googlechromelabs.github.io/webmcp-tools/demos/pizza-maker/",
+    "status": 200,
+    "native": {
+      "available": true,
+      "polyfill": false,
+      "tools": [
+        "add_topping",
+        "manage_pizza",
+        "remove_topping",
+        "set_pizza_size",
+        "set_pizza_style",
+        "share_pizza",
+        "toggle_layer"
+      ]
+    },
+    "observerTools": [
+      "add_topping",
+      "manage_pizza",
+      "remove_topping",
+      "set_pizza_size",
+      "set_pizza_style",
+      "share_pizza",
+      "toggle_layer"
+    ],
+    "localNetworkPermission": "Explicitly granted in dedicated QA profile through Chrome Browser.setPermission, then reloaded"
+  }
+]

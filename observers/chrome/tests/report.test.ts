@@ -14,10 +14,10 @@ function installChromeStub() {
     webNavigation: { onHistoryStateUpdated: { addListener() {} } },
     webRequest: { onBeforeRequest: { addListener() {} }, onCompleted: { addListener() {} }, onErrorOccurred: { addListener() {} } },
     windows: { getAll: async () => [], onFocusChanged: { addListener() {} } },
-    permissions: { contains: async () => false },
+    permissions: { onRemoved: { addListener() {} }, onAdded: { addListener() {} }, contains: async () => false },
     storage: { local: { get: async () => ({}), set: async () => {} }, onChanged: { addListener() {} } },
     alarms: { clear: async () => {}, create: async () => {}, onAlarm: { addListener() {} } },
-    runtime: { onStartup: { addListener() {} }, onInstalled: { addListener() {} } },
+    runtime: { onMessage: { addListener() {} }, onStartup: { addListener() {} }, onInstalled: { addListener() {} } },
   };
 }
 installChromeStub();
