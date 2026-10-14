@@ -52,7 +52,8 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
     await app.close(); app = buildApp({ home, port }); await app.listen({ host: '127.0.0.1', port });
     await eventually(async () => (await callJson()).content.owner === 'second');
     await duplicate.evaluate(() => (window as any).registration.abort());
-    await eventually(async () => (await tools())?.length === 0);
+    // An empty snapshot clears the tools and the capability disappears (no phantom chip).
+    await eventually(async () => (await tools()) === undefined);
     const removed = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'removed tool' } }) });
     assert.equal(removed.status, 503);
     assert.equal((await removed.json()).content.code, 'page_unavailable');

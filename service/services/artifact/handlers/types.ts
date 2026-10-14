@@ -10,6 +10,8 @@ export interface ArtifactHandler {
   render(content: unknown, context: WebMcpRenderContext): RenderedArtifact;
   /** Present only for agent capabilities; supplies raw detail fields, never persisted derived output. */
   detail?(content: unknown): Record<string, unknown>;
+  /** An empty capability (for example a WebMCP bundle with no tools) is neither listed nor materialized. */
+  isEmpty?(content: unknown): boolean;
   /** Reserved segment outside the ordinary skill-name grammar, when necessary. */
   directoryName?: string;
 }

@@ -45,7 +45,7 @@ export class MaterializedFiles {
   }
   capability(id: string, artifact: Artifact, detailed: boolean): Record<string, unknown> | undefined {
     const handler = artifactHandlers[artifact.type];
-    if (!handler.detail) return undefined;
+    if (!handler.detail || handler.isEmpty?.(artifact.content)) return undefined;
     const rendered = this.render(id, artifact);
     return { type: artifact.type, name: artifact.name, path: this.path(id, artifact),
       ...(detailed ? handler.detail(artifact.content) : rendered.kind === 'tree' ? { header: rendered.header } : {}) };
@@ -68,9 +68,15 @@ export class MaterializedFiles {
     try {
       this.validate(id, artifacts);
       for (const artifact of artifacts) {
+        const target = this.path(id, artifact);
+        if (artifactHandlers[artifact.type].isEmpty?.(artifact.content)) {
+          // A snapshot with no tools clears the earlier skill instead of leaving stale files.
+          assertSafePath(this.home, target);
+          rmSync(target, { recursive: true, force: true });
+          continue;
+        }
         const rendered = this.render(id, artifact);
         if (rendered.kind === 'none') continue;
-        const target = this.path(id, artifact);
         assertSafeTree(this.home, target);
         mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
         if (rendered.kind === 'tree') this.replaceSkill(target, rendered.files);

@@ -69,5 +69,6 @@ export const webMcpHandler: ArtifactHandler = {
     const { files } = renderWebMcpSkill(webMcpBundle(content), context);
     return { kind: 'tree', files, header: skillData(files).header };
   },
+  isEmpty(content) { return webMcpBundle(content).tools.length === 0; },
   detail(content) { return { tools: webMcpBundle(content).tools }; },
 };
