@@ -1,0 +1,22 @@
+{
+  "name": "rook-opencode",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit --allowJs --checkJs --module nodenext --target esnext --skipLibCheck --allowImportingTsExtensions index.js"
+  },
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@opencode/plugin": "2.0.29"
+  },
+  "private": true,
+  "exports": {
+    ".": "./index.js"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.8.2"
+  }
+}

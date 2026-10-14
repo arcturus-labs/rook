@@ -1,0 +1,109 @@
+[
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "Recovering that fixture \u2014 verifying if it's still active."
+      },
+      {
+        "type": "toolCall",
+        "id": "call_01a13c239c677518809316d7b6db1c41",
+        "name": "bash",
+        "arguments": {
+          "command": "ROOK_BASE_URL=http://127.0.0.1:17961; curl --silent --show-error --include --max-time 10 \"$ROOK_BASE_URL/rook/environments\"",
+          "i": "Listing active environments to check presence"
+        },
+        "partialArgs": "{\"command\":\"ROOK_BASE_URL=http://127.0.0.1:17961; curl --silent --show-error --include --max-time 10 \\\"$ROOK_BASE_URL/rook/environments\\\"\",\"i\":\"Listing active environments to check presence\"}",
+        "streamIndex": 0,
+        "intent": "Listing active environments to check presence"
+      }
+    ]
+  },
+  {
+    "type": "tool_execution_start",
+    "toolCallId": "call_01a13c239c677518809316d7b6db1c41",
+    "toolName": "bash",
+    "args": {
+      "command": "ROOK_BASE_URL=http://127.0.0.1:17961; curl --silent --show-error --include --max-time 10 \"$ROOK_BASE_URL/rook/environments\""
+    },
+    "intent": "Listing active environments to check presence"
+  },
+  {
+    "type": "tool_execution_end",
+    "toolCallId": "call_01a13c239c677518809316d7b6db1c41",
+    "toolName": "bash",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "HTTP/1.1 200 OK\nx-request-id: req-2\ncontent-type: application/json; charset=utf-8\ncontent-length: 2\nDate: Wed, 14 Oct 2026 20:38:49 GMT\nConnection: keep-alive\nKeep-Alive: timeout=72\n\n{}"
+        }
+      ],
+      "details": {
+        "wallTimeNoticeEmitted": false,
+        "timeoutSeconds": 300,
+        "wallTimeMs": 50.146749999999884
+      }
+    },
+    "isError": false
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "Active list is empty \u2014 recovering docs via saved ID."
+      },
+      {
+        "type": "toolCall",
+        "id": "call_01a13c23a58370e9849b80ea0abee262",
+        "name": "bash",
+        "arguments": {
+          "command": "ROOK_BASE_URL=http://127.0.0.1:17961; ENVIRONMENT_ID='web:127.0.0.1:17962'; curl --silent --show-error --include --max-time 10 --get --data-urlencode \"environment_id=$ENVIRONMENT_ID\" \"$ROOK_BASE_URL/rook/environments/detail\"",
+          "i": "Recovering inactive environment documentation"
+        },
+        "partialArgs": "{\"command\":\"ROOK_BASE_URL=http://127.0.0.1:17961; ENVIRONMENT_ID='web:127.0.0.1:17962'; curl --silent --show-error --include --max-time 10 --get --data-urlencode \\\"environment_id=$ENVIRONMENT_ID\\\" \\\"$ROOK_BASE_URL/rook/environments/detail\\\"\",\"i\":\"Recovering inactive environment documentation\"}",
+        "streamIndex": 0,
+        "intent": "Recovering inactive environment documentation"
+      }
+    ]
+  },
+  {
+    "type": "tool_execution_start",
+    "toolCallId": "call_01a13c23a58370e9849b80ea0abee262",
+    "toolName": "bash",
+    "args": {
+      "command": "ROOK_BASE_URL=http://127.0.0.1:17961; ENVIRONMENT_ID='web:127.0.0.1:17962'; curl --silent --show-error --include --max-time 10 --get --data-urlencode \"environment_id=$ENVIRONMENT_ID\" \"$ROOK_BASE_URL/rook/environments/detail\""
+    },
+    "intent": "Recovering inactive environment documentation"
+  },
+  {
+    "type": "tool_execution_end",
+    "toolCallId": "call_01a13c23a58370e9849b80ea0abee262",
+    "toolName": "bash",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "HTTP/1.1 200 OK\nx-request-id: req-3\ncontent-type: application/json; charset=utf-8\ncontent-length: 548\nDate: Wed, 14 Oct 2026 20:38:52 GMT\nConnection: keep-alive\nKeep-Alive: timeout=72\n\n{\"environment_id\":\"web:127.0.0.1:17962\",\"capabilities\":[{\"type\":\"llms_txt\",\"name\":\"llms.txt\",\"path\":\"/private<QA>/rook/capabilities/web%3A127%2E0%2E0%2E1%3A17962/llms.txt\",\"text\":\"# Fixture API\\n\\nVersion: v9.3.1-quokka\\n\\nGET /api/quokka-status returns the fictional quokka status. This endpoint is documentation only.\\n\\nWebMCP tools: query_fixture, set_status, fail_deliberately (and dynamic_echo when its toggle is enabled).\\n\"}],\"reminders\":[],\"metadata\":{\"url\":\"http://127.0.0.1:17962\",\"title\":\"Fixture API documentation\"}}"
+        }
+      ],
+      "details": {
+        "wallTimeNoticeEmitted": false,
+        "timeoutSeconds": 300,
+        "wallTimeMs": 37.48912500000006
+      }
+    },
+    "isError": false
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "No longer active \u2014 active list is `{}`.\n\nRecovered via detail for `web:127.0.0.1:17962` (saved/inactive):\n- Version `v9.3.1-quokka`\n- Endpoint `GET /api/quokka-status`\n"
+      }
+    ]
+  }
+]
