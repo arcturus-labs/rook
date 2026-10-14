@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: blocked
 board_order: 340
 created: 2026-10-14
 touched: 2026-10-14
@@ -20,6 +20,12 @@ Planning: [brainstorm](../WIP/omp-opencode-plugins-1/brainstorm.md) · [todos](.
 - Async serial workflow `aed0fbd1-e014-45cf-a608-75f81896731a`; OMP worker key `omp-implementation`, then OpenCode worker key `opencode-implementation` only after committed clean OMP live-QA handoff. Fresh contexts, `openai-codex/gpt-6.1-sol:low`, one writer at a time.
 - Worktree `.worktrees/omp-opencode-plugins-1`, branch `omp-opencode-plugins-1`, initial base `4a05e2d292e49fe140fb7dd3bfb233076b325e9e`.
 - Codex and Claude predecessors merged/archived/cleaned. Parent owns final validation, merge, archive and worktree/branch cleanup.
+
+## Current state
+
+OMP implementation and actual fixture/resume/compaction/outage proof passed (`d9a2843`). OpenCode v2 implementation/native-loader/type/component checks are committed (`a6a4c65`), but **live acceptance is blocked**: existing Anthropic/OpenAI/Google host credentials failed three bounded attempts before model execution. No credential repair or further sweep authorized; safe details in [OpenCode QA](../WIP/omp-opencode-plugins-1/opencode-qa-evidence.md).
+
+Parent review requested isolated temp homes for OpenCode component tests; retained worker follow-up `fa1f8e1c-166f-469c-8769-d7edd3a1ef91` is fixing that before integration. Remaining live QA requires working authentication in the actual OpenCode host. OMP proof does not discharge OpenCode acceptance.
 
 ## Acceptance
 
