@@ -2,7 +2,7 @@
 
 Official task: `TASKS/KANBAN/webmcp-1.md`
 Planning directory: `TASKS/WIP/webmcp-1/`
-Worker/session: `worker`, section 1 committed; revived for bounded section-2 backend dispatch
+Worker/session: `worker`, section 1 committed; revived through sections 2–5 (committed) and now sections 6–7 (validation/QA + documentation).
 Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-1` (orchestrator-provisioned; verified)
 Branch: `webmcp-1` (verified)
 Base commit: `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`; worktree initially clean
@@ -65,17 +65,17 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 
 ### 6. Validation and requested product QA
 
-- [ ] Run service tests/typecheck/build (Node >=24), Chrome observer tests/typecheck/build per package scripts, fixture tests/build, client typecheck/build and relevant Playwright regressions. Record commands/results.
-- [ ] Run independently verified real Chrome → observer → Rook → Pi QA with isolated ROOK_HOME/nonproduction port and a dedicated browser profile. No manual seeding for the core proof; no Playwright-based tool execution path.
-- [ ] Show John the raw bundle and generated skill transformation. Have real Pi discover the environment, read the generated skill, query the fixture and visibly mutate its UI through Rook; retain actual call/result evidence.
-- [ ] Demonstrate error results, dynamic registration/removal, duplicate-owner handoff, service restart/reconnect, and saved skill availability with page closed. Verify successful-call presence refresh and failed-call non-refresh.
-- [ ] Show reachable public WebMCP demo sites, starting with https://agentcathq.github.io/webmcp-react/playground/ and another verified current example if available. Record exact URLs/support; public-site availability is exploratory, not the deterministic pass/fail gate.
-- [ ] Stop only owned QA processes and retain privacy-safe evidence. Never use normal ~/.rook or port 7665 for demos/seeding.
+- [x] Run service tests/typecheck/build (Node >=24), Chrome observer tests/typecheck/build per package scripts, fixture tests/build, client typecheck/build and relevant Playwright regressions. Record commands/results. ~ Re-run fresh after a machine sleep: service 51/51 + typecheck/build, observer 32/32 + typecheck/build, fixture 2/2 + build, client typecheck/build, Playwright 16/16, Pi plugin 1/1. See [qa-walkthrough.md](./qa-walkthrough.md).
+- [x] Run independently verified real Chrome → observer → Rook → Pi QA with isolated ROOK_HOME/nonproduction port and a dedicated browser profile. No manual seeding for the core proof; no Playwright-based tool execution path. ~ Verified; evidence in [evidence/](./evidence/) and [images/](./images/).
+- [x] Show John the raw bundle and generated skill transformation. Have real Pi discover the environment, read the generated skill, query the fixture and visibly mutate its UI through Rook; retain actual call/result evidence. ~ [pi-tool-transcript.json](./evidence/pi-tool-transcript.json), [pi-final.md](./evidence/pi-final.md), [generated-SKILL.md](./evidence/generated-SKILL.md).
+- [x] Demonstrate error results, dynamic registration/removal, duplicate-owner handoff, service restart/reconnect, and saved skill availability with page closed. Verify successful-call presence refresh and failed-call non-refresh. ~ [recovery.json](./evidence/recovery.json) asserts each.
+- [x] Show reachable public WebMCP demo sites, starting with https://agentcathq.github.io/webmcp-react/playground/ and another verified current example if available. Record exact URLs/support; public-site availability is exploratory, not the deterministic pass/fail gate. ~ Playground + Chrome Labs PizzaMaker; [public-sites.json](./evidence/public-sites.json).
+- [x] Stop only owned QA processes and retain privacy-safe evidence. Never use normal ~/.rook or port 7665 for demos/seeding. ~ Owned Chrome/service/fixture stopped; isolated home/ports only.
 
 ### 7. Documentation and integration
 
-- [ ] Update PRODUCT/ and ARCHITECTURE/ with implemented bundle, POST/PUT, materialization, connection ownership, transport, lifecycle, and failure semantics; keep durable docs free of TASKS links.
-- [ ] Update fixture/observer/setup documentation and Demo — 1 with validated commands, browser prerequisites, walkthrough, limitations, and diagnostics. Do not describe proposed APIs as tested behavior.
+- [x] Update PRODUCT/ and ARCHITECTURE/ with implemented bundle, POST/PUT, materialization, connection ownership, transport, lifecycle, and failure semantics; keep durable docs free of TASKS links. ~ `PRODUCT/environments.md`, `ARCHITECTURE/environment-service.md`, `external-observers.md`, `rook-client.md`.
+- [x] Update fixture/observer/setup documentation and Demo — 1 with validated commands, browser prerequisites, walkthrough, limitations, and diagnostics. Do not describe proposed APIs as tested behavior. ~ `dev/fixture-site/README.md`, `observers/chrome/README.md`, `service/tests/fixtures/webmcp/README.md`, `TASKS/KANBAN/demo-1.md`, plus [qa-walkthrough.md](./qa-walkthrough.md).
 - [ ] Sync current main, resolve conflicts, and repeat relevant validation.
 - [ ] Record outcome and evidence in main; update shared task state/artifacts.
 - [ ] Merge locally when ready.
@@ -137,3 +137,11 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 - Validation on Node `v26.4.0`: service **51/51** tests plus typecheck/build; observer npm ci/typecheck/build plus **32/32** tests. Initial type errors were corrected. Initial observer E2E failed waiting for serviceworker because fresh worktree had no `dist/`; building fixed it. Native test's initial TSX `__name` injection issue was corrected by registering fixture site code as an untransformed page script.
 - Evidence is in `service/tests/webmcp-transport.test.ts` and `observers/chrome/tests/webmcp-{owner,page,transport}.test.ts`. All test services use temporary homes and ephemeral/nonproduction ports and clean up their owned processes.
 - Sections 6–7 remain unchecked: this is not the requested real Chrome/Pi product walkthrough, public-site QA, durable documentation update, or integration. Independent review remains required before acceptance/integration.
+
+## Sections 6–7 milestone
+
+- Revived at clean `webmcp-1` commit `a6b4690` after the prior worker hit a usage limit post-QA; the fallback worker re-verified the worktree/branch/base and found the uncommitted sections 6–7 work (durable docs, `evidence/`, `images/`). The operator machine had slept mid-run, so all owned Chrome/service/fixture processes were stopped and every validation command re-run fresh rather than trusting interrupted-run logs.
+- Kept the inherited durable-doc, client accordion-styling, and renderer/fixture contract-text edits (they match the committed sections 4–5 semantics). No implementation rework was required. Re-ran: service 51/51 + typecheck/build, observer 32/32 + typecheck/build, fixture 2/2 + build, client typecheck/build, `scripts/qa.sh` Playwright 16/16, Pi plugin 1/1.
+- Real Chrome → observer → Rook → Pi QA is fully evidenced: raw bundle and generated skill transformation, Pi discovery plus `query_fixture`/`set_status` invocation with visible UI mutation, deliberate error with presence non-refresh, dynamic registration/removal, duplicate-owner handoff, presence expiry/reactivation, service-restart reconnect, and page-closed `page_unavailable` with saved skills intact. See [qa-walkthrough.md](./qa-walkthrough.md), [evidence/](./evidence/), [images/](./images/).
+- Public demo sites verified native: `agentcathq.github.io/webmcp-react/playground/` (WebMCP Wordle) and `googlechromelabs.github.io/webmcp-tools/demos/pizza-maker/` (Chrome Labs). Both were re-confirmed reachable (HTTP 200) after the sleep; the fixture remains the deterministic gate.
+- Durable docs updated without TASKS links; Demo — 1 rewritten to the validated WebMCP scenario. The `sync main / record in main / merge / cleanup` steps remain parent-owned and are intentionally left unchecked.

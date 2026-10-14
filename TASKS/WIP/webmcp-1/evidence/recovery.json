@@ -1,0 +1,138 @@
+{
+  "beforeFailure": {
+    "last_activation_requested_at": 1791942746603,
+    "activation_session_count": 5
+  },
+  "deliberate": {
+    "isError": true,
+    "content": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Deliberate failure requested by the agent."
+        }
+      ],
+      "isError": true,
+      "structuredContent": {
+        "reason": "deliberate"
+      }
+    }
+  },
+  "afterFailure": {
+    "last_activation_requested_at": 1791942746603,
+    "activation_session_count": 5
+  },
+  "dynamicPresent": {
+    "isError": false,
+    "content": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Echo: dynamic registration proof"
+        }
+      ],
+      "structuredContent": {
+        "echoed": "dynamic registration proof"
+      }
+    }
+  },
+  "dynamicRemoved": {
+    "isError": true,
+    "content": {
+      "code": "tool_unavailable",
+      "message": "The tool is no longer registered in the owner document."
+    }
+  },
+  "firstOwner": {
+    "isError": false,
+    "content": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Status changed from \"idle\" to \"Original owner still receives calls\"."
+        }
+      ],
+      "structuredContent": {
+        "previous": "idle",
+        "current": "Original owner still receives calls",
+        "color": "#1a7f37"
+      }
+    }
+  },
+  "transfer": {
+    "isError": false,
+    "content": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Status changed from \"idle\" to \"Duplicate inherited ownership\"."
+        }
+      ],
+      "structuredContent": {
+        "previous": "idle",
+        "current": "Duplicate inherited ownership",
+        "color": "#1a7f37"
+      }
+    }
+  },
+  "expired": {},
+  "beforeSuccess": {
+    "last_activation_requested_at": 1791942777639,
+    "activation_session_count": 6
+  },
+  "reactivation": {
+    "isError": false,
+    "content": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Found 1 item(s) matching \"quokka\"."
+        }
+      ],
+      "structuredContent": {
+        "query": "quokka",
+        "total": 1,
+        "items": [
+          {
+            "id": "q-001",
+            "name": "Quokka",
+            "category": "marsupial"
+          }
+        ]
+      }
+    }
+  },
+  "afterSuccess": {
+    "last_activation_requested_at": 1791942794735,
+    "activation_session_count": 7
+  },
+  "restartActive": {},
+  "restartCall": {
+    "isError": false,
+    "content": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Status changed from \"Duplicate inherited ownership\" to \"Recovered after service restart\"."
+        }
+      ],
+      "structuredContent": {
+        "previous": "Duplicate inherited ownership",
+        "current": "Recovered after service restart",
+        "color": "#1a7f37"
+      }
+    }
+  },
+  "closed": {
+    "isError": true,
+    "content": {
+      "code": "page_unavailable",
+      "message": "No live owner page connection. Saved capabilities do not imply a page is available."
+    }
+  },
+  "savedTools": [
+    "fail_deliberately",
+    "query_fixture",
+    "set_status"
+  ]
+}
