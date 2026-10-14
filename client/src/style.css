@@ -55,6 +55,11 @@
      side panel (~360px). Only the embedding width changes; no route, API, or
      rendering logic differs. Rows wrap instead of clipping, artifact tables
      stack their columns, and long IDs/paths ellipsize with full text on hover. */
+  /* Embed cleanup (?embed=panel): hide the redundant brand header and tighten
+     the top spacing. Attribute selectors keep the standalone client identical
+     even at matching widths. */
+  body[data-embed="panel"] .site { display: none; }
+  body[data-embed="panel"] main { padding-top: 6px; }
   @media (max-width: 560px) {
     main { padding: 10px 12px 32px; }
     .site { padding: 8px 12px; }

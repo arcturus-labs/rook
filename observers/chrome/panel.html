@@ -3,7 +3,6 @@
 <style>
   body { margin:0; font:14px/1.45 ui-sans-serif,system-ui,sans-serif; background:#faf9fc; color:#2f263b; -webkit-font-smoothing:antialiased; }
   .tabs { display:flex; gap:2px; align-items:center; padding:8px 10px 0; background:#f7f5ff; border-bottom:1px solid #e6e3ee; }
-  .tabs .logo { width:20px; height:20px; display:block; margin:0 6px 6px 2px; }
   .tabs button { appearance:none; border:1px solid transparent; border-bottom:0; background:transparent; border-radius:8px 8px 0 0; padding:8px 14px; font:600 13px/1.2 ui-sans-serif,system-ui,sans-serif; color:#6b6478; cursor:pointer; }
   .tabs button[aria-selected="true"] { background:#faf9fc; color:#2f263b; border-color:#e6e3ee; }
   .tabs button:focus-visible,.offline a:focus-visible,.offline button:focus-visible { outline:2px solid #8b5cf6; outline-offset:2px; }
@@ -19,7 +18,6 @@
   .offline [role="status"] { font-size:12.5px; color:#6b6478; }
 </style>
 <div class="tabs" role="tablist" aria-label="Rook panel views">
-  <img class="logo" src="icons/rook-logo-purple.svg" alt="">
   <button type="button" role="tab" id="tab-environments" aria-controls="frame-environments" aria-selected="true">Environments</button>
   <button type="button" role="tab" id="tab-settings" aria-controls="frame-settings" aria-selected="false">Observer settings</button>
 </div>
@@ -30,6 +28,6 @@
     <div class="row"><button type="button" id="offline-retry">Retry connection</button><a href="options.html" target="_blank" rel="noopener">Open settings in a tab</a></div>
   </div>
   <iframe id="frame-environments" role="tabpanel" aria-labelledby="tab-environments" title="Rook environments" src="about:blank"></iframe>
-  <iframe id="frame-settings" role="tabpanel" aria-labelledby="tab-settings" title="Rook observer settings" src="options.html" hidden></iframe>
+  <iframe id="frame-settings" role="tabpanel" aria-labelledby="tab-settings" title="Rook observer settings" src="options.html?embed=panel" hidden></iframe>
 </main>
 <script type="module" src="dist/panel.js"></script></html>

@@ -23,7 +23,7 @@ Requirements: [`TASKS/KANBAN/chrome-side-panel-1.md`](../../KANBAN/chrome-side-p
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator reviewed existing client, extension, observer README, options page and Playwright coverage.
 - [ ] Create TASKS/WIP/chrome-side-panel-1/brainstorm.md and TASKS/WIP/chrome-side-panel-1/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ Brainstorming explicitly skipped by user; this detailed execution document is the agreed plan.
 - [x] Review all TASKS/WIP/chrome-side-panel-1 documents (worker).
-- [ ] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator).
+- [x] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator). ~ Wrap-up verified the provisioning: branch `chrome-side-panel-1` at base `85314b1` in `.worktrees/chrome-side-panel-1`, planning documents present, no worktree created.
 - [x] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).
 - [x] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
 
@@ -66,6 +66,16 @@ Requirements: [`TASKS/KANBAN/chrome-side-panel-1.md`](../../KANBAN/chrome-side-p
 - [ ] Record outcome and evidence in main; update shared task state/artifacts.
 - [ ] Merge locally when ready.
 - [ ] Clean up worktree.
+
+## Wrap-up record (chrome-side-panel-1)
+
+Wrap-up launch inspected the operator's six uncommitted files (`show-me` scripted-Chromium guidance, client embed flag/style, options and panel embed flag, panel logo removal) and kept them all. One edit was objectively broken and fixed minimally: the embed flag in `observers/chrome/options.html` came from an inline script, which the MV3 extension CSP (`script-src 'self'`) blocks, so the settings tab kept its duplicate brand header. The flag now comes from `dist/options.js` (built from `src/options.ts`), the module the page already loads, and panel QA asserts the embedded header hidden plus the standalone header kept. Panel evidence: the settings tab renders without the duplicate header and the panel console reports no CSP violation.
+
+Repeated validation on Node 26.4.0: `observers/chrome` typecheck, build and 25/25 tests; `client` typecheck and build; `scripts/qa.sh` 12/12 (isolated temporary home and port); `observers/chrome/tests/panel-qa.ts` against `ROOK_HOME=/tmp/rook-panel-wrapup-home ROOK_PORT=17841` with the fixture site. Never `~/.rook` or port 7665.
+
+Known drift for the evidence artifact: the four screenshots and the header wording in `qa-walkthrough.md` predate the operator's de-branding edit and this fix, so `images/01-environments.png` still shows the tab-bar logo and `images/03-settings.png` still shows the settings brand header; that prose and those images should be regenerated from a fresh panel QA run before showing John.
+
+Still open and intentionally untouched by wrap-up (no merge, push, or cleanup): showing John the live panel, syncing main, recording the outcome in main, merging locally, and worktree cleanup.
 
 ## Dispatch prerequisites and residual risks
 

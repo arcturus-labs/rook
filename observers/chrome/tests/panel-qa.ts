@@ -126,6 +126,10 @@ try {
   const settings = panel.frameLocator('#frame-settings');
   await settings.locator('input[name="servicePort"]').waitFor();
   assert.equal(await settings.locator('input[name="servicePort"]').inputValue(), String(port));
+  // Embed cleanup: the panel hides the duplicated brand header while the
+  // standalone page keeps it. The flag must come from dist/options.js; an
+  // inline script is blocked by the MV3 extension CSP (script-src 'self').
+  assert.equal(await settings.locator('.site').isVisible(), false, 'embedded settings hides the duplicated brand header');
   await settings.locator('input[name="observerReactivatePeriodSeconds"]').fill('0');
   await settings.locator('#settings').evaluate(form => form.dispatchEvent(new Event('submit', { cancelable: true })));
   await assert.match(await settings.getByRole('alert').innerText(), /whole number/i);
@@ -137,6 +141,7 @@ try {
   const standalone = await browser.newPage();
   await standalone.goto(new URL('/options.html', worker.url()).href);
   await standalone.locator('input[name="servicePort"]').waitFor();
+  assert.equal(await standalone.locator('.site').isVisible(), true, 'standalone options keeps the brand header');
   await standalone.close();
 
   // Offline: with the panel context offline, the Environments tab surfaces the

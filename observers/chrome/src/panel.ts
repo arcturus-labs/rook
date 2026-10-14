@@ -50,7 +50,9 @@ document.querySelector('.tabs')!.addEventListener('keydown', event => {
 });
 
 function clientUrl(config: Settings): string {
-  return `http://127.0.0.1:${config.servicePort}/rook/client/`;
+  // ?embed=panel hides the redundant Rook brand header; the native side
+  // panel already shows the extension icon and product name.
+  return `http://127.0.0.1:${config.servicePort}/rook/client/?embed=panel`;
 }
 
 async function currentSettings(): Promise<Settings> {
