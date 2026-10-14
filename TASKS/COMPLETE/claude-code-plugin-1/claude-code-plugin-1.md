@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 330
 created: 2026-10-14
 touched: 2026-10-14
@@ -13,7 +13,11 @@ Implement the current Pi Rook capability set as a native Claude Code plugin: sha
 
 Operator waived brainstorming and authorized autonomous planning, implementation, real-agent fixture QA, local merge and cleanup. Second serial task; starts only after Codex task lands and is cleaned up. No remote publication.
 
-Planning: [brainstorm](../WIP/claude-code-plugin-1/brainstorm.md) · [todos](../WIP/claude-code-plugin-1/todos.md).
+Planning: [brainstorm](brainstorm.md) · [todos](todos.md).
+
+Result: [outcome](outcome.md) · [live QA evidence](qa-evidence.md).
+
+Merged as `01e9d2c`; parent inspected adapter and evidence, reran Claude/Codex tests (6/6) on main and Pi loader (1/1) on task checkout. Clean merged worktree/branch removed; no worktree-local processes remained.
 
 ## Dispatch
 

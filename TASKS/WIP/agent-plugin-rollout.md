@@ -4,7 +4,7 @@ Operator authorization (2026-10-14): skip interactive brainstorming; orchestrato
 
 Order:
 1. codex-plugin-1 — DONE: merged 191c47f, archived COMPLETE/codex-plugin-1, worktree/branch removed. CLI live proof passed; desktop local Codex supported but unverified; host cross-event duplicate context documented.
-2. claude-code-plugin-1 — Claude Code native plugin.
+2. claude-code-plugin-1 — DONE: merged 01e9d2c, archived COMPLETE/claude-code-plugin-1, worktree/branch removed. Real Claude fixture/resume/native compact/outage proof passed; clear component-tested, model summary fidelity not guaranteed.
 3. omp-opencode-plugins-1 — OMP then OpenCode v2 native adapter slices.
 
 All cards and task brainstorm/todos are committed before dispatch. Parent provisions each worktree from clean committed main only after the preceding task completes and its owned worktree/branch/processes are removed. Workers verify branch/path, implement and validate in assigned worktrees, produce outcome/live-QA evidence and commit. Parent reviews actual diff and evidence, runs relevant checks, merges locally, archives flat to COMPLETE, cleans and dispatches next without asking for a new approval. Concrete failed QA must be fixed or recorded blocked, not claimed successful. Preserve unrelated discovery-gate task/worktree (manual QA pending).

@@ -24,9 +24,9 @@ Worker/base: official card at dispatch.
 - [x] Stop only owned QA resources, clean temporary homes/profiles; record live-QA gaps honestly.
 - [x] Run plugin unit/type/runtime checks, affected shared/Pi/Codex regression checks and service checks if touched; update plugin architecture with actual contract.
 - [x] Self-review, sync current main, resolve conflicts and rerun affected checks; commit outcome.md, QA evidence and implementation.
-- [ ] Parent independently checks result, merges locally, archives task/card flat and marks done; no remote push or human QA wait.
-- [ ] Parent verifies merged clean branch, removes task worktree/branch and owned leftovers, commits bookkeeping; then dispatches OMP/OpenCode.
+- [x] Parent independently checks result, merges locally, archives task/card flat and marks done; no remote push or human QA wait. ~ Merge 01e9d2c; Claude/Codex tests 6/6 rerun on main, Pi loader 1/1 on task checkout; adapter and actual QA evidence reviewed.
+- [x] Parent verifies merged clean branch, removes task worktree/branch and owned leftovers, commits bookkeeping; then dispatches OMP/OpenCode. ~ Merged clean branch, no worktree-local processes; checkout/branch removed.
 
 ## Blockers
 
-None. Actual Claude startup/resume/explicit compaction, observed-fixture learning, inactive recovery and outage QA passed. Supervisor authorized exactly one disposable normal-home session record for lifecycle QA; removed afterward. Clear path remains component-tested; summary fidelity and desktop/IDE support are not guaranteed. See qa-evidence.md and outcome.md. Parent review/integration/archive/checkout cleanup remain pending.
+None. Actual Claude startup/resume/explicit compaction, observed-fixture learning, inactive recovery and outage QA passed. Supervisor authorized exactly one disposable normal-home session record for lifecycle QA; removed afterward. Clear path remains component-tested; summary fidelity and desktop/IDE support are not guaranteed. See qa-evidence.md and outcome.md. Parent review/integration/archive/checkout cleanup completed; see archived card for record.
