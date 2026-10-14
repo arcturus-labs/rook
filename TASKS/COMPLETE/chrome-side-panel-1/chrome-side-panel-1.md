@@ -38,20 +38,20 @@ Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse
 
 ## Agreed plan (brainstorming skipped by user)
 
-Planning directory: [TASKS/WIP/chrome-side-panel-1/](../WIP/chrome-side-panel-1/): [execution plan](../WIP/chrome-side-panel-1/todos.md). No brainstorm document for this task.
+Archived planning directory (`TASKS/COMPLETE/chrome-side-panel-1/`): [execution plan](todos.md), [QA walkthrough](qa-walkthrough.md), [outcome](outcome.md). No brainstorm document for this task.
 
 The existing Rook client is reused directly, not forked or reimplemented; panel-specific work stays in the embedding shell and narrow layout. Toolbar click opens the native side panel beside the page in the same window. Observers settings remain usable offline and existing standalone entry points stay available. Coordinate overlapping WebMCP observer/client writes before browser/transport changes.
 
 ## Acceptance criteria
 
 - [x] Clicking the toolbar icon summons the panel alongside the current page, in the same window. ~ `chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })` asserted in the worker and in real-Chromium panel QA; the Click affordance itself is a Chrome UI behavior, documented in `observers/chrome/README.md`.
-- [x] The panel exposes both the Rook client and observer settings without requiring a separate tab. ~ `panel.html` tab shell hosting the unchanged client and the reused options page; [QA walkthrough](WIP/chrome-side-panel-1/qa-walkthrough.md) steps 1 and 3.
+- [x] The panel exposes both the Rook client and observer settings without requiring a separate tab. ~ `panel.html` tab shell hosting the unchanged client and the reused options page; [QA walkthrough](qa-walkthrough.md) steps 1 and 3.
 - [x] Environment/capability inspection remains usable at panel widths. ~ The ~360px narrow rules in the shared `client/src/style.css`; panel QA asserts no horizontal overflow at 360px and captures it (walkthrough step 2).
 - [x] Settings remain usable offline; client outage and recovery states are clear. ~ Outage card with retry, offline-editable settings, and probe-based recovery; panel QA saves settings offline and recovers through **Retry connection** (walkthrough step 4).
 - [x] Panel interactions do not break existing page observation or WebMCP behavior. ~ Panel QA reports a fixture hierarchy end to end with the panel open (twice) and shows the WebMCP owner bundle; observer 32/32, service 52/52, Playwright 16/16 on the synced branch.
-- [x] Setup, supported Chrome requirements and a reproducible real-browser walkthrough are documented. ~ `observers/chrome/README.md`, `ARCHITECTURE/external-observers.md`, [QA walkthrough](WIP/chrome-side-panel-1/qa-walkthrough.md).
+- [x] Setup, supported Chrome requirements and a reproducible real-browser walkthrough are documented. ~ `observers/chrome/README.md`, `ARCHITECTURE/external-observers.md`, [QA walkthrough](qa-walkthrough.md).
 
 ## Related work
 
-- [WebMCP — 1](../COMPLETE/webmcp-1/webmcp-1.md): coordinate observer/client integration; avoid concurrent overlapping implementation.
-- [Demo — 1](demo-1.md): the panel can make environment discovery and agent actions easier to demonstrate.
+- [WebMCP — 1](../webmcp-1/webmcp-1.md): coordinate observer/client integration; avoid concurrent overlapping implementation.
+- [Demo — 1](../../KANBAN/demo-1.md): the panel can make environment discovery and agent actions easier to demonstrate.

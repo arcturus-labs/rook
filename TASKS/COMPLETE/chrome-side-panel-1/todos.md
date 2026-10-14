@@ -1,13 +1,13 @@
 # Task execution: Chrome side panel — 1
 
-Official task: `TASKS/KANBAN/chrome-side-panel-1.md`
-Planning directory: `TASKS/WIP/chrome-side-panel-1/`
+Official task: `TASKS/COMPLETE/chrome-side-panel-1/chrome-side-panel-1.md`
+Archived planning directory: `TASKS/COMPLETE/chrome-side-panel-1/`
 Worker/session: chrome-side-panel-1 (several workers across the task: initial run timed out, then fallback, self-review, and de-branding wrap-up; landing run is a fresh same-role fallback after a Codex usage-limit failure before any work)
 Worktree: `.worktrees/chrome-side-panel-1`
 Branch: `chrome-side-panel-1`
 Base commit: `0b502a2d1cb266a32e66e348b77c67bb98e047b0`; synced with `main` at `b359ac0`
 
-Requirements: [`TASKS/KANBAN/chrome-side-panel-1.md`](../../KANBAN/chrome-side-panel-1.md). User explicitly skipped brainstorming and requested detailed todos plus worker start. Decisions recorded below preserve behavior; the worker must not reopen user-level planning.
+Requirements: [`chrome-side-panel-1.md`](chrome-side-panel-1.md). User explicitly skipped brainstorming and requested detailed todos plus worker start. Decisions recorded below preserve behavior; the worker must not reopen user-level planning.
 
 ## User decisions
 
@@ -82,6 +82,8 @@ Still open and intentionally untouched by wrap-up (no merge, push, or cleanup): 
 - Sync: `main` merged into `chrome-side-panel-1` as `b359ac0`. Two conflicts, both resolved by keeping both features: `observers/chrome/manifest.json` (`scripting` for WebMCP owner injection plus `sidePanel` and `side_panel.default_path`) and `ARCHITECTURE/rook-client.md` (WebMCP CORS note plus side-panel hosting sentence). Auto-merged seams reviewed: `observers/chrome/src/worker.ts`, `ARCHITECTURE/external-observers.md`, `observers/chrome/README.md`.
 - Validation on the merged branch (Node v26.4.0): service `npm ci` + 52/52 + typecheck + build; observer typecheck + build + 32/32; client typecheck + build; `scripts/qa.sh` 16/16 (`/tmp/rook-client-qa-BP87yp`); real-Chromium panel QA at `ROOK_HOME=<worktree>/.rook-panel-qa ROOK_PORT=55966` with the observer fixture on `127.0.0.1:55974` (7 environments observed).
 - Evidence: the four walkthrough images were recaptured from that panel QA run; the QA home is runtime data and was deleted after harvesting, never committed.
+- Merge: `chrome-side-panel-1` merged into local `main` as `4679a578d221741cc98ca58eb32b864da0134756` with `--no-ff`; no remote push. Merged `main` re-validated: service 52/52 + typecheck/build, observer 32/32 + typecheck/build, client typecheck/build, Playwright 16/16 (`/tmp/rook-client-qa-OaTHy3`). The operator's uncommitted BACKLOG notes were byte-identical before and after.
+- Archive: the card, outcome, checklist, walkthrough, and `images/` moved flat into `TASKS/COMPLETE/chrome-side-panel-1/`, links repointed, and the empty `TASKS/WIP/chrome-side-panel-1/` directory removed. No live-board links needed repointing. Worktree and branch retained for the parent's cross-task audit.
 
 ## Dispatch prerequisites and residual risks
 

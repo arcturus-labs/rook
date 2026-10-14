@@ -6,7 +6,7 @@ Worker/session: `worker` slices across the task (panel shell, client reuse,
 offline settings, real-Chromium QA, de-branding wrap-up) plus this landing pass
 in the same orchestrator-provisioned worktree.
 
-Planning directory: `TASKS/WIP/chrome-side-panel-1/`:
+Archived planning directory (`TASKS/COMPLETE/chrome-side-panel-1/`):
 [execution checklist](todos.md) and [QA walkthrough](qa-walkthrough.md) with
 [images/](images/). No brainstorm document — the user skipped brainstorming and
 authorized worker start.
@@ -159,6 +159,30 @@ scripts/seed.sh
    client after `scripts/run.sh` restarts it — no extension reload.
 7. Stop only the processes you started:
    `ROOK_HOME="$PWD/.rook-panel-qa" ROOK_PORT=17811 scripts/run.sh stop`.
+
+## Landing record
+
+- `main` (WebMCP at `b2c51dd`, archive `8d2adc1`) was synced into
+  `chrome-side-panel-1` as `b359ac0`; the two conflicts and their resolutions are
+  in the sync record above.
+- The branch was merged into local `main` as merge commit
+  `4679a578d221741cc98ca58eb32b864da0134756` with `--no-ff`; nothing was pushed.
+  The operator's uncommitted `BACKLOG/GENERAL.md` and `BACKLOG/environment-service.md`
+  notes were byte-identical (sha256 compared) before and after the merge and are
+  still uncommitted.
+- Merged `main` was re-validated before archiving: service `npm test` **52/52**,
+  `npm run typecheck`, `npm run build`; observer `npm run typecheck`,
+  `npm run build`, `npm test` **32/32**; client `npm run typecheck`,
+  `npm run build`; `scripts/qa.sh` Playwright **16/16** in an isolated home
+  (`/tmp/rook-client-qa-OaTHy3`).
+- The official card, the outcome record, the execution checklist, the QA
+  walkthrough, and `images/` were archived flat into
+  `TASKS/COMPLETE/chrome-side-panel-1/`; the card's status is `done` and its
+  planning links were repointed at the archived locations. Nothing on the live
+  board referenced this card or walkthrough, so no board links needed changing.
+  The flat layout keeps the artifacts' relative links valid.
+- The worktree `.worktrees/chrome-side-panel-1` and branch `chrome-side-panel-1`
+  are intentionally retained for the parent's cross-task audit and cleanup.
 
 ## Residual risks
 
