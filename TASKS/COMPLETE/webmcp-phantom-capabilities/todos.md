@@ -1,7 +1,7 @@
 # Task execution: phantom WebMCP capabilities
 
 Official task: TASKS/KANBAN/webmcp-phantom-capabilities.md
-Planning directory: TASKS/WIP/webmcp-phantom-capabilities/
+Planning directory: TASKS/COMPLETE/webmcp-phantom-capabilities/
 Worktree: .worktrees/webmcp-phantom-capabilities (provisioned by orchestrator) / branch `webmcp-phantom-capabilities`
 Worker: native worker, `claude-bridge/claude-sonnet-5-5:low`
 
@@ -14,7 +14,7 @@ Simple checklist (operator-requested; no normal brainstorming). Check items off 
 - [x] Look at this image: [observer-screenshot.png](./observer-screenshot.png).
 - [x] Look at these environments (read-only against the production service's GET APIs, plus an isolated reproduction).
 - [x] Figure out the problem.
-- [x] Document it in `TASKS/WIP/webmcp-phantom-capabilities/findings.md` (root cause, evidence, why the other environments are correct).
+- [x] Document it in `TASKS/COMPLETE/webmcp-phantom-capabilities/findings.md` (root cause, evidence, why the other environments are correct).
 - [x] Formulate a fix and add the plan to `findings.md`.
 - [x] Write failing regression tests first, then fix it (test-driven development).
 - [x] Run observer, service and client tests, typecheck and builds that apply; rebuild any generated observer output the repo tracks.
