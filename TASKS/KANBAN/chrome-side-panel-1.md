@@ -27,6 +27,8 @@ Progress: fallback worker completed the slice on `chrome-side-panel-1` as `82a99
 
 Follow-up: worker `28acc3c9-8cdc-4ba6-9c10-eff4563b425e` (same session/model) self-reviewing every walkthrough photo, redoing captures + reworking implementation where needed, committing fixes on the branch.
 
+Wrap-up: worker `9b2427aa-ae00-4eb0-9935-804909b14da8` (deepseek-flash) committed operator's 6 direct-session edits as `0171f16` plus a minimal CSP fix (embed flag moved from blocked inline script to options.ts module; QA assertions added). All validation passing (25/25 observer, 12/12 Playwright, panel QA). Note: walkthrough images 01/03 predate the de-branding edit and need regeneration before show-John. Branch ready for sync + merge.
+
 ## Proposed approach
 
 Use Chrome's native Side Panel API rather than injecting UI into websites. Reuse the existing Rook client and observer settings, adapting their layout for narrow widths. Keep settings accessible when the local service is unavailable, with clear service status and recovery behavior. These implementation recommendations remain to be validated during planning.
