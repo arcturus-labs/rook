@@ -1,3 +1,4 @@
+import { WebMcpOwners } from './webmcp-owner.js';
 import { acceptablePageLoad, isSettingsChange, levels, observable, settingsFrom, webId, type Capability, type Settings } from './core.js';
 import { probeLevel } from './discovery.js';
 // Exported for deterministic unit tests of the probe-and-report contract.
@@ -50,7 +51,17 @@ async function observe(url: string, tab: chrome.tabs.Tab, config: Settings,
   // ancestor never blocks the leaf or another level.
   await Promise.all(hierarchy.map((level, index) => probe_and_report(level, index === hierarchy.length - 1, tab, config.servicePort, probeFn, sendFn)));
 }
+const webMcpOwners = new WebMcpOwners(async () => (await settings()).servicePort, tab => {
+  const load = tab.id === undefined ? undefined : loads.get(tab.id);
+  return !!load && load.url === tab.url && !((load.statusCode >= 200 && load.statusCode < 300) || load.statusCode === 304);
+});
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message?.type !== 'webmcp-register' && message?.type !== 'webmcp-snapshot') return;
+  void webMcpOwners.message(message, sender).then(reply, () => reply(undefined));
+  return true;
+});
 async function observeCurrentFocus() {
+  void webMcpOwners.reconcile().catch(() => log('webmcp.owner', 'unavailable'));
   const config = await settings();
   const tab = await focused();
   const url = tab?.url;
@@ -77,9 +88,11 @@ export async function scheduleAlarm(config: Settings) {
   await chrome.alarms.clear(reactivateAlarm);
   await chrome.alarms.create(reactivateAlarm, { periodInMinutes: reactivatePeriodMs(config.reactivatePeriod) / 60_000 });
 }
+chrome.permissions.onRemoved.addListener(() => { void webMcpOwners.reconcile().catch(() => {}); });
+chrome.permissions.onAdded.addListener(() => { void observeCurrentFocus(); });
 chrome.tabs.onActivated.addListener(() => { void observeCurrentFocus(); });
 chrome.webNavigation.onHistoryStateUpdated.addListener(details => { if (details.frameId === 0) void observeCurrentFocus(); });
-chrome.webRequest.onBeforeRequest.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return undefined; loads.set(details.tabId, { url: details.url, statusCode: 0 }); return undefined; },
+chrome.webRequest.onBeforeRequest.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return undefined; loads.set(details.tabId, { url: details.url, statusCode: 0 }); void webMcpOwners.reconcile().catch(() => {}); return undefined; },
   { urls: ['<all_urls>'], types: ['main_frame'] });
 chrome.webRequest.onCompleted.addListener(details => { if (details.tabId < 0 || details.frameId !== 0) return; loads.set(details.tabId, { url: details.url, statusCode: details.statusCode }); void observeCurrentFocus(); },
   { urls: ['<all_urls>'], types: ['main_frame'] }, ['responseHeaders']);
@@ -90,7 +103,7 @@ chrome.webRequest.onErrorOccurred.addListener(details => { if (details.tabId < 0
 // webRequest completion covers loads that never surface a tab update.
 // A listener throwing here would silently disable observation, so event
 // dispatch stays trivial and all fallible work happens inside observeCurrentFocus.
-chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status === 'complete' || info.url) void observeCurrentFocus(); });
+chrome.tabs.onUpdated.addListener((_id, info) => { if (info.status || info.url) void observeCurrentFocus(); });
 chrome.tabs.onRemoved.addListener(tabId => { loads.delete(tabId); void observeCurrentFocus(); });
 chrome.windows.onFocusChanged.addListener(() => { void observeCurrentFocus(); });
 chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && isSettingsChange(changes)) void (async () => { await scheduleAlarm(await settings()); await observeCurrentFocus(); })(); });

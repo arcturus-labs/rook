@@ -9,23 +9,27 @@ import { SavedArtifacts } from './services/artifact/index.js';
 import { MaterializedFiles, assertSafePath } from './services/environment/files.js';
 import { Environments } from './services/environment/index.js';
 import { InputError } from './services/environment/validation.js';
+import { WebMcpGateway } from './services/webmcp/gateway.js';
 import { environmentRoutes } from './api/environments/index.js';
+import { webMcpRoutes } from './api/webmcp/index.js';
 import { ensureSettings, projectRoot, resolveHome } from './config.js';
 
-export interface AppOptions { home: string; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
+export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
 export function buildApp(options: AppOptions) {
   const requestedHome = resolveHome(options.home);
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
   const home = realpathSync(requestedHome);
   for (const name of ['capabilities', 'reminders', 'logs', 'rook.sqlite', 'rook.sqlite-wal', 'rook.sqlite-shm']) assertSafePath(home, join(home, name));
   ensureSettings(home);
-  const files = new MaterializedFiles(home);
+  const files = new MaterializedFiles(home, `http://127.0.0.1:${options.port ?? 7665}`);
   const logging = createLogger(home, options.logLevel ?? 'info', options.stdout ?? false, options.logSize, options.logMaxFiles);
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);
   const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files);
+  const webmcp = new WebMcpGateway(environments, logging.logger);
   app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);
+  webMcpRoutes(app, webmcp, environments);
   const clientRoot = options.clientRoot ?? join(projectRoot, 'client/dist');
   if (existsSync(join(clientRoot, 'index.html'))) {
     app.register(fastifyStatic, { root: clientRoot, prefix: '/rook/client/', wildcard: false });
@@ -35,7 +39,7 @@ export function buildApp(options: AppOptions) {
       // Match the encoded URL: single segments, environment IDs, and kind-namespaced
       // artifact routes. Environment IDs themselves may contain encoded slashes.
       const path = request.raw.url?.split('?')[0];
-      if (path === '/rook/client/' || /^\/rook\/client\/environments(?:\/[^/]+(?:\/(?:skills\/[^/]+|llms\.txt|reminders\/[^/]+|metadata))?)?\/?$/.test(path ?? '')) return reply.sendFile('index.html');
+      if (path === '/rook/client/' || /^\/rook\/client\/environments(?:\/[^/]+(?:\/(?:skills\/[^/]+|webmcp|llms\.txt|reminders\/[^/]+|metadata))?)?\/?$/.test(path ?? '')) return reply.sendFile('index.html');
       return reply.callNotFound();
     });
   }
@@ -59,8 +63,10 @@ export function buildApp(options: AppOptions) {
     gcTimer.unref();
   });
   app.addHook('onReady', async () => { app.log.info({ operation: 'startup', outcome: 'success' }, 'Service ready'); });
+  app.addHook('preClose', async () => { webmcp.shutdown(); });
   app.addHook('onClose', async () => {
     clearInterval(gcTimer);
+    webmcp.shutdown();
     db.close();
     app.log.info({ operation: 'shutdown', outcome: 'success' }, 'Service stopped');
     await logging.close();

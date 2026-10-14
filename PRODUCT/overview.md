@@ -27,8 +27,8 @@ rather than queued.
 
 ## Capabilities
 
-A capability is an artifact an agent can put to work. Agent skills and `llms.txt`
-files are implemented; MCP servers, A2A agent cards, and other agent types are
+A capability is an artifact an agent can put to work. Agent skills, `llms.txt`
+files and raw WebMCP bundles with generated skills are implemented. WebMCP browser discovery and invocation remain future work. MCP servers, A2A agent cards, and other agent types are
 future examples, not current behavior. Capabilities are researched per
 environment and materialized as agent-readable files.
 

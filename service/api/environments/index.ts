@@ -17,6 +17,10 @@ export function environmentRoutes(app: FastifyInstance, environments: Environmen
     environments.activate(request.body, request.log);
     return reply.code(204).send();
   });
+  app.put('/rook/environments/activate', async (request, reply) => {
+    environments.activate(request.body, request.log, 'merge');
+    return reply.code(204).send();
+  });
   app.get('/rook/environments', async request => {
     const query = fields(request.query, ['active', 'inactive']);
     return environments.list(flag(query.active, true), flag(query.inactive, false));

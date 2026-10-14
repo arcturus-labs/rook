@@ -1,7 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import birdUrl from './assets/rook/rook-logo-purple.svg';
-import { ApiError, diagnostic, environmentDetail, listEnvironments, type EnvironmentDetail, type EnvironmentList } from './api';
+import { ApiError, diagnostic, environmentDetail, listEnvironments, type Capability, type EnvironmentDetail, type EnvironmentList } from './api';
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -54,12 +54,14 @@ function EnvironmentListPage() {
     {data && (Object.keys(data).length === 0 ? <div className="empty">No active environments</div> : <ul className="panel">{Object.entries(data).map(([id, capabilities]) => {
       const skills = capabilities.filter(c => c.type === 'skill').length;
       const texts = capabilities.filter(c => c.type === 'llms_txt').length;
+      const bundles = capabilities.filter(c => c.type === 'webmcp').length;
       return <li key={id}>
         <Link className="row env" to={environmentPath(id)}>
           <span className="name mono">{id}</span>
           <span className="chips">
             {skills > 0 && <span className="chip">agent skill · {skills}</span>}
             {texts > 0 && <span className="chip">llms.txt · {texts}</span>}
+            {bundles > 0 && <span className="chip">webmcp · {bundles}</span>}
             {capabilities.length === 0 && <span className="prov">No capabilities</span>}
           </span>
         </Link>
@@ -83,6 +85,25 @@ function useEnvironment() {
     return () => controller.abort();
   }, [id]);
   return { id, data, error };
+}
+
+// Server payloads are JSON: treat each entry as unknown at runtime so a malformed
+// or future-shaped entry degrades to a placeholder row instead of crashing the view.
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' ? value as Record<string, unknown> : null;
+}
+// Tool definitions are site-supplied display data: coerce defensively.
+function webMcpTools(capability: Capability): { name: string; description: string; inputSchema?: unknown }[] {
+  if (capability.type !== 'webmcp' || !Array.isArray(capability.tools)) return [];
+  return capability.tools.map((tool, index) => {
+    const entry = tool !== null && typeof tool === 'object' ? tool as Record<string, unknown> : null;
+    const name = entry !== null && typeof entry.name === 'string' && entry.name.trim() !== '' ? entry.name : `tool ${index + 1}`;
+    const description = entry !== null && typeof entry.description === 'string' ? entry.description : 'No description';
+    return { name, description, ...(entry !== null && 'inputSchema' in entry ? { inputSchema: entry.inputSchema } : {}) };
+  });
+}
+function artifactLabel(type: string) {
+  return type === 'skill' ? 'agent skill' : type === 'llms_txt' ? 'llms.txt' : type === 'webmcp' ? 'webmcp' : type;
 }
 
 function Crumbs({ id, leaf }: { id: string; leaf?: string }) {
@@ -120,13 +141,19 @@ function EnvironmentPage() {
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p> : <>
       <div className="section-label">Capabilities</div>
       {data.capabilities.length === 0 ? <p className="subtle">No capabilities</p> : <ul className="panel">
-        {data.capabilities.map(capability => <li key={`${capability.type}:${capability.name}`}>
-          <Link className="row artifact" to={capability.type === 'skill' ? `${environmentPath(id)}/skills/${capability.name}` : `${environmentPath(id)}/llms.txt`}>
-            <span className="type">{capability.type === 'skill' ? 'agent skill' : 'llms.txt'}</span>
-            <span className="name">{capability.name}</span>
-            <span className="prov">observer supplied</span>
-          </Link>
-        </li>)}
+        {data.capabilities.map(capability => {
+          const entry = asRecord(capability);
+          const type = typeof entry?.type === 'string' ? entry.type : 'unknown';
+          const name = typeof entry?.name === 'string' && entry.name !== '' ? entry.name as string : type;
+          const target = type === 'skill' ? `${environmentPath(id)}/skills/${name}`
+            : type === 'webmcp' ? `${environmentPath(id)}/webmcp`
+            : type === 'llms_txt' ? `${environmentPath(id)}/llms.txt`
+            : undefined;
+          const row = <><span className="type">{artifactLabel(type)}</span><span className="name">{name}</span><span className="prov">observer supplied</span></>;
+          return <li key={`${type}:${name}`}>{target
+            ? <Link className="row artifact" to={target}>{row}</Link>
+            : <span className="row artifact">{row}</span>}</li>;
+        })}
       </ul>}
       <div className="section-label">Reminders</div>
       {data.reminders.length === 0 ? <p className="subtle">No reminders</p> : <ul className="panel">
@@ -143,11 +170,33 @@ function EnvironmentPage() {
   </>;
 }
 
+function WebMcpPage() {
+  const { id, data, error } = useEnvironment();
+  const capability = data?.capabilities.find(capability => asRecord(capability)?.type === 'webmcp');
+  const tools = capability ? webMcpTools(capability) : [];
+  return <>
+    <Crumbs id={id} leaf="webmcp" />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
+      : !capability ? <Banner>WebMCP bundle not found</Banner> : <>
+        <Pathline path={capability.path} />
+        <div className="section-label">Tools</div>
+        {tools.length === 0 ? <p className="subtle">No tools</p> : <ul className="panel files">
+          {tools.map(tool => <li key={tool.name}>
+            <details>
+              <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{tool.name}</span></summary>
+              <Text className="file-text">{`${tool.description}${tool.inputSchema !== undefined ? `\n\nInput schema:\n${JSON.stringify(tool.inputSchema, null, 2)}` : ''}`}</Text>
+            </details>
+          </li>)}
+        </ul>}
+      </>}
+  </>;
+}
+
 function SkillPage() {
   const { id, data, error } = useEnvironment();
   const { skillName } = useParams();
-  const found = data?.capabilities.find(capability => capability.name === skillName);
-  const capability = found?.type === 'skill' ? found : undefined;
+  const found = data?.capabilities.find(capability => asRecord(capability)?.name === skillName);
+  const capability = asRecord(found)?.type === 'skill' ? found as Extract<Capability, { type: 'skill' }> : undefined;
   return <>
     <Crumbs id={id} leaf={skillName ?? ''} />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
@@ -165,7 +214,7 @@ function SkillPage() {
 
 function LlmsPage() {
   const { id, data, error } = useEnvironment();
-  const capability = data?.capabilities.find(capability => capability.type === 'llms_txt');
+  const capability = data?.capabilities.find(capability => asRecord(capability)?.type === 'llms_txt') as Extract<Capability, { type: 'llms_txt' }> | undefined;
   return <>
     <Crumbs id={id} leaf="llms.txt" />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
@@ -211,6 +260,7 @@ export function App() {
       <Route path="/environments" element={<EnvironmentListPage />} />
       <Route path="/environments/:id" element={<EnvironmentPage />} />
       <Route path="/environments/:id/skills/:skillName" element={<SkillPage />} />
+      <Route path="/environments/:id/webmcp" element={<WebMcpPage />} />
       <Route path="/environments/:id/llms.txt" element={<LlmsPage />} />
       <Route path="/environments/:id/reminders/:reminderName" element={<ReminderPage />} />
       <Route path="/environments/:id/metadata" element={<MetadataPage />} />

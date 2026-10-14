@@ -1,0 +1,34 @@
+{
+  "type": "webmcp",
+  "tools": [
+    {
+      "name": "set_status",
+      "description": "Change the visible status to café-ready.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "status": { "type": "string" } },
+        "required": ["status"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "find_items",
+      "description": "Find items by query; optionally limit the results.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "$ref": "#/$defs/query" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
+        },
+        "required": ["query"],
+        "$defs": { "query": { "type": "string", "minLength": 1 } },
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true },
+      "outputSchema": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    }
+  ]
+}

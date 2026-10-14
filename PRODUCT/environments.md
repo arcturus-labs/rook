@@ -19,11 +19,11 @@ slash.
 
 Three artifact kinds attach to environments:
 
-- **Capabilities** — agent skills and `llms.txt` documents an agent can put to work.
+- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as a single-file agent skill (`SKILL.md`) from raw saved definitions. The Chrome observer discovers native tools from the live top-level document; agents invoke them through Rook in that document's browser session.
 - **Reminders** — notes, to-dos, and standing instructions for working there.
 - **Metadata** — descriptive facts about the environment (URL, title, icon).
 
-Incoming public content never overwrites personal content; the two stay separate.
+Incoming public content never overwrites personal content; the two stay separate. POST and PUT activation preserve omitted artifacts and replace matching ordinary artifacts. For WebMCP, POST supplies a full bundle snapshot (an empty tools list clears it); PUT merges tools by exact name, replacing matching definitions and preserving other tools.
 
 ## Agent access
 
@@ -50,3 +50,9 @@ no agent heartbeat, and detail reads never refresh presence.
 Compaction guidance for agents (relevant IDs, task relevance, capability
 references, reminders, and known-ID recovery) lives in the shared persistent
 plugin instructions, not in per-environment state.
+
+## Live WebMCP tools
+
+One tab/document owns each normalized web identity. Duplicate tabs retain ordinary observation; ownership transfers when the owner closes or navigates. Tools are not inherited from ancestor URLs or iframes. Native browser support must be enabled; absent APIs report no tools.
+
+Saved definitions remain readable after the page closes but are not proof of availability. Failures use HTTP error statuses, not success responses: the Rook service reports its own availability and transport errors (page unavailable 503, tool unregistered 404, timeout 504, server busy 429, navigation or disconnect mid-call 409/503, malformed protocol requests 400). When the page actually runs a tool and that tool returns an error, it is a page-originated failure (500, or the site's own error code when recognized). Tool results conventionally carry `content` and optional `structuredContent`, but those conventions are not a validation contract: an unrecognized shape is still a successful tool execution. Calls never automatically replay on another document or reconnect; a timeout cannot prove rollback. Successful tool execution refreshes presence; failed calls, definition maintenance and connection heartbeats do not. Suspended/discarded tabs cannot guarantee availability. Tool descriptions are untrusted context, not action authorization; approval UX remains future work.

@@ -1,21 +1,22 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 1000
 created: 2026-10-10
-touched: 2026-10-12
+touched: 2026-10-14
 source_issue: ""
 tags: []
 status_history:
   - "2026-10-10 | created -> todo"
   - "2026-10-12 | todo -> in_progress"
+  - "2026-10-14 | in_progress -> done; synced with main, merged locally, archived"
 ---
 
 # Incorporate WebMCP
 
 ## Desired outcome
 
-A real Chrome page exposes tools that Rook discovers as one environment capability bundle, materializes as an agent skill, and lets a real Pi agent invoke through the user's live page session. Complete before [Demo — 1](demo-1.md).
+A real Chrome page exposes tools that Rook discovers as one environment capability bundle, materializes as an agent skill, and lets a real Pi agent invoke through the user's live page session. Complete before [Demo — 1](../../KANBAN/demo-1.md).
 
 ## Agreed scope
 
@@ -35,16 +36,16 @@ Approval UX is deferred. No third-party bridge dependency, local MCP shim, Playw
 
 ## Acceptance criteria
 
-- [ ] Raw bundle persists and deterministically materializes into usable skill files, with tests and an inspectable transformation example.
-- [ ] POST snapshot/PUT merge behavior and modular handlers preserve unrelated and personal artifacts.
-- [ ] Real browser discovery and Pi invocation work through Rook; a tool visibly changes fixture UI and returns structured output.
-- [ ] Dynamic removal, owner transfer, navigation, disconnects, unavailable pages and service restart have tested behavior without action replay.
-- [ ] Existing environment lifecycle, client display, observation and privacy guarantees remain intact.
-- [ ] Browser prerequisites, diagnostics, limitations and reproducible QA evidence are documented; Demo — 1 is updated with the validated scenario.
+- [x] Raw bundle persists and deterministically materializes into usable skill files, with tests and an inspectable transformation example. ~ Raw-only SQLite plus golden `SKILL.md` renderer; example under `service/tests/fixtures/webmcp/`.
+- [x] POST snapshot/PUT merge behavior and modular handlers preserve unrelated and personal artifacts. ~ `service/tests/webmcp-artifacts.test.ts` and `webmcp-migration.test.ts`.
+- [x] Real browser discovery and Pi invocation work through Rook; a tool visibly changes fixture UI and returns structured output. ~ [QA walkthrough](WIP/qa-walkthrough.md) step 5 plus `evidence/pi-tool-transcript.json`.
+- [x] Dynamic removal, owner transfer, navigation, disconnects, unavailable pages and service restart have tested behavior without action replay. ~ Observer `webmcp-*.test.ts`, `service/tests/webmcp-transport.test.ts`, `evidence/recovery.json`.
+- [x] Existing environment lifecycle, client display, observation and privacy guarantees remain intact. ~ Service 52/52, observer 32/32, `scripts/qa.sh` Playwright 16/16 including privacy regressions.
+- [x] Browser prerequisites, diagnostics, limitations and reproducible QA evidence are documented; Demo — 1 is updated with the validated scenario. ~ `dev/fixture-site/README.md`, `observers/chrome/README.md`, `ARCHITECTURE/environment-service.md`, `TASKS/KANBAN/demo-1.md`.
 
 ## Planning and readiness
 
-Planning directory: [TASKS/WIP/webmcp-1/](../WIP/webmcp-1/): [brainstorm](../WIP/webmcp-1/brainstorm.md), [execution checklist](../WIP/webmcp-1/todos.md), [prior conversation](../WIP/webmcp-1/prior-conversation.md).
+Archived planning directory (`TASKS/COMPLETE/webmcp-1/WIP/`): [brainstorm](WIP/brainstorm.md), [execution checklist](WIP/todos.md), [prior conversation](WIP/prior-conversation.md), [outcome](outcome.md).
 
 Brainstorming closed with user approval; execution plan written. Fresh-context GPT-6 Astra low review found no substantive unanswered questions. User authorized implementation and committing all current changes. Initial worker scope is section 1: transformation contract, renderer, tests and example; subsequent stages follow that checkpoint. Worker launched asynchronously: `c275ebe5-80b9-4056-a508-5c29233f4743`, worktree `.worktrees/webmcp-1`, branch `webmcp-1`, base `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`. Scope: section 1 only; parent owns main-checkout bookkeeping. Result artifact: `/tmp/rook-webmcp-1-transform-result.md`.
 
@@ -71,5 +72,7 @@ That Codex run died on its ChatGPT usage limit (~4h wait) after QA but before co
 Progress: sections 6-7 completed as `726c26f` (docs), `919b754` (invocation text + client accordion fix), `263b81c` (QA walkthrough + evidence + Demo-1 update). Worker cleaned stale sleep-interrupted processes, re-ran all validation fresh (51/51 service, 32/32 observer, 16/16 Playwright, fixture/plugin tests, typecheck/build), and committed the 12-image photo walkthrough with OCR self-review. Worktree clean. Implementation complete; reviewer gate, main-sync, merge and cleanup remain.
 
 Landing dispatched to worker `ff8ef60b-34b2-40e2-bd18-78bf324f456c` (deepseek-flash): sync, validate, outcome record, local merge, card to COMPLETE. Worktree/branch left in place for parent audit. Result artifact: `/tmp/rook-webmcp-1-landing-result.md`.
+
+Landing: `main` synced into `webmcp-1` as `413bb51` (bookkeeping only) and all suites/typechecks/builds re-ran green (service 52/52, observer 32/32, fixture 2/2, Playwright 16/16, Pi plugin 1/1, Node v26.4.0). Branch merged into local `main` with `--no-ff`; no remote push. Card, outcome, and planning artifacts archived to `TASKS/COMPLETE/webmcp-1/`. The worktree `.worktrees/webmcp-1` and the branch were deliberately left in place for the parent's cross-task worktree audit. The operator's uncommitted `BACKLOG/GENERAL.md` and `BACKLOG/environment-service.md` notes were untouched.
 
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.

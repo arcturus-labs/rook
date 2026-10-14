@@ -1,17 +1,24 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-export type ArtifactType = 'skill' | 'llms_txt' | 'reminder' | 'metadata';
+export type ArtifactType = 'skill' | 'llms_txt' | 'webmcp' | 'reminder' | 'metadata';
 export interface Artifact { type: ArtifactType; name: string; personal: boolean; content: unknown }
 
 export class ArtifactRepository {
   constructor(private db: DatabaseSync) {}
-  upsert(id: string, artifacts: Artifact[]) {
+  upsert(id: string, artifacts: Artifact[], resolve: (incoming: Artifact, previous: Artifact | undefined) => Artifact = incoming => incoming) {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.db.prepare('INSERT INTO environments(environment_id) VALUES(?) ON CONFLICT DO NOTHING').run(id);
       const insert = this.db.prepare(`INSERT INTO artifacts(environment_id,type,name,personal,content_json)
         VALUES(?,?,?,?,?) ON CONFLICT(environment_id,type,name,personal) DO UPDATE SET content_json=excluded.content_json`);
-      for (const artifact of artifacts) insert.run(id, artifact.type, artifact.name, Number(artifact.personal), JSON.stringify(artifact.content));
+      const select = this.db.prepare('SELECT content_json FROM artifacts WHERE environment_id=? AND type=? AND name=? AND personal=?');
+      for (const incoming of artifacts) {
+        const row = select.get(id, incoming.type, incoming.name, Number(incoming.personal));
+        const previous = row ? { ...incoming, content: JSON.parse(row.content_json as string) } : undefined;
+        // Resolve under the write transaction so concurrent connections cannot lose merged definitions.
+        const artifact = resolve(incoming, previous);
+        insert.run(id, artifact.type, artifact.name, Number(artifact.personal), JSON.stringify(artifact.content));
+      }
       this.db.exec('COMMIT');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }

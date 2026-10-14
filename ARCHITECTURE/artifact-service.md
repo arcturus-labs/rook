@@ -16,9 +16,11 @@ Business component in [`service/services/artifact/`](../service/services/artifac
 
 - `environments`: `environment_id` primary key plus `last_activation_requested_at` (latest successful activation-request time, NULL until first activation) and `activation_session_count` (incremented only when an activation finds the ID absent from the in-memory active set); environments can exist without artifacts.
 - `artifacts`: `environment_id`, `type`, `name`, `personal`, `content_json`; primary key `(environment_id, type, name, personal)`.
-- Artifact types: `skill`, `llms_txt`, `reminder`, `metadata`. Skills contain file maps; other types contain their text or structured metadata.
+- Artifact types: `skill`, `llms_txt`, `webmcp`, `reminder`, `metadata`. Ordinary skills contain file maps; WebMCP contains only its raw `{type, tools}` bundle, never generated skill text. Other types contain their text or structured metadata.
 - `personal` identifies user-owned/editable artifacts. Observer upserts write public rows without replacing personal artifacts.
-- Skill names come from frontmatter; llms.txt and observer reminders/metadata use fixed names.
+- Skill names come from frontmatter; llms.txt, WebMCP and observer reminders/metadata use fixed names. WebMCP is one capability per environment/provenance, not one per tool.
+- Type-specific handlers share parse, upsert and render operations; capability handlers also supply raw detail fields. Ordinary upserts replace content, while WebMCP PUT upserts merge exact tool names. Repository transactions own identity lookup/write and invoke the handler under the write lock; SQLite mechanics do not leak into handlers.
+- Schema v3 adds WebMCP through the narrow, transactional v2 upgrade described in [environment service](environment-service.md#behavior); v1/unknown versions are still rejected without automatic reset.
 
 ## Future approvals and authoring
 
