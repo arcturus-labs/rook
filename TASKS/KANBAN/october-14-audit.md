@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 300
 created: 2026-10-14
 touched: 2026-10-14
@@ -9,6 +9,7 @@ tags: []
 status_history:
   - "2026-10-14 | created -> todo"
   - "2026-10-14 | todo -> in_progress (dispatched to claude-bridge/claude-sonnet-5, run 42c86849, worktree .worktrees/october-14-audit)"
+  - "2026-10-14 | in_progress -> done; findings notes written to TASKS/WIP/october-14-audit/2026-10-14-findings.md"
 ---
 
 # October 14 audit
@@ -34,3 +35,5 @@ Brainstorming explicitly skipped for this task by operator instruction. No `todo
 ## Deliverable
 
 Findings notes in `TASKS/WIP/october-14-audit/` for operator review. The worker does not edit `PRODUCT/`, `ARCHITECTURE/`, or implementation code, and does not create new `TASKS/KANBAN/` cards — it proposes/flags; promotion happens after review.
+
+Done: [2026-10-14-findings.md](../WIP/october-14-audit/2026-10-14-findings.md).
