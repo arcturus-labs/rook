@@ -2,7 +2,7 @@
 
 Native local plugin, verified with Claude Code **2.1.299**. Supplies the canonical Rook skill and SessionStart service URL/lifecycle guidance. Uses normal host shell/file tools: no custom tools, startup network request, heartbeat, read reactivation or state pushes.
 
-## Build and temporary loading
+## Install (temporary loading)
 
 Node >=24 must be on the hook PATH. From the Rook checkout:
 
@@ -16,7 +16,26 @@ claude --plugin-dir '/absolute/new/output/rook-plugin'
 
 The destination must not exist; default is ignored `plugins/claude-code/dist`. Load the **generated directory**, not this source directory. Native default `skills/` and `hooks/hooks.json` discovery is used; declaring those again in the manifest would merge hooks and risk duplicate registration. `/rook:rook` explicitly loads the skill; otherwise Claude selects it by description.
 
-Invocation-only `--plugin-dir` neither installs a marketplace nor changes a registry. Review hook code before trusting/loading it. Managed policies, host hook permissions, filesystem access and shell/network permission still apply; the plugin does not bypass them. Stop using the flag to unload. Delete only your generated output to uninstall it. Rebuild into a new destination and start a new session after updates; no global settings changes are required.
+Invocation-only `--plugin-dir` neither installs a marketplace nor changes a registry. Review hook code before trusting/loading it. Managed policies, host hook permissions, filesystem access and shell/network permission still apply; the plugin does not bypass them. Launch with the same `ROOK_HOME`/`ROOK_PORT` configuration as your running service.
+
+## Update
+
+After updating the Rook checkout, close Claude sessions using the old generated plugin, install current service dependencies and build into a **new, nonexistent** destination:
+
+```sh
+(cd service && npm ci)
+node plugins/claude-code/build.mjs /absolute/new/output/rook-plugin-updated
+claude plugin validate --strict /absolute/new/output/rook-plugin-updated
+claude --plugin-dir '/absolute/new/output/rook-plugin-updated'
+```
+
+Review changed hooks before loading. Update any shell alias or launch command to use the new generated directory; delete only the old generated output when no session uses it. Rebuild after moving the checkout or changing shared skills/instructions/configuration source. No marketplace or global settings update is needed for this loading method.
+
+## Uninstall
+
+Close Claude sessions using Rook and launch Claude **without** its `--plugin-dir` argument. Remove that argument from any alias or launch script you added. Optionally delete only the generated output directory; keep the source checkout if other Rook plugins use it.
+
+This loading method has no persistent plugin registration to remove. It does not stop Rook or delete service settings, environments or data. Start a new conversation without the plugin; old conversations may retain already injected context.
 
 ## Configuration and lifecycle
 

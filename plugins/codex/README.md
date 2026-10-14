@@ -2,7 +2,7 @@
 
 Native Codex plugin: the canonical Rook skill, service-location guidance and shared lifecycle instructions. Tested with installed `codex-cli 0.162.1`, Node 26.4.0. Node >=24 must be on the hook process PATH.
 
-## Build and install
+## Install
 
 From this checkout:
 
@@ -27,7 +27,33 @@ scripts/run.sh stop
 
 The skill is host-discovered as `rook:rook`, remains on-demand, and uses existing shell HTTP/file reads. Ask a task such as “Check my environments and use the relevant fixture to tell me its API version and documented endpoint.” Do not supply capability paths or expected answers.
 
-Uninstall: `codex plugin remove rook@rook-local`, then `codex plugin marketplace remove rook-local`. This removes the plugin, not Rook service data. Review before changing any normal user installation.
+## Update
+
+After updating this Rook checkout, rebuild and reinstall the cached plugin. Run from the same checkout used for installation; close Codex sessions using Rook first:
+
+```sh
+(cd service && npm ci)
+# Delete only this builder's generated output, not the source or Rook data.
+rm -rf plugins/codex/dist
+node plugins/codex/build.mjs
+codex plugin remove rook@rook-local
+codex plugin add rook@rook-local
+```
+
+The existing `rook-local` marketplace still points to this output directory. Removing and adding the plugin refreshes its cached files even when the package version is unchanged. Review changed hooks in `/hooks` and start a new session. Do not edit cached/generated skill or instruction files directly.
+
+If the checkout moved, remove the plugin and old marketplace as below, then follow **Install** from the new checkout so both the marketplace path and bundled configuration location are refreshed.
+
+## Uninstall
+
+Close Codex sessions using Rook, then:
+
+```sh
+codex plugin remove rook@rook-local
+codex plugin marketplace remove rook-local
+```
+
+The first command removes the installed plugin and its cache; the second removes this local marketplace source. Optionally delete only generated `plugins/codex/dist` from the checkout. Neither action stops the Rook service or deletes its environments, settings or data. Start a new session without Rook; existing conversations can retain previously supplied context.
 
 ## Configuration and packaging
 

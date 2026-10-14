@@ -1,6 +1,10 @@
 # Rook for Oh My Pi
 
-Verified with installed OMP 18.10.4 (standalone Bun executable). Install service dependencies first: `(cd service && npm ci)`. Load this **directory**, not its index file:
+Verified with installed OMP 18.10.4 (standalone Bun executable).
+
+## Install (temporary loading)
+
+From the Rook checkout, install service dependencies: `(cd service && npm ci)`. Nothing needs building. Load this **directory**, not its index file:
 
 ```sh
 ROOK_HOME=/absolute/path/to/disposable-rook ROOK_PORT=17961 \
@@ -8,6 +12,25 @@ ROOK_HOME=/absolute/path/to/disposable-rook ROOK_PORT=17961 \
 ```
 
 Use the same isolated home/port for `scripts/run.sh` and `scripts/run.sh stop`. Never demo against normal `~/.rook` or port 7665. No normal settings or plugin registry edits are required. Native host trust/permissions remain authoritative.
+
+## Update
+
+After updating the Rook checkout:
+
+```sh
+cd /absolute/path/to/rook
+(cd service && npm ci)
+ROOK_HOME=/absolute/path/to/disposable-rook ROOK_PORT=17961 \
+  omp --no-extensions -e "$PWD/plugins/omp"
+```
+
+Close the old OMP instance and start the new one with your service's actual configuration. The adapter and canonical skill are loaded directly from the checkout, so there is no generated package or installed cache to rebuild. Restart after source/settings changes; preserve the checkout layout and skill symlink. Update any launch alias if the checkout moved.
+
+## Uninstall
+
+Close OMP instances using Rook, then launch without the `-e /absolute/path/to/rook/plugins/omp` argument. Remove that argument from any alias or launch script you created. No persistent plugin registration was made by the documented loading method; no uninstall command or cache deletion is needed.
+
+Do not delete the shared skill or service data. Unloading this adapter does not stop the service or remove environments/settings, and previously loaded context can remain in saved conversations. Use a new session to work without Rook.
 
 ## Native contract
 
