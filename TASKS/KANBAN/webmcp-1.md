@@ -60,4 +60,6 @@ Progress: client chunk completed on `webmcp-1` as `a364653` (Render WebMCP bundl
 
 Operator authorized autonomous continuation: worker `106b4494-89cf-4bfc-82d1-83d9fb7eb095` (deepseek/deepseek-v4-pro:high) running sections 3-7 with milestone commits, ending in a photo walkthrough that it must self-review (re-capture + rework as needed). Result artifact: `/tmp/rook-webmcp-1-browser-result.md`. Hard stop if real-Chrome APIs or loopback SSE fail; no silent architecture substitution.
 
+DeepSeek autonomous run timed out after landing the section-3 milestone (`dd85e4a`); partial transport work (SSE gateway, callTool route, transport tests) left uncommitted. Fallback worker `7b317300-45da-4df7-935b-8b91944353f3` (openai-codex/gpt-6-astra:low) scoped to sections 4-5 only, commit-then-stop. Result artifact: `/tmp/rook-webmcp-1-transport-result.md`.
+
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
