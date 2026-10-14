@@ -70,4 +70,6 @@ That Codex run died on its ChatGPT usage limit (~4h wait) after QA but before co
 
 Progress: sections 6-7 completed as `726c26f` (docs), `919b754` (invocation text + client accordion fix), `263b81c` (QA walkthrough + evidence + Demo-1 update). Worker cleaned stale sleep-interrupted processes, re-ran all validation fresh (51/51 service, 32/32 observer, 16/16 Playwright, fixture/plugin tests, typecheck/build), and committed the 12-image photo walkthrough with OCR self-review. Worktree clean. Implementation complete; reviewer gate, main-sync, merge and cleanup remain.
 
+Landing dispatched to worker `ff8ef60b-34b2-40e2-bd18-78bf324f456c` (deepseek-flash): sync, validate, outcome record, local merge, card to COMPLETE. Worktree/branch left in place for parent audit. Result artifact: `/tmp/rook-webmcp-1-landing-result.md`.
+
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
