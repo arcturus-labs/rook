@@ -76,10 +76,10 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 
 - [x] Update PRODUCT/ and ARCHITECTURE/ with implemented bundle, POST/PUT, materialization, connection ownership, transport, lifecycle, and failure semantics; keep durable docs free of TASKS links. ~ `PRODUCT/environments.md`, `ARCHITECTURE/environment-service.md`, `external-observers.md`, `rook-client.md`.
 - [x] Update fixture/observer/setup documentation and Demo — 1 with validated commands, browser prerequisites, walkthrough, limitations, and diagnostics. Do not describe proposed APIs as tested behavior. ~ `dev/fixture-site/README.md`, `observers/chrome/README.md`, `service/tests/fixtures/webmcp/README.md`, `TASKS/KANBAN/demo-1.md`, plus [qa-walkthrough.md](./qa-walkthrough.md).
-- [ ] Sync current main, resolve conflicts, and repeat relevant validation.
-- [ ] Record outcome and evidence in main; update shared task state/artifacts.
-- [ ] Merge locally when ready.
-- [ ] Clean up worktree.
+- [x] Sync current main, resolve conflicts, and repeat relevant validation. ~ Sync `413bb51` (bookkeeping-only, no conflicts); service 52/52, observer 32/32, fixture 2/2, Playwright 16/16, plugin 1/1, all typechecks/builds pass on Node v26.4.0.
+- [x] Record outcome and evidence in main; update shared task state/artifacts. ~ [outcome.md](./outcome.md); card acceptance criteria checked and status set to done.
+- [x] Merge locally when ready. ~ Merged `webmcp-1` into local `main` with `--no-ff`; service tests and typecheck re-ran green on `main`. No remote push.
+- [ ] Clean up worktree. ~ Deliberately deferred to the parent: `.worktrees/webmcp-1` and branch `webmcp-1` are retained for the cross-task worktree audit.
 
 ## Demo acceptance gates (John's personal walkthrough)
 
