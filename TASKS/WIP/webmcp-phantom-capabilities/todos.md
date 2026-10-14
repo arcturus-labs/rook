@@ -1,0 +1,26 @@
+# Task execution: phantom WebMCP capabilities
+
+Official task: TASKS/KANBAN/webmcp-phantom-capabilities.md
+Planning directory: TASKS/WIP/webmcp-phantom-capabilities/
+Worktree: .worktrees/webmcp-phantom-capabilities (provisioned by orchestrator) / branch `webmcp-phantom-capabilities`
+Worker: native worker, `claude-bridge/claude-sonnet-5-5:low`
+
+Simple checklist (operator-requested; no normal brainstorming). Check items off with a short note after ` ~ `.
+
+## Checklist
+
+- [ ] Verify assigned worktree/branch/clean state; read AGENTS.md, the task card and brainstorm.md.
+- [ ] Look into this problem.
+- [ ] Look at this image: [observer-screenshot.png](./observer-screenshot.png).
+- [ ] Look at these environments (read-only against the production service's GET APIs, plus an isolated reproduction).
+- [ ] Figure out the problem.
+- [ ] Document it in `TASKS/WIP/webmcp-phantom-capabilities/findings.md` (root cause, evidence, why the other environments are correct).
+- [ ] Formulate a fix and add the plan to `findings.md`.
+- [ ] Write failing regression tests first, then fix it (test-driven development).
+- [ ] Run observer, service and client tests, typecheck and builds that apply; rebuild any generated observer output the repo tracks.
+- [ ] Sync current main, rerun affected checks, write `outcome.md` (cause, fix, evidence, how to verify in the real panel, any cleanup of already-saved phantom capabilities), and commit.
+- [ ] Parent reviews, merges locally, archives the card and WIP flat into `TASKS/COMPLETE/webmcp-phantom-capabilities/`, and removes the worktree/branch.
+
+## Blockers
+
+Record only genuine blockers (for example needing a product decision) and contact the supervisor.
