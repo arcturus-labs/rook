@@ -28,10 +28,12 @@ Chrome's WebMCP support is an Origin Trial; the flag is required for local devel
 
 | Tool | Shape | Purpose |
 | --- | --- | --- |
-| `query_fixture` | required `query` (string), optional `limit` (number) | Read-only catalog query; returns structured `{items, total}`. |
-| `set_status` | required `status` (string), optional `color` (string) | Mutates the visible status banner (agent-directed UI change). |
-| `fail_deliberately` | no input | Returns a structured `isError: true` result; proves error-as-result. |
-| `dynamic_echo` | required `text` (string) | Registered only while the dynamic-tool toggle is on; unchecking removes it. |
+| `query_fixture` | required `query` (string), optional `limit` (number) | Read-only catalog query; returns text `content` plus `structuredContent` `{query, total, items}`. |
+| `set_status` | required `status` (string), optional `color` (string) | Mutates the visible status banner (agent-directed UI change); returns text `content` plus `structuredContent` `{previous, current, color}`. |
+| `fail_deliberately` | no input | Returns a structured `isError: true` result with text `content` and `structuredContent` (`{reason}`; no `code`, hence HTTP 500 on invocation); proves error-as-result. |
+| `dynamic_echo` | required `text` (string) | Registered only while the dynamic-tool toggle is on; unchecking removes it. Returns text `content` plus `structuredContent` `{echoed}`. |
+
+Result shapes follow WebMCP's rough `content`/`structuredContent` conventions; Rook treats a result whose shape it cannot recognize as an error as a successful execution, not a transport failure.
 
 | Route | Response / use |
 |---|---|

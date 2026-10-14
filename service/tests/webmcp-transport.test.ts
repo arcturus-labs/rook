@@ -117,15 +117,26 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
       assert.equal((await post('/result', { ...result, document_token: 'wrong' })).status, 409);
       assert.equal((await post('/result', result)).status, 204);
       assert.equal((await post('/result', result)).status, 409);
-      return (await pending).json();
+      const response = await pending;
+      return { status: response.status, body: await response.json() };
     }
-    assert.equal((await call(JSON.stringify({ secret }))).isError, false);
+    const ok = await call(JSON.stringify({ secret }));
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.isError, false);
     assert.equal(state().count, 1);
     const first = state().time;
-    assert.equal((await call('{"isError":true}')).isError, true); assert.equal(state().time, first);
+    const failed = await call('{"isError":true}');
+    assert.equal(failed.status, 500);
+    assert.equal(failed.body.isError, true);
+    assert.equal(failed.body.content.code, 'tool_error');
+    assert.equal(failed.body.content.httpStatus, 500);
+    assert.equal(failed.body.content.retryable, false);
+    assert.equal(state().time, first);
     await new Promise(resolve => setTimeout(resolve, 2100));
     assert.deepEqual(await (await fetch(base.replace('/webmcp', '/environments'))).json(), {});
-    assert.equal((await call('1')).isError, false); assert.equal(state().count, 2);
+    const revived = await call('1');
+    assert.equal(revived.status, 200);
+    assert.equal(revived.body.isError, false); assert.equal(state().count, 2);
     assert.equal((await post('/tools', { ...snapshot, tools: [] }, 'PUT')).status, 204);
     db.close();
     await reader.cancel(); reader = undefined;
@@ -135,6 +146,50 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
     assert.equal(logs.includes(secret), false);
     removeTestHome(home);
   }
+});
+test('mapped call-tool statuses: server transport 503/404, page execution 500, malformed 400', async () => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-webmcp-status-')));
+  const app = buildApp({ home, port: 17665, logLevel: 'silent' });
+  await app.listen({ port: 0, host: '127.0.0.1' });
+  const address = app.server.address() as { port: number };
+  const base = `http://127.0.0.1:${address.port}/rook/webmcp`;
+  const id = 'web:fixture.test/page';
+  const post = (path: string, body: object) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  try {
+    const closed = await (await post('/call-tool', { environment_id: id, tool_name: 'echo', args: {} })).json();
+    assert.equal(closed.content.code, 'page_unavailable');
+    assert.equal(closed.content.httpStatus, 503);
+    assert.equal(closed.content.retryable, true);
+    const bad = await app.inject({ method: 'POST', url: '/rook/webmcp/call-tool', headers: { origin: 'https://evil.test' }, payload: { environment_id: id, tool_name: 'echo', args: {} } });
+    assert.equal(bad.statusCode, 403);
+    const malformed = await fetch(base + '/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id }) });
+    assert.equal(malformed.status, 400);
+    const first = await (await post('/register', { environment_id: id })).json();
+    const token = first.document_token;
+    const events = await fetch(`${base}/events?environment_id=${encodeURIComponent(id)}&document_token=${token}`);
+    const reader = events.body!.getReader();
+    let buffer = '';
+    const dispatchCall = async () => {
+      while (true) {
+        const match = buffer.match(/event: call\ndata: ([^\n]+)\n\n/);
+        if (match) { buffer = buffer.slice(buffer.indexOf(match[0]) + match[0].length); return JSON.parse(match[1]!); }
+        const { value, done } = await reader.read(); if (done) throw new Error('SSE ended'); buffer += new TextDecoder().decode(value);
+      }
+    };
+    while (true) {
+      const { value, done } = await reader.read(); if (done) throw new Error('SSE ended'); buffer += new TextDecoder().decode(value);
+      if (buffer.includes('event: ready')) break;
+    }
+    const missing = post('/call-tool', { environment_id: id, tool_name: 'gone', args: {} });
+    const gone = await Promise.race([dispatchCall(), new Promise<never>((_, reject) => setTimeout(() => reject(new Error('call was not dispatched')), 5000))]);
+    assert.equal((await fetch(base + '/result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call_id: gone.call_id, document_token: token, result: { ok: false, error: { code: 'tool_unavailable', message: 'no such tool' } } }) })).status, 204);
+    const absent = await Promise.race([missing, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('missing call did not settle')), 5000))]);
+    assert.equal(absent.status, 404);
+    const absentBody = await absent.json();
+    assert.equal(absentBody.content.code, 'tool_unavailable');
+    assert.equal(absentBody.content.retryable, false);
+    await reader.cancel();
+  } finally { await app.close(); removeTestHome(home); }
 });
 test('registration capacity and dispatch backpressure bound resources and release capacity', async () => {
   const { gateway, id, sink, refreshed } = fixture();

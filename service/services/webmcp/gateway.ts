@@ -4,6 +4,85 @@ import type { Environments } from '../environment/index.js';
 
 export type WebMcpErrorCode = 'page_unavailable' | 'tool_unavailable' | 'invalid_input' | 'tool_error' | 'navigation' | 'timeout' | 'disconnect' | 'busy';
 export interface WebMcpToolResult { isError: boolean; content: unknown }
+/** HTTP response for the agent-facing call-tool route. Success is 200; Rook-
+ *  or page-originated failures use error statuses from the saved brainstorming
+ *  reference (mcp-http-error-mapping.md), keeping a structured error body. */
+export interface WebMcpCallResponse { status: number; body: WebMcpToolResult }
+const ERROR_HTTP: Record<WebMcpErrorCode, { status: number; retryable: boolean }> = {
+  page_unavailable: { status: 503, retryable: true },
+  tool_unavailable: { status: 404, retryable: false },
+  invalid_input: { status: 422, retryable: false },
+  tool_error: { status: 500, retryable: false },
+  navigation: { status: 409, retryable: true },
+  timeout: { status: 504, retryable: true },
+  disconnect: { status: 503, retryable: true },
+  busy: { status: 429, retryable: true },
+};
+const SITE_ERROR_HTTP: Record<string, { status: number; retryable: boolean }> = {
+  INVALID_ARGUMENT: { status: 400, retryable: false },
+  UNAUTHENTICATED: { status: 401, retryable: true },
+  PERMISSION_DENIED: { status: 403, retryable: false },
+  NOT_FOUND: { status: 404, retryable: false },
+  METHOD_NOT_ALLOWED: { status: 405, retryable: false },
+  CONFLICT: { status: 409, retryable: true },
+  PRECONDITION_FAILED: { status: 412, retryable: true },
+  UNPROCESSABLE_ENTITY: { status: 422, retryable: true },
+  RATE_LIMITED: { status: 429, retryable: true },
+  CANCELLED: { status: 499, retryable: false },
+  INTERNAL_ERROR: { status: 500, retryable: false },
+  NOT_IMPLEMENTED: { status: 501, retryable: false },
+  BAD_GATEWAY: { status: 502, retryable: true },
+  UNAVAILABLE: { status: 503, retryable: true },
+  TIMEOUT: { status: 504, retryable: true },
+};
+function firstText(value: unknown): string | undefined {
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      if (entry !== null && typeof entry === 'object') {
+        const text = (entry as Record<string, unknown>).text;
+        if (typeof text === 'string' && text) return text;
+      }
+    }
+  }
+  return undefined;
+}
+/** Map a structured call result to an HTTP status plus the structured body.
+ *  Keep transport errors distinguishable from a tool that ran and failed:
+ *  Rook reports its own `code`, page-executed failures keep the site payload. */
+export function callToolResponse(result: WebMcpToolResult): WebMcpCallResponse {
+  if (!result.isError) return { status: 200, body: result };
+  const content = result.content;
+  if (content !== null && typeof content === 'object' && !Array.isArray(content)) {
+    const record = content as Record<string, unknown>;
+    if (typeof record.code === 'string' && typeof record.message === 'string' && record.code in ERROR_HTTP) {
+      const mapping = ERROR_HTTP[record.code as WebMcpErrorCode];
+      return { status: mapping.status, body: { isError: true, content: { code: record.code, message: record.message, httpStatus: mapping.status, retryable: mapping.retryable } } };
+    }
+    const structured = record.structuredContent !== null && typeof record.structuredContent === 'object' && !Array.isArray(record.structuredContent)
+      ? record.structuredContent as Record<string, unknown> : undefined;
+    const siteCode = typeof structured?.code === 'string' ? structured.code
+      : typeof record.code === 'string' ? record.code : undefined;
+    const siteText = firstText(record.content) ?? (typeof record.message === 'string' ? record.message : undefined)
+      ?? (typeof structured?.message === 'string' ? structured.message : undefined);
+    const exact = siteCode !== undefined ? SITE_ERROR_HTTP[siteCode] ?? SITE_ERROR_HTTP[siteCode.toUpperCase()] : undefined;
+    const mapping = exact ?? { status: 500, retryable: false };
+    return {
+      status: mapping.status,
+      body: {
+        isError: true,
+        content: {
+          code: siteCode ?? 'tool_error',
+          message: siteText ?? 'The page tool returned an error.',
+          httpStatus: mapping.status,
+          retryable: mapping.retryable,
+          pageContent: record.content,
+          structuredContent: structured,
+        },
+      },
+    };
+  }
+  return { status: 500, body: { isError: true, content: { code: 'tool_error', message: 'The page tool returned an error.', httpStatus: 500, retryable: false } } };
+}
 export type PendingExecution = { ok: true; value: string } | { ok: false; error: { code: WebMcpErrorCode; message: string } };
 export interface SseSink { write(chunk: string): boolean; end(): void; on(event: 'close', listener: () => void): void }
 interface Owner { token: string; sink?: SseSink; timer: ReturnType<typeof setTimeout> }

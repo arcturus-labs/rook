@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { Environments } from '../../services/environment/index.js';
 import { InputError, environmentId, keys, object, text } from '../../services/environment/validation.js';
 import { WEBMCP_CALL_TOOL_PATH } from '../../services/artifact/webmcp.js';
-import { WebMcpGateway, WEBMCP_EVENTS_PATH, WEBMCP_RESULT_PATH, WEBMCP_TOOLS_PATH, type PendingExecution, type SseSink, type WebMcpErrorCode } from '../../services/webmcp/gateway.js';
+import { WebMcpGateway, callToolResponse, WEBMCP_EVENTS_PATH, WEBMCP_RESULT_PATH, WEBMCP_TOOLS_PATH, type PendingExecution, type SseSink, type WebMcpErrorCode } from '../../services/webmcp/gateway.js';
 
 // Only the token-protected page transport is cross-origin. Registration is an
 // extension/background operation; invocation is local-agent-only, not a web API.
@@ -126,13 +126,14 @@ export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway, envir
   });
 
   // Agent-facing invocation. Malformed protocol requests are HTTP validation
-  // errors; page/tool/transport failures are structured tool results (HTTP 200).
-  app.post(WEBMCP_CALL_TOOL_PATH, async request => {
+  // errors; call outcomes use HTTP statuses with structured error bodies.
+  app.post(WEBMCP_CALL_TOOL_PATH, async (request, reply) => {
     const body = fields(request.body, ['environment_id', 'tool_name', 'args']);
     const id = environmentId(body.environment_id);
     const name = toolName(body.tool_name);
     const args = body.args === undefined ? {} : body.args;
     if (!object(args)) throw new InputError('args must be an object');
-    return gateway.callTool(id, name, args);
+    const response = callToolResponse(await gateway.callTool(id, name, args));
+    return reply.code(response.status).send(response.body);
   });
 }

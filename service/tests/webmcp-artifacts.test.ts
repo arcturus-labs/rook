@@ -21,20 +21,18 @@ function fixture(t: TestContext) {
   return { home, app, send, detail };
 }
 
-test('webmcp raw bundle persists while generated files/list/detail use configured origin and collision-safe roots', async t => {
+test('webmcp raw bundle persists while generated files/list/detail use configured origin', async t => {
   const { home, app, send, detail } = fixture(t);
   const raw = bundle(tool('query'), tool('update'));
-  assert.equal((await send('POST', { capabilities: [raw, skill('webmcp'), skill('other')] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [raw, skill('other')] })).statusCode, 204);
   const result = await detail();
   const web = result.capabilities.find((c: any) => c.type === 'webmcp');
-  const ordinary = result.capabilities.find((c: any) => c.type === 'skill' && c.name === 'webmcp');
   assert.deepEqual(web.tools, raw.tools);
   assert.equal(web.name, 'webmcp');
   assert.equal(web.files, undefined);
-  assert.notEqual(web.path, ordinary.path);
-  assert.equal(readFileSync(join(ordinary.path, 'SKILL.md'), 'utf8'), skill('webmcp').files['SKILL.md']);
   assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /127\.0\.0\.1:17665\/rook\/webmcp\/call-tool/);
-  assert.deepEqual(JSON.parse(readFileSync(join(web.path, 'references/tool-1.json'), 'utf8')), raw.tools[0]);
+  assert.ok(!existsSync(join(web.path, 'references')));
+  assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /### `query`/);
   const listing = (await app.inject('/rook/environments')).json()[id].find((c: any) => c.type === 'webmcp');
   assert.equal(listing.path, web.path);
   assert.match(listing.header, /name: "webmcp"/);
@@ -69,7 +67,7 @@ test('PUT merges exact tool names but replaces complete matching definitions; PO
   result = await detail();
   const web = result.capabilities.find((c: any) => c.type === 'webmcp');
   assert.deepEqual(web.tools, [tool('b')]);
-  assert.equal(existsSync(join(web.path, 'references/tool-2.json')), false);
+  assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
   assert.equal(result.capabilities.length, 4);
   assert.equal((await send('POST', { capabilities: [bundle()], metadata: {} })).statusCode, 204);
   assert.deepEqual((await detail()).metadata, {});
@@ -80,16 +78,16 @@ test('PUT merges exact tool names but replaces complete matching definitions; PO
 
 test('public POST/PUT preserve personal artifacts and restart retains raw definitions/files without presence', async t => {
   const { home, app, send, detail } = fixture(t);
-  await send('POST', { capabilities: [bundle(tool('public')), skill('webmcp')] });
+  await send('POST', { capabilities: [bundle(tool('public')), skill('companion')] });
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
   const insert = db.prepare('INSERT INTO artifacts(environment_id,type,name,personal,content_json) VALUES(?,?,?,?,?)');
   insert.run(id, 'webmcp', 'webmcp', 1, JSON.stringify(bundle(tool('private'))));
-  insert.run(id, 'skill', 'webmcp', 1, JSON.stringify(skill('webmcp', 'Personal').files));
+  insert.run(id, 'skill', 'companion', 1, JSON.stringify(skill('companion', 'Personal').files));
   insert.run(id, 'llms_txt', 'llms.txt', 1, JSON.stringify('Personal llms.txt'));
   insert.run(id, 'reminder', 'AGENTS.md', 1, JSON.stringify('Personal reminder'));
   insert.run(id, 'metadata', 'metadata', 1, JSON.stringify({ private: true }));
   db.close();
-  for (const method of ['POST', 'PUT'] as const) assert.equal((await send(method, { capabilities: [bundle(tool('public', method)), skill('webmcp', method), { type: 'llms_txt', text: method }], reminders: method, metadata: { method } })).statusCode, 204);
+  for (const method of ['POST', 'PUT'] as const) assert.equal((await send(method, { capabilities: [bundle(tool('public', method)), skill('companion', method), { type: 'llms_txt', text: method }], reminders: method, metadata: { method } })).statusCode, 204);
   const before = await detail();
   const web = before.capabilities.filter((c: any) => c.type === 'webmcp');
   assert.equal(new Set(web.map((c: any) => c.path)).size, 2);
@@ -187,7 +185,7 @@ test('generated tree failures retain last-good files and presence bookkeeping, p
   assert.ok((await app.inject('/rook/environments')).json()[id]);
   rmSync(join(web.path, 'unsafe'));
   assert.equal((await send('PUT', {})).statusCode, 204);
-  assert.equal(existsSync(join(web.path, 'references/tool-2.json')), false);
+  assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
   assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /changed/);
   assert.ok(!readdirSync(join(web.path, '..')).some(name => name.startsWith('.rook-')));
 });
@@ -223,11 +221,10 @@ test('failed generated-tree promotion restores the old complete tree and removes
   } finally { mocked.mock.restore(); syncBuiltinESMExports(); }
   assert.equal(failed, true);
   assert.equal(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), oldSkill);
-  assert.equal(existsSync(join(web.path, 'references/tool-2.json')), true);
+  assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
   assert.deepEqual(db.prepare('SELECT * FROM environments').get(), before);
   assert.ok(!readdirSync(join(web.path, '..')).some(name => name.startsWith('.rook-')));
   assert.equal((await send('PUT', {})).statusCode, 204);
-  assert.equal(existsSync(join(web.path, 'references/tool-2.json')), false);
 });
 
 test('failed inactive materialization and failed bookkeeping do not advertise new active presence', async t => {

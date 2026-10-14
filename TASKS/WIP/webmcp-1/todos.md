@@ -81,6 +81,28 @@ Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement a
 - [ ] Merge locally when ready.
 - [ ] Clean up worktree.
 
+## Demo acceptance gates (John's personal walkthrough)
+
+Not implementation work: four things John verifies by hand before Demo — 1 is ready. Each maps to committed evidence plus a live isolated run (service `17685`, fixture `17686`, own Chromium profile under `.rook-demo/showme/`).
+
+- [ ] **Understand the demo WebMCP input** — what the observer captures and persists: tool `name`/`description`/`title`, `inputSchema` (properties + `required`), `annotations` (`readOnlyHint`/`consequentialHint`/`untrustedContentHint`), and `origin`. Read `dev/fixture-site/README.md` (the four-tool table), the committed raw example `TASKS/WIP/webmcp-1/evidence/observed-bundle.json`, and the live `GET /rook/environments/detail?environment_id=web:127.0.0.1:17686` `webmcp.tools` array.
+- [ ] **Understand the generated skill and the conversion** — raw bundle → deterministic `SKILL.md`: YAML frontmatter, the invocation contract, per-tool JSON identity blocks, and the exact per-tool `curl … /rook/webmcp/call-tool` heredoc templates. Read the committed `TASKS/WIP/webmcp-1/evidence/generated-SKILL.md`, the inspectable golden `service/tests/fixtures/webmcp/generated/SKILL.md` (+ `references/`), and the renderer `service/services/artifact/webmcp.ts`. Confirm no generated text is stored in SQLite (only raw `{type, tools}`).
+- [ ] **Call the API endpoints directly in curl and understand each** — `POST`/`PUT /rook/environments/activate` (snapshot vs tool-name merge), `GET /rook/environments` (active list), `GET /rook/environments/detail` (raw tools + generated path), and `POST /rook/webmcp/call-tool` (`isError` result semantics, success refreshes presence). Worked examples in `ARCHITECTURE/environment-service.md` and the live commands used in this worktree's show-me run.
+- [ ] **See it working inside a Rook-equipped agent** — a real Pi session (`pi -e plugins/pi`, same `ROOK_HOME`/port) discovers the environment, reads the generated `SKILL.md` + input schemas, then calls `query_fixture` and `set_status` so the page visibly changes. Committed transcript: `TASKS/WIP/webmcp-1/evidence/pi-tool-transcript.json` and `pi-final.md`; walkthrough `TASKS/WIP/webmcp-1/qa-walkthrough.md`.
+- [ ] **Inspect the stub-site manifested skill** — read [`manifested-skill.md`](./manifested-skill.md), the exact `capabilities/<encoded-id>/webmcp/SKILL.md` rendering produced from the stub-site bundle. Confirm how WebMCP content becomes agent skill text: full inline definitions, tool-named sections, and `environment_id` → `tool_name` → `args` request fields.
+
+## Renderer and error-mapping revisions (John's follow-up decisions)
+
+These supersede the earlier "errors are HTTP 200 results" and "per-tool reference files" decisions. Reference: [mcp-http-error-mapping.md](./mcp-http-error-mapping.md) (brainstorming guidance, not a hard spec).
+
+- [x] **Single-file generated skill** — the renderer emits only `SKILL.md` (no `references/` directory, no per-tool JSON, no separate input/output schema files). All known WebMCP information for each tool (full definition, `inputSchema`, `annotations`, `origin`, `title`, `description`) is inlined in `SKILL.md`. Golden `SKILL.md` rewritten from the renderer byte-for-byte; `references/` deleted; renderer/artifacts tests updated. ~ service 52/52.
+- [x] **Drop the dot-prefix directory** — materializes at `capabilities/<encoded-id>/webmcp/SKILL.md` (and `.../personal/webmcp/SKILL.md`), not `.webmcp`. Accepted collision risk with an ordinary skill named `webmcp` is tested as shared-directory behavior; docs updated (`ARCHITECTURE/environment-service.md`). ~ service 52/52.
+- [x] **Tool-name sections** — sections use the exact tool name (``### `find_items` ``), never `Tool N`. Newline-flattened headings; exact names preserved in JSON and curl templates. ~ service 52/52.
+- [x] **Consistent argument order** — every invocation template uses `environment_id` → `tool_name` → `args`, asserted by executing the emitted `curl` heredoc bodies. ~ service 52/52.
+- [x] **Adopt HTTP statuses instead of 200-for-everything** — `callToolResponse` maps outcomes; `POST /rook/webmcp/call-tool` returns the mapped status with a structured `{isError, code, message, httpStatus, retryable}` body. ~ service 52/52.
+- [x] **Map server-originated errors** — Rook's own failures: unknown `environment_id`→404, `page_unavailable`→503 (retryable), `timeout`→504, `busy`→429, `navigation`/`disconnect`→409/503, malformed protocol→400, forged/duplicate results→403/409. `tool_unavailable` is page-reported (see next) →404. Real-HTTP status test added. ~ service 52/52.
+- [x] **Map page-originated tool errors** — when the page actually runs a tool and returns `isError:true`, the mapping uses the site `structuredContent.code` (mapped case-insensitively through the taxonomy) with a `tool_error`→500 fallback that keeps the full page payload under `pageContent`. Unrecognized `content`/`structuredContent` shapes are still successful executions only at the convention-detection layer; only a detected error is mapped. New dedicated observer HTTP checks assert 404/503 for deregistered/closed states; fixture QA README records the fixture's rough `content`/`structuredContent` shapes. ~ service 52/52 + observer 32/32.
+
 ## Dispatch prerequisites and residual risks
 
 - User authorized committing all current planning and the inspected show-me skill before dispatch. Fresh-context GPT-6 Astra low review found no substantive unanswered questions; browser feasibility remains a gate.

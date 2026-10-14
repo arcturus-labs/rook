@@ -42,19 +42,26 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
       return (await response.json()).capabilities.find((c: any) => c.type === 'webmcp')?.tools;
     };
     await eventually(async () => (await tools())?.some((t: any) => t.name === 'set_label'));
-    const call = async () => (await (await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'changed through Rook' } }) })).json());
-    assert.deepEqual(await call(), { isError: false, content: { owner: 'first', value: 'changed through Rook' } });
+    const callJson = async () => (await (await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'changed through Rook' } }) })).json());
+    assert.deepEqual(await callJson(), { isError: false, content: { owner: 'first', value: 'changed through Rook' } });
     assert.equal(await page.title(), 'changed through Rook');
     const duplicate = await browser.newPage(); await duplicate.goto(url + '?duplicate=1'); await install(duplicate, 'second');
-    await duplicate.bringToFront(); assert.equal((await call()).content.owner, 'first');
+    await duplicate.bringToFront(); assert.equal((await callJson()).content.owner, 'first');
     await page.close();
-    await eventually(async () => (await call()).content.owner === 'second');
+    await eventually(async () => (await callJson()).content.owner === 'second');
     await app.close(); app = buildApp({ home, port }); await app.listen({ host: '127.0.0.1', port });
-    await eventually(async () => (await call()).content.owner === 'second');
+    await eventually(async () => (await callJson()).content.owner === 'second');
     await duplicate.evaluate(() => (window as any).registration.abort());
     await eventually(async () => (await tools())?.length === 0);
-    assert.equal((await call()).content.code, 'tool_unavailable');
-    await duplicate.close(); await eventually(async () => (await call()).content.code === 'page_unavailable');
+    const removed = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'removed tool' } }) });
+    assert.equal(removed.status, 404);
+    assert.equal((await removed.json()).content.code, 'tool_unavailable');
+    await duplicate.close();
+    await eventually(async () => {
+      const response = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'closed page' } }) });
+      assert.equal(response.status, 503);
+      return (await response.json()).content.code === 'page_unavailable';
+    });
   } finally {
     await browser?.close(); await app.close(); await site.close(); removeTestHome(home); await rm(profile, { recursive: true, force: true });
   }

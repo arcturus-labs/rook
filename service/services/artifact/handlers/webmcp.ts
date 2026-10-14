@@ -56,7 +56,7 @@ export function webMcpBundle(value: unknown): WebMcpBundle {
 }
 
 export const webMcpHandler: ArtifactHandler = {
-  directoryName: '.webmcp',
+  directoryName: 'webmcp',
   parse(value) { return { type: 'webmcp', name: 'webmcp', personal: false, content: webMcpBundle(value) }; },
   upsert(incoming, previous, mode) {
     if (mode === 'replace' || !previous) return incoming;

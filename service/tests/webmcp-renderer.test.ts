@@ -52,13 +52,12 @@ test('webmcp renderer matches readable golden files and existing skill validatio
 
 test('webmcp renderer preserves complete schemas, local references and descriptive fields', () => {
   const { files } = renderWebMcpSkill(bundle, context);
+  assert.deepEqual(Object.keys(files), ['SKILL.md']);
   const sorted = [...bundle.tools].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-  for (const [index, definition] of sorted.entries()) {
-    assert.deepEqual(JSON.parse(files[`references/tool-${index + 1}.json`]!), definition);
-    assert.deepEqual(JSON.parse(files[`references/tool-${index + 1}.input-schema.json`]!), definition.inputSchema);
-  }
-  assert.match(files['references/tool-1.input-schema.json']!, /"\$ref": "#\/\$defs\/query"/);
-  for (const match of files['SKILL.md']!.matchAll(/\]\((references\/[^)]+)\)/g)) assert.ok(files[match[1]!]);
+  const fences = [...files['SKILL.md']!.matchAll(/```json\n([\s\S]*?)\n```/g)].map(match => JSON.parse(match[1]!));
+  assert.deepEqual(new Map(fences.map((definition: any) => [definition.name, definition])), new Map(sorted.map(definition => [definition.name, definition])));
+  assert.match(files['SKILL.md']!, /"\$ref": "#\/\$defs\/query"/);
+  assert.ok(!/\]\(references\/[^)]+\)/.test(files['SKILL.md']!));
 });
 
 test('webmcp renderer is independent of tool/object-key order and does not mutate input', () => {
@@ -85,9 +84,9 @@ test('webmcp renderer handles empty bundles, removed tools and changed definitio
   changed.tools[0]!.description = 'Changed description';
   changed.tools[0]!.inputSchema = { type: 'object', required: ['new_argument'] };
   const output = renderWebMcpSkill(changed, context);
-  assert.equal(Object.keys(output.files).length, 3);
+  assert.deepEqual(Object.keys(output.files), ['SKILL.md']);
   assert.match(output.files['SKILL.md']!, /Changed description/);
-  assert.deepEqual(JSON.parse(output.files['references/tool-1.input-schema.json']!), changed.tools[0]!.inputSchema);
+  assert.match(output.files['SKILL.md']!, /new_argument/);
   assert.notDeepEqual(output, renderWebMcpSkill(bundle, context));
 });
 
@@ -100,27 +99,30 @@ test('webmcp renderer keeps environment/tool identity exact and shell, YAML and 
   assert.deepEqual(parsed.errors, []);
   assert.deepEqual(parsed.warnings, []);
   assert.equal(parsed.toJS().description, `Use the live page WebMCP tools for ${unsafe}.`);
-  assert.deepEqual(JSON.parse(files['references/tool-1.json']!), definition);
+  assert.match(files['SKILL.md']!, /"annotations":/);
   const snippets = commands(files['SKILL.md']!);
   assert.equal(snippets.length, 1);
   const request = captureCurl(snippets[0]!);
   assert.deepEqual(JSON.parse(request.body), { environment_id: unsafe, tool_name: unsafe, args: {} });
+  assert.deepEqual(Object.keys(JSON.parse(request.body)), ['environment_id', 'tool_name', 'args']);
   assert.deepEqual(request.args, ['--silent', '--show-error', '--fail-with-body', '--request', 'POST', 'http://127.0.0.1:17665/rook/webmcp/call-tool', '--header', 'Content-Type: application/json', '--data-binary', '@-']);
   // Site data cannot produce a new Markdown heading, fence, HTML block or heredoc terminator.
   assert.ok(!files['SKILL.md']!.includes('\n<script>'));
   assert.equal(files['SKILL.md']!.split('\nROOK_WEBMCP_REQUEST\n').length, 2);
 });
 
-test('webmcp renderer uses collision-free bounded paths rather than site-provided names', () => {
+test('webmcp renderer emits a single SKILL.md with tool-name sections and ordered request fields', () => {
   const names = ['a', 'A', 'é', 'e\u0301', '../SKILL.md', 'SKILL.md', '__proto__', 'references/tool-1.json', 'x'.repeat(1000), 'a\\b', '/root'];
   const { files } = renderWebMcpSkill({ type: 'webmcp', tools: names.map(tool) }, context);
-  const paths = Object.keys(files);
-  assert.equal(paths.length, 1 + 2 * names.length);
-  assert.equal(new Set(paths.map(path => path.normalize('NFC').toLowerCase())).size, paths.length);
-  assert.ok(paths.every(path => path === 'SKILL.md' || /^references\/tool-\d+(\.input-schema)?\.json$/.test(path)));
+  assert.deepEqual(Object.keys(files), ['SKILL.md']);
+  assert.match(files['SKILL.md']!, /### `a`/);
+  assert.ok(!/### Tool \d+/.test(files['SKILL.md']!));
+  assert.ok(!/\]\(references\//.test(files['SKILL.md']!));
   skillData(files);
-  const actual = Object.entries(files).filter(([path]) => /^references\/tool-\d+\.json$/.test(path)).map(([, value]) => JSON.parse(value).name);
-  assert.deepEqual(new Set(actual), new Set(names));
+  const bodies = commands(files['SKILL.md']!).map(command => JSON.parse(captureCurl(command).body));
+  assert.equal(bodies.length, names.length);
+  for (const body of bodies) assert.deepEqual(Object.keys(body), ['environment_id', 'tool_name', 'args']);
+  assert.deepEqual(new Set(bodies.map(body => body.tool_name)), new Set(names));
   assert.throws(() => renderWebMcpSkill({ type: 'webmcp', tools: [tool('same'), tool('same')] }, context), /Duplicate WebMCP tool name/);
 });
 
@@ -140,9 +142,13 @@ test('webmcp renderer preserves absent/boolean schemas, external refs and array 
     { name: 'external', description: 'External reference', inputSchema: { $ref: 'https://example.invalid/schema', examples: ['second', 'first'] } },
   ];
   const { files } = renderWebMcpSkill({ type: 'webmcp', tools }, context);
-  assert.equal(files['references/tool-1.input-schema.json'], undefined);
-  assert.match(files['SKILL.md']!, /No input schema supplied/);
-  assert.equal(JSON.parse(files['references/tool-2.input-schema.json']!), false);
-  assert.deepEqual(JSON.parse(files['references/tool-3.input-schema.json']!), tools[2]!.inputSchema);
-  for (const command of commands(files['SKILL.md']!)) assert.deepEqual(JSON.parse(captureCurl(command).body).args, {});
+  assert.deepEqual(Object.keys(files), ['SKILL.md']);
+  assert.match(files['SKILL.md']!, /### `absent`[\s\S]*?No input schema supplied/);
+  assert.match(files['SKILL.md']!, /"inputSchema": false/);
+  assert.match(files['SKILL.md']!, /"examples": \[\n      "second",\n      "first"\n    \]/);
+  for (const command of commands(files['SKILL.md']!)) {
+    const body = JSON.parse(captureCurl(command).body);
+    assert.deepEqual(Object.keys(body), ['environment_id', 'tool_name', 'args']);
+    assert.deepEqual(body.args, {});
+  }
 });

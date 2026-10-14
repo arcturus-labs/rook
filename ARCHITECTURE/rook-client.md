@@ -22,4 +22,4 @@ Browser Console records startup, API failure/recovery, and rendering failures wi
 
 Ordering, recently active environments, search, richer inspection, authoring, and capability approval/rejection workflows. A dedicated per-capability API may replace full-environment reads. Authorization remains separate from content delivery; automated review cannot replace user consent.
 
-WebMCP capabilities use a `/webmcp` detail view with generated skill header/path and plain-text tool definition/schema accordions. This is inspection, not a browser tool-invocation UI.
+WebMCP capabilities use a `/webmcp` detail view with the generated skill header/path and a single-file SKILL.md accordion of tool-named sections carrying each tool's complete inline definition. This is inspection, not a browser tool-invocation UI.

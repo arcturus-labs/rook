@@ -56,7 +56,7 @@ The raw persisted bundle and its generated skill are the inspectable transformat
 - ![10-raw-bundle.png](images/10-raw-bundle.png) — raw `{type:"webmcp", tools:[...]}` definitions exactly as observed.
 - ![09-generated-skill.png](images/09-generated-skill.png) — the deterministic `SKILL.md` with YAML frontmatter, the implemented invocation contract, per-tool definitions, and exact `POST /rook/webmcp/call-tool` templates.
 
-SQLite stores only the raw bundle (evidence [`sqlite-artifacts.json`](evidence/sqlite-artifacts.json)); the generated skill exists only as materialized files under the reserved `.webmcp` root. The observed bundle and materialized skill are also captured as [`observed-bundle.json`](evidence/observed-bundle.json) and [`generated-SKILL.md`](evidence/generated-SKILL.md).
+SQLite stores only the raw bundle (evidence [`sqlite-artifacts.json`](evidence/sqlite-artifacts.json)); the generated single-file skill exists only as `webmcp/SKILL.md` under the materialized environment directory (no `references/` files). The observed bundle and materialized skill are also captured as [`observed-bundle.json`](evidence/observed-bundle.json) and [`generated-SKILL.md`](evidence/generated-SKILL.md).
 
 ### 5. Real Pi discovery and invocation
 

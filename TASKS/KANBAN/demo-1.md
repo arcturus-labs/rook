@@ -21,7 +21,7 @@ Prerequisite: [WebMCP — 1](webmcp-1.md), prioritized before this task per the 
 Prerequisite setup uses an isolated `ROOK_HOME` and nonproduction ports (never `~/.rook` or 7665): start the service, run the built `dev/fixture-site` server, and launch a dedicated Chrome profile with `--enable-features=WebMCP` plus the unpacked observer from `observers/chrome/` pointed at the service port. Do not seed the core proof.
 
 1. Visit the fixture page in that Chrome profile. The observer discovers its native `document.modelContext` tools and activates `web:<host>:<port>` with an `llms.txt` capability and one `webmcp` bundle.
-2. Inspect SQLite: the environment plus raw `webmcp` bundle (and `llms_txt`) are saved; the generated skill exists only as materialized files under the reserved `.webmcp` root.
+2. Inspect SQLite: the environment plus raw `webmcp` bundle (and `llms_txt`) are saved; the generated single-file skill exists only as `webmcp/SKILL.md` under the materialized environment directory (no `references/` files).
 3. Open the Rook client: the active environment shows `llms.txt` and `webmcp` chips; the `/webmcp` detail view lists the tools and their schemas.
 4. Ask the Pi agent which environments are available. It queries Rook, reports the environment, and reads the generated `SKILL.md` plus input schemas.
 5. Ask Pi to use the tools. It calls `query_fixture` (structured read) and `set_status` (visible UI mutation) through `POST /rook/webmcp/call-tool`; the fixture banner changes on screen and Pi receives structured results.
