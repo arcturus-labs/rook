@@ -1,12 +1,13 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 320
 created: 2026-10-14
 touched: 2026-10-14
 source_issue: ""
 tags: [chrome-extension, webmcp, bug]
 status_history:
+  - "2026-10-14 | todo -> in_progress (sub-agent dispatched)"
   - "2026-10-14 | created -> todo (bug and fix specified)"
 ---
 
@@ -74,3 +75,11 @@ Original transport rationale: [WebMCP brainstorm](../COMPLETE/webmcp-1/brainstor
 Artifacts: [brainstorm.md](../WIP/webmcp-discovery-before-injection/brainstorm.md), [todos.md](../WIP/webmcp-discovery-before-injection/todos.md).
 
 No substantial product questions identified. The discovery probe and refresh strategy are implementation details that preserve the requested behavior. The user authorized implementation and sub-agent dispatch, explicitly waiving further brainstorming. Permission explanation UI remains deferred in BACKLOG/external-observers.md.
+
+## Dispatch
+
+Worker: `/root/webmcp_discovery_gate` (Codex collaboration)
+Worktree: `.worktrees/webmcp-discovery-before-injection`
+Branch: `webmcp-discovery-before-injection`
+Base: `243aa035fe54392f9855e1cc2fc48e83087b69c7`
+Parent owns review, integration and final branded-Chrome QA.
