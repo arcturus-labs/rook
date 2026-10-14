@@ -1,0 +1,11 @@
+{
+  "host": "OpenCode 2.0.29",
+  "prompt": "Check my environments.",
+  "attempts": [
+    {"model": "default Anthropic", "sessionID": "ses_ec3d6c28cffeG3aUC448TLSbtz", "category": "provider.auth", "status": 401, "sessionDeleted": true},
+    {"model": "openai/gpt-5.4", "sessionID": "ses_ec3d66186ffefQLb3EvV6KFjdz", "category": "provider.auth", "status": 401, "sessionDeleted": true},
+    {"model": "google/gemini-2.5-flash", "sessionID": "ses_ec3d6432effeIhQGGtSYgU37rE", "category": "provider.auth", "status": 400, "sessionDeleted": true}
+  ],
+  "liveFixturePassed": false,
+  "note": "No model fixture requests or returned-file reads proved. Raw provider error bodies omitted. Supervisor instructed stopping attempts after these bounded authentication failures."
+}

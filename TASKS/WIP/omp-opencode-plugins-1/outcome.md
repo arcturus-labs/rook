@@ -1,0 +1,9 @@
+# Combined task checkpoint — OpenCode live QA blocked
+
+OMP committed at d9a28437ca4317a07613c0b3e4ed527033a61a1d: native package, actual fresh observed-fixture list/detail/returned llms.txt reads and learned facts, inactive saved-ID recovery, outage and model-backed soft compaction verified. See omp-outcome.md and omp-qa-evidence.md; limitations include desktop/WebMCP/all compaction backends.
+
+OpenCode native v2 package implemented with canonical skill registry transform and additive/deduplicated primary/compaction guidance, canonical validated configuration and registration cleanup. Real installed 2.0.29 loader, native registry and pinned type checks passed, preserving unrelated skills/context and no startup Rook requests. No shared/OMP/service code change. Three OpenCode tests and nine cross-host regressions passed. Current local main synchronized (task-card changes only); no conflicts. Self-review found no code blocker, but model acceptance is blocked.
+
+Actual OpenCode model attempts failed existing host authentication (default Anthropic 401, invocation-only OpenAI 401 and Google 400). Supervisor authorized stopping attempts and committing safe partial work. No fixture discovery/tool/file/model compaction proof is claimed for OpenCode; full requested task is NOT ready. See opencode-qa-evidence.md and sanitized evidence/opencode/auth-status.json. Raw provider errors omitted. Exact owned sessions deleted; owned servers stopped and disposable files removed. Normal host-managed cache/project metadata may remain; normal settings/credentials untouched.
+
+Next: independent review of safe adapter; operator repairs target-host auth, then fresh actual OpenCode browser-observed fixture/recovery/compaction QA. Parent owns merge/archive/worktree cleanup; those checklist items remain unchecked. No publication performed.
