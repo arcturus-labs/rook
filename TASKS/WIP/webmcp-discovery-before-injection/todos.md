@@ -30,3 +30,7 @@ Source/test edits stay inside the assigned worktree. Shared task status/progress
 ## Worker handoff
 
 Implemented discovery gating, same-document/election/port revalidation, per-tab pending deduplication, three-second native-read timeout and five-second result freshness limit. Transport rechecks before registration/SSE; acknowledged empty snapshots close it. All 35 observer tests, typecheck and build pass. Automated browser fixtures are isolated Chromium regression checks, not branded Chrome proof. Parent must integrate/rebuild/reload the installed production extension and verify empty ungranted pages plus PizzaMaker live check before archiving.
+
+## Parent integration
+
+Implementation merged into main as `a352102` and observer rebuilt. Branded Chrome QA waits for manual extension reload because browser automation blocks `chrome://extensions/`. User has been asked to reload Rook and refresh PizzaMaker. Keep the task in progress until empty-page and live PizzaMaker checks are complete.

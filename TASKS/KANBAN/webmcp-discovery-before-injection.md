@@ -83,3 +83,7 @@ Worktree: `.worktrees/webmcp-discovery-before-injection`
 Branch: `webmcp-discovery-before-injection`
 Base: `243aa035fe54392f9855e1cc2fc48e83087b69c7`
 Parent owns review, integration and final branded-Chrome QA.
+
+## Integration / QA status
+
+Merged implementation `6922779` into main as `a352102`; production observer build regenerated. Worker reported 35 passing tests plus typecheck/build. Parent reviewed the change and integration completed without conflicts. Branded Chrome QA remains pending the user reloading the installed extension and refreshing PizzaMaker. Browser automation rejected navigation to `chrome://extensions/` under its URL policy, so the parent requested the manual reload instead of bypassing the restriction.
