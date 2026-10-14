@@ -29,3 +29,25 @@ test('client deep links serve HTML; APIs and removed routes stay JSON 404; reque
   }
   for (const url of ['/environments/activate', '/environments/deactivate']) assert.equal((await app.inject({ method: 'POST', url, payload: {} })).statusCode, 404);
 });
+
+test('assets written after startup are served live, not only files present at boot', async t => {
+  const home = mkdtempSync(join(tmpdir(), 'rook-host-'));
+  const clientRoot = join(home, 'client');
+  mkdirSync(join(clientRoot, 'assets'), { recursive: true });
+  writeFileSync(join(clientRoot, 'index.html'), '<html>Rook client</html>');
+  writeFileSync(join(clientRoot, 'assets/app.js'), 'console.info("startup")');
+  const app = buildApp({ home, clientRoot, logLevel: 'silent' });
+  t.after(async () => { await app.close(); removeTestHome(home); });
+  // Fastify defers plugin registration (including fastify-static's wildcard:false
+  // directory glob) until the app actually boots, which otherwise only happens
+  // lazily on the first inject/listen call. Forcing ready() here first, then writing
+  // the file, reproduces a long-running already-serving process whose client/dist
+  // gets rebuilt underneath it (new content-hashed asset names) — the file genuinely
+  // did not exist at the glob's registration time.
+  await app.ready();
+  writeFileSync(join(clientRoot, 'assets/app-rebuilt.js'), 'console.info("rebuilt")');
+  const response = await app.inject('/rook/client/assets/app-rebuilt.js');
+  assert.equal(response.statusCode, 200);
+  assert.match(response.body, /rebuilt/);
+  assert.equal((await app.inject('/rook/client/assets/still-missing.js')).statusCode, 404);
+});

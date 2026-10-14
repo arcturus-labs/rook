@@ -34,13 +34,17 @@ export function buildApp(options: AppOptions) {
   if (existsSync(join(clientRoot, 'index.html'))) {
     app.register(fastifyStatic, { root: clientRoot, prefix: '/rook/client/', wildcard: false });
     app.get('/rook/client', async (_request, reply) => reply.redirect('/rook/client/'));
-    app.get('/rook/client/*', async (request, reply) => {
+    app.get<{ Params: { '*': string } }>('/rook/client/*', async (request, reply) => {
       // Only browser routes receive the SPA fallback, never missing assets or APIs.
       // Match the encoded URL: single segments, environment IDs, and kind-namespaced
       // artifact routes. Environment IDs themselves may contain encoded slashes.
       const path = request.raw.url?.split('?')[0];
       if (path === '/rook/client/' || /^\/rook\/client\/environments(?:\/[^/]+(?:\/(?:skills\/[^/]+|webmcp|llms\.txt|reminders\/[^/]+|metadata))?)?\/?$/.test(path ?? '')) return reply.sendFile('index.html');
-      return reply.callNotFound();
+      // wildcard:false above only pre-globs routes for files present when the process
+      // started, so a rebuilt client/dist (new content-hashed asset names) would 404
+      // without a restart. sendFile reads the current file from disk on every request
+      // and 404s through the normal not-found handler when there is no match.
+      return reply.sendFile(request.params['*']);
     });
   }
   app.setNotFoundHandler((request, reply) => {
