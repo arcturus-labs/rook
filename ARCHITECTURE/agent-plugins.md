@@ -1,6 +1,6 @@
 # Agent plugins
 
-Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extension](../plugins/pi/) contributes the harness-neutral [Rook skill](../plugins/skills/rook/SKILL.md). The [Codex plugin](../plugins/codex/) and [Claude Code plugin](../plugins/claude-code/) adapt the same canonical sources for supported local runtimes; remaining host directories are placeholders.
+Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extension](../plugins/pi/) contributes the harness-neutral [Rook skill](../plugins/skills/rook/SKILL.md). The [Codex plugin](../plugins/codex/) and [Claude Code plugin](../plugins/claude-code/) adapt the same canonical sources for supported local runtimes. The [OMP extension package](../plugins/omp/) uses native sibling-skill discovery and prompt/compaction hooks; remaining hosts are future work.
 
 ## Pi integration
 
@@ -26,6 +26,13 @@ Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extensi
 - Bundles canonical `service/config.ts` and locked dependencies, copies canonical skill/instructions verbatim, and records the build checkout for `.env` semantics. Local checkout-bound packaging requires that checkout to remain available and rebuild after relocation/shared-source changes. No runtime dependency on Codex.
 - One SessionStart command matches startup/resume/clear/compact and emits URL plus shared guidance in `hookSpecificOutput.additionalContext`. Stateless per-event restoration is additive, not Pi-style prompt-section replacement or guaranteed cross-event deduplication. Configuration resolves per invocation with generic safe errors and no startup networking.
 - Actual fresh CLI QA selected the native skill, listed environments, read the returned observed llms.txt path and detail, and learned fixture facts. Actual resume recovered saved inactive data; explicit `/compact` emitted the compact hook and retained task ID/path in its summary, followed by successful saved-document recovery. Stopped-service QA reported unknown presence without a retry loop. Clear is component-tested; model summary fidelity remains advisory. Desktop/IDE runtimes and WebMCP mutation are not runtime verified.
+
+## Oh My Pi integration
+
+- OMP 18.10.4 loads `plugins/omp` as a directory through `-e` or native extension settings. Native extension-package sibling discovery exposes the canonical on-demand skill via a relative symlink; loading the index file alone does not. The declared `resources_discover` event has no session caller in this version and is not used.
+- The installed Bun host directly imports the canonical service configuration module and its service-local dependencies. Checkout-relative `.env`, cwd-relative homes, validation and load-time refresh match Pi; configuration errors are generic. No startup networking or custom tool.
+- `before_agent_start` preserves native policy-array sections and contributes one exact-deduplicated canonical URL/instruction block. `session.compacting` adds retention/recovery context without replacing other prompts/context. Each subsequent user turn restores guidance; model-specific summary fidelity remains advisory, and later whole-policy replacement by another extension can supersede it.
+- Actual CLI/RPC QA discovered the skill, listed/detail-requested the browser-observed fixture, read its returned llms.txt file and learned its facts. Resume recovered saved inactive detail; forced soft compaction retained ID/path/relevance and continued saved-ID recovery. Default snapcompact continuation and unavailable-service reporting were exercised. WebMCP, desktop UI and all compaction backends are not runtime verified.
 
 ## Boundaries
 

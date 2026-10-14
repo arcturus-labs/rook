@@ -16,13 +16,13 @@ Worker/base: official card at dispatch.
 
 ### Slice 1 — OMP
 
-- [ ] Verify installed OMP version/types/runtime and native discovery/extension package contract; record why resources_discover cannot be assumed functional.
-- [ ] Add failing tests for native skill loading, shared-source equality/config resolution, no load-time network, prompt base preservation/idempotence, compaction guidance and cwd/path edge cases.
-- [ ] Implement thin native OMP extension/package with supported skill discovery and prompt/compaction hooks, using canonical sources/configuration.
-- [ ] Validate actual installed loader and summarization/prompt contribution (not fake host types).
-- [ ] Start owned isolated Rook/fixture/observer QA and run fresh real OMP with extension enabled; assert environment discovery and fixture knowledge/action through Rook from a task-only prompt.
-- [ ] Save separate OMP evidence, exact commands and limitations; document loading/config/refresh/diagnostics and stop owned resources.
-- [ ] Commit OMP slice with passing focused tests before OpenCode slice.
+- [x] Verify installed OMP version/types/runtime and native discovery/extension package contract; record why resources_discover cannot be assumed functional.
+- [x] Add failing tests for native skill loading, shared-source equality/config resolution, no load-time network, prompt base preservation/idempotence, compaction guidance and cwd/path edge cases.
+- [x] Implement thin native OMP extension/package with supported skill discovery and prompt/compaction hooks, using canonical sources/configuration.
+- [x] Validate actual installed loader and summarization/prompt contribution (not fake host types).
+- [x] Start owned isolated Rook/fixture/observer QA and run fresh real OMP with extension enabled; assert environment discovery and fixture knowledge/action through Rook from a task-only prompt.
+- [x] Save separate OMP evidence, exact commands and limitations; document loading/config/refresh/diagnostics and stop owned resources.
+- [x] Commit OMP slice with passing focused tests before OpenCode slice.
 
 ### Slice 2 — OpenCode
 
