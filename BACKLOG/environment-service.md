@@ -22,3 +22,7 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - Coordinate approval visibility with [rook-client.md](rook-client.md).
 
 Prior art: `/Users/johnberryman/projects/github/arcturus-labs/old-rook/ARCHITECTURE/server.md`, "Environment offer and approval"; `server/src/runtime/services/AgentRuntimeManager.ts`, `resolveEnvironmentOffer`. Old Rook offers bundles; the new requirement is finer-grained changed-capability approval, not blind reuse of bundle semantics.
+
+## whatevs
+
+- --fail-with-body is used in the manifested webmcp agent skills but i think it's actually important to use that flag because otherwise the cURL might fail silently - figure out if this is true - if so then add a comment to this effect. If false then simplify the example curls in the generated SKILLS.md
