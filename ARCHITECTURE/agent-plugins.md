@@ -1,6 +1,6 @@
 # Agent plugins
 
-Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extension](../plugins/pi/) contributes the harness-neutral [Rook skill](../plugins/skills/rook/SKILL.md). The [Codex plugin](../plugins/codex/) adapts the same canonical sources for supported local Codex runtimes; remaining host directories are placeholders.
+Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extension](../plugins/pi/) contributes the harness-neutral [Rook skill](../plugins/skills/rook/SKILL.md). The [Codex plugin](../plugins/codex/) and [Claude Code plugin](../plugins/claude-code/) adapt the same canonical sources for supported local runtimes; remaining host directories are placeholders.
 
 ## Pi integration
 
@@ -19,6 +19,13 @@ Host integrations live in [`plugins/`](../plugins/). The implemented [Pi extensi
 - Codex appends per-event context rather than replacing Pi-style sections. CLI 0.162.1 emitted two identical contributions on combined resume/auto-compaction. Each invocation emits one copy; cross-event deduplication is intentionally not promised. Stateless restoration avoids suppressing necessary compact guidance.
 - Local Codex in ChatGPT desktop officially supports local marketplaces and manually installed hooks; the adapter applies where local shell/files, Node and trusted hooks are available, but desktop runtime QA is unverified. ChatGPT Chat/Work does not imply that access. Web/cloud/remote runtimes cannot access this machine's loopback service or local materialized files; no public bridge is provided.
 - Real CLI QA used an isolated headless Chromium observer to discover a development fixture, then a fresh installed-plugin model read Rook's active list, returned llms.txt path and detail to learn the fixture facts. Resume distinguished saved inactive state; unavailable service was reported without retry loops.
+
+## Local Claude Code integration
+
+- Generated native plugin, verified with Claude Code 2.1.299 via invocation-only `--plugin-dir`, including unrelated cwd and paths with spaces. Native default skill/hooks discovery is used without duplicate manifest declarations. Node >=24 is required on the hook PATH; host trust, permissions and managed policies remain authoritative.
+- Bundles canonical `service/config.ts` and locked dependencies, copies canonical skill/instructions verbatim, and records the build checkout for `.env` semantics. Local checkout-bound packaging requires that checkout to remain available and rebuild after relocation/shared-source changes. No runtime dependency on Codex.
+- One SessionStart command matches startup/resume/clear/compact and emits URL plus shared guidance in `hookSpecificOutput.additionalContext`. Stateless per-event restoration is additive, not Pi-style prompt-section replacement or guaranteed cross-event deduplication. Configuration resolves per invocation with generic safe errors and no startup networking.
+- Actual fresh CLI QA selected the native skill, listed environments, read the returned observed llms.txt path and detail, and learned fixture facts. Actual resume recovered saved inactive data; explicit `/compact` emitted the compact hook and retained task ID/path in its summary, followed by successful saved-document recovery. Stopped-service QA reported unknown presence without a retry loop. Clear is component-tested; model summary fidelity remains advisory. Desktop/IDE runtimes and WebMCP mutation are not runtime verified.
 
 ## Boundaries
 
