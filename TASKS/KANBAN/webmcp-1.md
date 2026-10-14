@@ -62,4 +62,6 @@ Operator authorized autonomous continuation: worker `106b4494-89cf-4bfc-82d1-83d
 
 DeepSeek autonomous run timed out after landing the section-3 milestone (`dd85e4a`); partial transport work (SSE gateway, callTool route, transport tests) left uncommitted. Fallback worker `7b317300-45da-4df7-935b-8b91944353f3` (openai-codex/gpt-6-astra:low) scoped to sections 4-5 only, commit-then-stop. Result artifact: `/tmp/rook-webmcp-1-transport-result.md`.
 
+Progress: sections 4-5 completed on `webmcp-1` as `a6b4690` (document-owned discovery, authenticated SSE invocation). Worker reports 51/51 service tests, 32/32 observer tests, native flagged-Chromium integration proof. Worktree clean. Sections 6-7 (full QA walkthrough, public demos, docs, integration) remain. Reviewer gate still pending.
+
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
