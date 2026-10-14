@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 340
 created: 2026-10-14
 touched: 2026-10-14
@@ -14,6 +14,12 @@ Implement native Rook integrations for Oh My Pi (OMP) and OpenCode with the exac
 Operator waived brainstorming and authorized autonomous planning, implementation, real-agent fixture QA, local merge and cleanup. Third serial task; starts after Codex and Claude Code land and are cleaned up. The two host adapters are separate implementation slices within this requested task and execute sequentially, one writer at a time.
 
 Planning: [brainstorm](../WIP/omp-opencode-plugins-1/brainstorm.md) · [todos](../WIP/omp-opencode-plugins-1/todos.md).
+
+## Dispatch
+
+- Async serial workflow `aed0fbd1-e014-45cf-a608-75f81896731a`; OMP worker key `omp-implementation`, then OpenCode worker key `opencode-implementation` only after committed clean OMP live-QA handoff. Fresh contexts, `openai-codex/gpt-6.1-sol:low`, one writer at a time.
+- Worktree `.worktrees/omp-opencode-plugins-1`, branch `omp-opencode-plugins-1`, initial base `4a05e2d292e49fe140fb7dd3bfb233076b325e9e`.
+- Codex and Claude predecessors merged/archived/cleaned. Parent owns final validation, merge, archive and worktree/branch cleanup.
 
 ## Acceptance
 
