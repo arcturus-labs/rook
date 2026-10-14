@@ -66,4 +66,6 @@ Progress: sections 4-5 completed on `webmcp-1` as `a6b4690` (document-owned disc
 
 Sections 6-7 dispatched to resumed worker `2c3baa11-81af-4477-9e04-9b202eea4a05` (same session/model): full QA, public demos, docs, Demo-1 update, photo walkthrough with mandatory self-review.
 
+That Codex run died on its ChatGPT usage limit (~4h wait) after QA but before committing. Fallback worker `0ff67e18-da8d-439d-bddb-7e4d74f7a419` (deepseek/deepseek-v4-pro:high) launched fresh to verify no stale QA processes, re-run suspect evidence, and finish sections 6-7. Result artifact: `/tmp/rook-webmcp-1-final-result.md`.
+
 The original conversation was supplied by the user and consolidated in the planning directory. Earlier candidate bridge research is historical context; the selected dependency is the site-side React toolkit, not its bridge.
