@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 300
 created: 2026-10-14
 touched: 2026-10-14
@@ -8,6 +8,7 @@ source_issue: ""
 tags: []
 status_history:
   - "2026-10-14 | created -> todo"
+  - "2026-10-14 | todo -> in_progress (dispatched to claude-bridge/claude-sonnet-5, run 42c86849, worktree .worktrees/october-14-audit)"
 ---
 
 # October 14 audit
