@@ -18,15 +18,13 @@ Fast follow to single-file discovery, not part of that implementation. Reuse its
 
 Read the preceding task's full documentation, implementation, test evidence, decisions, residual risks and outcomes—not just its summary:
 
-- [Single-file task (while active)](well-known-agent-skills-single-file.md)
-- [Single-file WIP directory](../WIP/well-known-agent-skills-single-file/)
-- [Brainstorm (while active)](../WIP/well-known-agent-skills-single-file/brainstorm.md)
-- [Todos (while active)](../WIP/well-known-agent-skills-single-file/todos.md)
-- [Completed task and artifacts](../COMPLETE/well-known-agent-skills-single-file/)
 - [Completed task card](../COMPLETE/well-known-agent-skills-single-file/well-known-agent-skills-single-file.md)
+- [Brainstorm](../COMPLETE/well-known-agent-skills-single-file/brainstorm.md)
+- [Todos](../COMPLETE/well-known-agent-skills-single-file/todos.md)
 - [Outcome and reproducible QA](../COMPLETE/well-known-agent-skills-single-file/outcome.md)
+- [Completed task directory](../COMPLETE/well-known-agent-skills-single-file/)
 
-Active links intentionally become superseded by the completed paths when the prerequisite is archived; update them at handoff.
+The prerequisite is complete; the links above are final.
 
 ## Ordered startup to-do list
 

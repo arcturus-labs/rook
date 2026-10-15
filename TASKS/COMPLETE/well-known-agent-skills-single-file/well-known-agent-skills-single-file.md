@@ -1,15 +1,16 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 350
 created: 2026-10-14
-touched: 2026-10-14
+touched: 2026-10-15
 source_issue: ""
 tags: [chrome-extension, discovery, agent-skills]
 status_history:
   - "2026-10-14 | created -> todo (research and implementation authorized)"
   - "2026-10-14 | todo -> in_progress (native async worker dispatched)"
   - "2026-10-15 | Opus stopped by user; restarted Sonnet medium from preserved worktree state"
+  - "2026-10-15 | in_progress -> done (implemented, validated, merged locally to main)"
 ---
 
 # Discover single-file well-known agent skills hierarchically
@@ -32,9 +33,9 @@ The root endpoint follows Cloudflare's draft discovery convention; probing neste
 
 ## Planning and follow-up
 
-- [Brainstorm](../WIP/well-known-agent-skills-single-file/brainstorm.md)
-- [Execution plan](../WIP/well-known-agent-skills-single-file/todos.md)
-- [Outcome (written on completion)](../COMPLETE/well-known-agent-skills-single-file/outcome.md)
+- [Brainstorm](./brainstorm.md)
+- [Execution plan](./todos.md)
+- [Outcome](./outcome.md)
 - [Archive fast follow](well-known-agent-skills-archives.md)
 
 The user explicitly authorized completing the plan and dispatching this task without another Q&A round. Archives are a distinct task, not part of this implementation. Ordinary activation retains omitted saved skills; website disappearance does not delete them.
