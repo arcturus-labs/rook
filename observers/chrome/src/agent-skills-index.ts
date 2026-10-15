@@ -8,9 +8,12 @@ export const agentSkillsPath = '.well-known/agent-skills/index.json';
 // version is a different contract and is skipped rather than guessed at.
 export const discoverySchema = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 // Bounds on what one level may contribute, independent of response size.
-// Published indexes are mostly archives, so the entry limit counts the
-// single-file skills actually taken while scanning stays bounded separately.
+// Published indexes are mostly archives, which are costly to download and
+// unpack, so they have a smaller bound inside the general one; archives past it
+// are left out without using up the general bound. Scanning is bounded
+// separately from what is taken.
 export const maxIndexEntries = 20;
+export const maxIndexArchives = 10;
 export const maxListedSkills = 200;
 export const maxEntryUrlLength = 2048;
 const maxDescriptionLength = 1024;
@@ -18,10 +21,10 @@ const maxNameLength = 64;
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const digestPattern = /^sha256:[0-9a-f]{64}$/;
 
-export interface SkillEntry { name: string; url: string; digest: string }
+export interface SkillEntry { name: string; type: 'skill-md' | 'archive'; url: string; digest: string }
 // `rejected` counts listed skills discarded as unusable, including repeated
-// names; `archives` counts the ones deliberately left to archive support.
-export interface IndexParse { entries: SkillEntry[]; rejected: number; archives: number }
+// names; `omitted` counts usable archives left out past the archive bound.
+export interface IndexParse { entries: SkillEntry[]; rejected: number; omitted: number }
 
 // The same names the environment API accepts for a skill, including its
 // reserved `personal` name: an entry the service would refuse is not worth
@@ -30,7 +33,7 @@ export function validSkillName(name: unknown): name is string {
   return typeof name === 'string' && name.length <= maxNameLength && namePattern.test(name) && name !== 'personal';
 }
 // Returns null when the body is not a recognized discovery index at all, and
-// otherwise the usable `skill-md` entries in index order, first-wins on
+// otherwise the usable entries in index order, first-wins on
 // duplicate names, with counts of what was rejected or deliberately skipped.
 export function parseIndex(body: string, indexUrl: string): IndexParse | null {
   let document: unknown;
@@ -40,6 +43,7 @@ export function parseIndex(body: string, indexUrl: string): IndexParse | null {
   const names = new Set<string>();
   let rejected = 0;
   let archives = 0;
+  let omitted = 0;
   for (const listed of document.skills.slice(0, maxListedSkills)) {
     if (entries.length >= maxIndexEntries) break;
     if (!record(listed) || !validSkillName(listed.name) || typeof listed.description !== 'string' || listed.description.length > maxDescriptionLength) { rejected++; continue; }
@@ -48,11 +52,11 @@ export function parseIndex(body: string, indexUrl: string): IndexParse | null {
     if (!url || typeof listed.digest !== 'string' || !digestPattern.test(listed.digest)) { rejected++; continue; }
     if (names.has(listed.name)) { rejected++; continue; }
     names.add(listed.name);
-    // Archives are a separate distribution format: skipped by name alone, never downloaded.
-    if (listed.type === 'archive') { archives++; continue; }
-    entries.push({ name: listed.name, url, digest: listed.digest });
+    if (listed.type === 'archive' && archives >= maxIndexArchives) { omitted++; continue; }
+    if (listed.type === 'archive') archives++;
+    entries.push({ name: listed.name, type: listed.type, url, digest: listed.digest });
   }
-  return { entries, rejected, archives };
+  return { entries, rejected, omitted };
 }
 // Entry locations are only knowable against the index they were listed in, and
 // only a resolved URL that is safe to fetch is returned: an https index cannot

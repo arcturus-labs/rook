@@ -1,7 +1,7 @@
 # Brainstorm: Archive-based well-known agent skills
 
-Official task: [well-known-agent-skills-archives](../../KANBAN/well-known-agent-skills-archives.md)
-Planning directory: `TASKS/WIP/well-known-agent-skills-archives/`
+Official task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md)
+Task directory: `TASKS/COMPLETE/well-known-agent-skills-archives/` (planned under `TASKS/WIP/`)
 Execution plan: [todos.md](./todos.md)
 Status: planning complete, authored by the planning worker on 2026-10-15 from the predecessor's documents/code and live archive research. The user asked to keep both tasks moving without a gate, so the orchestrator confirmed all eight recommended defaults inline on 2026-10-15 (see answered Q1–Q8 below). A later user override only edits the named constants/policies, not the slice structure.
 

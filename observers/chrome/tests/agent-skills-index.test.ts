@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { agentSkillsPath, discoverySchema, maxIndexEntries, maxListedSkills, parseIndex, validSkillName } from '../src/agent-skills-index.js';
+import { agentSkillsPath, discoverySchema, maxIndexArchives, maxIndexEntries, maxListedSkills, parseIndex, validSkillName } from '../src/agent-skills-index.js';
 import { digestOf, indexDocument, skillDocument, skillEntry } from './skills.js';
 
 const indexUrl = 'https://example.org/project/' + agentSkillsPath;
@@ -28,7 +28,7 @@ test('unusable index bodies yield no index at all instead of throwing', () => {
     assert.equal(parseIndex(body, indexUrl), null, JSON.stringify(body.slice(0, 20)));
   }
   // An index that lists nothing usable is still a parsed index with no entries.
-  assert.deepEqual(parseIndex(indexDocument([]), indexUrl), { entries: [], rejected: 0, archives: 0 });
+  assert.deepEqual(parseIndex(indexDocument([]), indexUrl), { entries: [], rejected: 0, omitted: 0 });
 });
 test('relative, path-absolute and absolute entry URLs resolve against the index URL', () => {
   const resolved = (url: string) => parseIndex(indexDocument([entry({ url })]), indexUrl)?.entries[0]?.url;
@@ -66,40 +66,48 @@ test('malformed entries are isolated and never discard the valid ones', () => {
     const parsed = parseIndex(indexDocument([listed, good]), indexUrl)!;
     assert.deepEqual(parsed.entries.map(item => item.name), ['alpha'], JSON.stringify(listed));
     assert.equal(parsed.rejected, 1, JSON.stringify(listed));
-    assert.equal(parsed.archives, 0);
+    assert.equal(parsed.omitted, 0);
   }
   // Unknown fields are ignored rather than treated as a broken entry.
   assert.equal(parseIndex(indexDocument([{ ...good, license: 'MIT', version: 3 }]), indexUrl)?.entries.length, 1);
   assert.equal(parseIndex(JSON.stringify({ $schema: discoverySchema, skills: [good], generated: 'today' }), indexUrl)?.entries.length, 1);
 });
-test('archives are reported as skipped without becoming entries, and duplicates keep the first', () => {
+test('archive entries are returned with their type, and duplicates keep the first', () => {
   const archive = skillEntry('zipped', 'zipped.zip', 'pretend archive bytes', 'archive');
   const first = skillEntry('alpha', 'first.md', skillDocument('alpha'));
   const second = skillEntry('alpha', 'second.md', skillDocument('alpha', 'Different body.'));
   const parsed = parseIndex(indexDocument([archive, first, second]), indexUrl)!;
-  assert.deepEqual(parsed.entries.map(item => item.url), ['https://example.org/project/.well-known/agent-skills/first.md']);
-  assert.equal(parsed.archives, 1);
+  assert.deepEqual(parsed.entries.map(item => [item.name, item.type, item.url]), [
+    ['zipped', 'archive', 'https://example.org/project/.well-known/agent-skills/zipped.zip'],
+    ['alpha', 'skill-md', 'https://example.org/project/.well-known/agent-skills/first.md'],
+  ]);
+  assert.equal(parsed.omitted, 0);
   // A repeated name is a discarded entry like any other unusable one.
   assert.equal(parsed.rejected, 1);
-  assert.deepEqual(parsed.entries[0], { name: 'alpha', url: 'https://example.org/project/.well-known/agent-skills/first.md', digest: digestOf(skillDocument('alpha')) });
+  assert.deepEqual(parsed.entries[1], { name: 'alpha', type: 'skill-md', url: 'https://example.org/project/.well-known/agent-skills/first.md', digest: digestOf(skillDocument('alpha')) });
 });
-test('a bounded number of single-file skills is taken, and archives do not crowd them out', () => {
+test('a bounded number of skills is taken, with a smaller bound for archives', () => {
   assert.equal(maxIndexEntries, 20);
+  assert.equal(maxIndexArchives, 10);
   assert.equal(maxListedSkills, 200);
   const many = Array.from({ length: maxIndexEntries + 5 }, (_, index) => skillEntry(`skill-${index}`, `skill-${index}.md`, skillDocument(`skill-${index}`)));
   const parsed = parseIndex(indexDocument(many), indexUrl)!;
   assert.equal(parsed.entries.length, maxIndexEntries);
   assert.deepEqual(parsed.entries.at(-1)?.name, `skill-${maxIndexEntries - 1}`);
-  // Real indexes list mostly archives, so the limit counts the skills actually taken.
+  // Archives past their own bound are left out without being downloaded and do
+  // not use up the general bound, so single-file skills after them are still taken.
   const archives = Array.from({ length: 30 }, (_, index) => skillEntry(`archive-${index}`, `archive-${index}.zip`, 'bytes', 'archive'));
   const mixed = parseIndex(indexDocument([...archives, skillEntry('alpha', 'alpha.md', skillDocument('alpha'))]), indexUrl)!;
-  assert.deepEqual(mixed.entries.map(item => item.name), ['alpha']);
-  assert.equal(mixed.archives, 30);
-  // Scanning is still bounded, so an unbounded list cannot force unbounded work.
+  assert.deepEqual(mixed.entries.map(item => item.name), [...archives.slice(0, maxIndexArchives).map(item => item.name), 'alpha']);
+  assert.equal(mixed.omitted, 30 - maxIndexArchives);
+  // The combined bound still applies, and scanning is bounded so an unbounded list cannot force unbounded work.
+  const interleaved = Array.from({ length: 60 }, (_, index) => index % 2 ? skillEntry(`a-${index}`, `a-${index}.zip`, 'bytes', 'archive') : skillEntry(`s-${index}`, `s-${index}.md`, skillDocument(`s-${index}`)));
+  assert.equal(parseIndex(indexDocument(interleaved), indexUrl)!.entries.length, maxIndexEntries);
   const padding = Array.from({ length: maxListedSkills }, (_, index) => skillEntry(`pad-${index}`, `pad-${index}.zip`, 'bytes', 'archive'));
   const beyond = parseIndex(indexDocument([...padding, skillEntry('omega', 'omega.md', skillDocument('omega'))]), indexUrl)!;
-  assert.deepEqual(beyond.entries, []);
-  assert.equal(beyond.archives, maxListedSkills);
+  assert.equal(beyond.entries.length, maxIndexArchives);
+  assert.equal(beyond.entries.some(item => item.name === 'omega'), false);
+  assert.equal(beyond.omitted, maxListedSkills - maxIndexArchives);
 });
 test('skill names accepted here are exactly the names the environment API accepts', () => {
   for (const name of ['alpha', 'alpha-beta', 'a', 'a1-2b', 'a'.repeat(64)]) assert.equal(validSkillName(name), true, name);

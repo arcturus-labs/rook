@@ -1,6 +1,8 @@
 import { probeUrl, type Capability } from './core.js';
 import { agentSkillsPath, parseIndex, validSkillName, type SkillEntry } from './agent-skills-index.js';
-import { boundedBytes, jsonDocument, probeTimeoutMs, textDocument, type ProbeContext, type ProbeModule } from './fetching.js';
+import { ArchiveError, extractArchive } from './archive.js';
+import { withExtractionSlot } from './archive-stream.js';
+import { archiveDocument, boundedBytes, jsonDocument, probeTimeoutMs, textDocument, type ProbeContext, type ProbeModule } from './fetching.js';
 
 // Bounds for one hierarchy level. The per-level total leaves room for metadata
 // and llms.txt inside the environment API's 1 MiB body, and the level budget
@@ -8,10 +10,15 @@ import { boundedBytes, jsonDocument, probeTimeoutMs, textDocument, type ProbeCon
 export const maxIndexBytes = 262_144;
 export const maxSkillBytes = 65_536;
 export const maxSkillTotalBytes = 262_144;
+// Archives are budgeted apart from single-file skills so neither can starve the
+// other. The compressed cap sits far above the largest published archive seen
+// (143 KB), and the unpacked total allows several of them per level.
+export const maxArchiveBytes = 512 * 1024;
+export const maxArchiveTotalBytes = 640 * 1024;
 export const maxConcurrentDownloads = 4;
 const digestPrefix = 'sha256:';
 
-// Published single-file skills for one level. The index is a deliberate Rook
+// Published skills for one level, as single files or archives. The index is a deliberate Rook
 // extension of the RFC's root endpoint to every hierarchy level, exactly as
 // llms.txt is probed. Integrity is verified, never trusted: a matching digest
 // proves the bytes are the ones the index named, not that the instructions are
@@ -25,16 +32,25 @@ export const agentSkillsProbe: ProbeModule = {
     const parsed = await fetchIndex(indexUrl, context, deadline);
     if (!parsed) { context.log(this.event, 'miss'); return []; }
     if (parsed.rejected) context.log(this.event, 'entry_rejected');
-    if (parsed.archives) context.log(this.event, 'archive_skipped');
+    if (parsed.omitted) context.log(this.event, 'budget_exhausted');
     const downloads = await download(parsed.entries, new URL(indexUrl).origin, context, deadline);
     const capabilities: Capability[] = [];
-    let total = 0;
+    let singleTotal = 0;
+    let archiveTotal = 0;
+    let singleFull = false;
     for (const skill of downloads) {
       if (!skill) continue;
-      // Index order decides what fits, so a level's result is deterministic.
-      if (total + skill.size > maxSkillTotalBytes) { context.log(this.event, 'budget_exhausted'); break; }
-      total += skill.size;
-      capabilities.push({ type: 'skill', files: { 'SKILL.md': skill.text } });
+      // Index order decides what fits, so a level's result is deterministic. An
+      // archive that does not fit is skipped so smaller later ones may still
+      // fit; single-file skills keep stopping at their first overflow.
+      if (skill.archive) {
+        if (archiveTotal + skill.size > maxArchiveTotalBytes) { context.log(this.event, 'budget_exhausted'); continue; }
+        archiveTotal += skill.size;
+      } else {
+        if (singleFull || singleTotal + skill.size > maxSkillTotalBytes) { if (!singleFull) context.log(this.event, 'budget_exhausted'); singleFull = true; continue; }
+        singleTotal += skill.size;
+      }
+      capabilities.push({ type: 'skill', files: skill.files });
     }
     context.log(this.event, capabilities.length ? 'hit' : 'miss');
     return capabilities;
@@ -49,7 +65,7 @@ async function fetchIndex(indexUrl: string, context: ProbeContext, deadline: num
     return parseIndex(decode(bytes) ?? '', indexUrl);
   } catch { context.log(agentSkillsProbe.event, 'error'); return null; }
 }
-interface Downloaded { text: string; size: number }
+interface Downloaded { files: Record<string, string>; size: number; archive: boolean }
 // A bounded worker pool: results stay in index order regardless of completion
 // order, and no level ever opens more than a few connections at once.
 async function download(entries: SkillEntry[], indexOrigin: string, context: ProbeContext, deadline: number) {
@@ -75,19 +91,37 @@ async function fetchSkill(entry: SkillEntry, indexOrigin: string, context: Probe
   const timeout = remaining(deadline);
   if (timeout <= 0) { context.log(agentSkillsProbe.event, 'deadline'); return null; }
   try {
-    const response = await context.fetcher(entry.url, { credentials: sameOrigin ? 'include' : 'omit', redirect: 'manual', signal: AbortSignal.timeout(timeout) });
-    if (!textDocument(response)) { context.log(agentSkillsProbe.event, 'artifact_rejected'); return null; }
-    const bytes = await boundedBytes(response, maxSkillBytes);
+    const signal = AbortSignal.timeout(timeout);
+    const archive = entry.type === 'archive';
+    const response = await context.fetcher(entry.url, { credentials: sameOrigin ? 'include' : 'omit', redirect: 'manual', signal });
+    if (!(archive ? archiveDocument(response) : textDocument(response))) { context.log(agentSkillsProbe.event, 'artifact_rejected'); return null; }
+    const bytes = await boundedBytes(response, archive ? maxArchiveBytes : maxSkillBytes);
     if (!bytes) { context.log(agentSkillsProbe.event, 'oversized'); return null; }
-    // Verify the raw bytes before any decoding or BOM removal, so the digest
-    // covers what the server actually sent.
+    // Verify the raw bytes before any decoding, decompression or parsing, so the
+    // digest covers what the server actually sent and untrusted data reaches no
+    // parser unless the index vouched for exactly these bytes.
     if (await sha256Hex(bytes) !== entry.digest.slice(digestPrefix.length)) { context.log(agentSkillsProbe.event, 'digest_mismatch'); return null; }
+    if (archive) return await unpack(entry, bytes, context, signal);
     const text = decode(bytes);
     // The frontmatter name must agree with the index name, so a published entry
     // cannot quietly claim another skill's identity in the environment.
     if (text === null || skillFrontmatterName(text) !== entry.name) { context.log(agentSkillsProbe.event, 'artifact_rejected'); return null; }
-    return { text, size: bytes.byteLength };
+    return { files: { 'SKILL.md': text }, size: bytes.byteLength, archive: false };
   } catch { context.log(agentSkillsProbe.event, 'error'); return null; }
+}
+const archiveOutcomes = { invalid: 'archive_invalid', unsafe: 'archive_unsafe', binary: 'archive_binary_unsupported', bomb: 'archive_bomb', unsupported: 'archive_unsupported', aborted: 'deadline' } as const;
+// Extraction is bounded CPU work in a shared worker, so it takes a global slot.
+// Any rejection drops this skill alone, with a category and nothing else.
+async function unpack(entry: SkillEntry, bytes: Uint8Array, context: ProbeContext, signal: AbortSignal): Promise<Downloaded | null> {
+  try {
+    const { files, size } = await withExtractionSlot(() => extractArchive(bytes, signal));
+    if (skillFrontmatterName(files['SKILL.md']!) !== entry.name) { context.log(agentSkillsProbe.event, 'archive_invalid'); return null; }
+    context.log(agentSkillsProbe.event, 'archive_extracted');
+    return { files, size, archive: true };
+  } catch (error) {
+    context.log(agentSkillsProbe.event, error instanceof ArchiveError ? archiveOutcomes[error.category] : 'error');
+    return null;
+  }
 }
 function remaining(deadline: number) { return Math.min(probeTimeoutMs, deadline - Date.now()); }
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
@@ -108,11 +142,13 @@ const keyLine = /^([A-Za-z0-9_-]+):(?:[ ]+(\S.*))?$/;
 // the service would then reject as a non-string, so it is refused here instead.
 const nonStringScalar = /^(?:true|false|null|~|[-+]?(?:[0-9]+|0x[0-9a-fA-F]+|0o[0-7]+)|[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?|\.(?:inf|nan))$/i;
 // Returns the declared skill name only for a frontmatter block this recognizes
-// completely: a flat map of single-line keys. Anything it cannot resolve with
-// certainty — indentation, block scalars, anchors, tags, directives, duplicate
-// keys, unbalanced quotes or collections — refuses the whole document, because a
-// header the service's YAML parser would reject or read differently would fail
-// the entire level's activation rather than just this skill.
+// completely: a map of single-line keys whose values are scalars, flow
+// collections, block scalars, or nested block maps and lists of those. Anything
+// it cannot resolve with certainty — inconsistent indentation, anchors, tags,
+// directives, duplicate keys, unbalanced quotes or collections, list items that
+// are themselves maps — refuses the whole document, because a header the
+// service's YAML parser would reject or read differently would fail the entire
+// level's activation rather than just this skill.
 export function skillFrontmatterName(document: string): string | null {
   const match = frontmatter.exec(document);
   if (!match) return null;
@@ -120,19 +156,43 @@ export function skillFrontmatterName(document: string): string | null {
   if (/[^\n\r\x20-\x7e\u00a0-\uffff]/.test(header)) return null;
   const values = new Map<string, string | null>();
   const lines = header.split(/\r?\n/);
-  for (let index = 0; index < lines.length; index++) {
+  if (readMapping(lines, 0, 0, values, 0) !== lines.length) return null;
+  const name = values.get('name');
+  return typeof name === 'string' && validSkillName(name) ? name : null;
+}
+// Published metadata and tool lists nest only a few levels; deeper is refused.
+const maxNesting = 6;
+const insignificant = (line: string) => /^ *$/.test(line) || /^ *#/.test(line);
+const indentOf = (line: string) => line.length - line.trimStart().length;
+// Reads the block mapping whose keys sit at `indent`, starting at `start`, and
+// returns the index of the first line after it (a dedent or the end), or null
+// when something in it is not understood. A line indented deeper than the map
+// without belonging to a key's value is an error, as in YAML.
+function readMapping(lines: string[], start: number, indent: number, values: Map<string, string | null>, depth: number): number | null {
+  let index = start;
+  while (index < lines.length) {
     const line = lines[index]!;
-    if (/^ *$/.test(line) || line.startsWith('#')) continue;
-    const entry = keyLine.exec(line);
+    if (insignificant(line)) { index++; continue; }
+    const lead = indentOf(line);
+    if (lead < indent) return index;
+    if (lead > indent) return null;
+    const entry = keyLine.exec(line.slice(lead));
     if (!entry) return null;
     const [, key, raw] = entry;
     if (values.has(key!)) return null;
-    if (raw === undefined) { values.set(key!, null); continue; }
+    index++;
+    if (raw === undefined) {
+      values.set(key!, null);
+      const end = readChild(lines, index, indent, depth);
+      if (end === null) return null;
+      index = end;
+      continue;
+    }
     // A block scalar's own lines belong to it, not to the map.
     if (blockScalar.test(raw.trimEnd())) {
-      const consumed = consumeBlock(lines, index + 1);
+      const consumed = consumeBlock(lines, index, indent);
       if (consumed === null) return null;
-      index = consumed;
+      index = consumed + 1;
       values.set(key!, null);
       continue;
     }
@@ -140,8 +200,39 @@ export function skillFrontmatterName(document: string): string | null {
     if (value === undefined) return null;
     values.set(key!, value);
   }
-  const name = values.get('name');
-  return typeof name === 'string' && validSkillName(name) ? name : null;
+  return index;
+}
+// The value of a key written with nothing after the colon: a nested map or list
+// indented deeper, a list at the key's own indentation (which YAML allows for
+// lists only), or nothing, which is null.
+function readChild(lines: string[], start: number, parent: number, depth: number): number | null {
+  let index = start;
+  while (index < lines.length && insignificant(lines[index]!)) index++;
+  if (index >= lines.length) return index;
+  const line = lines[index]!;
+  const lead = indentOf(line);
+  const item = /^-(?: |$)/.test(line.slice(lead));
+  if (lead < parent || lead === parent && !item) return start;
+  if (depth + 1 >= maxNesting) return null;
+  return item ? readSequence(lines, index, lead) : readMapping(lines, index, lead, new Map(), depth + 1);
+}
+// A block list of single-line scalars. An item that is a map, a nested list or
+// a block scalar is not resolved here.
+function readSequence(lines: string[], start: number, indent: number): number | null {
+  let index = start;
+  while (index < lines.length) {
+    const line = lines[index]!;
+    if (insignificant(line)) { index++; continue; }
+    const lead = indentOf(line);
+    if (lead < indent) return index;
+    if (lead > indent) return null;
+    const item = /^- +(\S.*)$/.exec(line.slice(lead));
+    // At the key's own indentation a non-item line is the next key; deeper, it is an error the caller reports.
+    if (!item) return /^-(?: |$)/.test(line.slice(lead)) ? null : index;
+    if (scalar(item[1]!.trimEnd()) === undefined) return null;
+    index++;
+  }
+  return index;
 }
 // A recognized single-line value. `undefined` means the line is not understood
 // at all, which refuses the whole document; `null` means it is well-formed YAML
@@ -159,7 +250,8 @@ function scalar(value: string): string | null | undefined {
     const exact = /^'((?:[^']|'')*)'$/.exec(value);
     return exact ? exact[1]!.replaceAll("''", "'") : undefined;
   }
-  if (/^[[{]/.test(value)) return balanced(value) ? null : undefined;
+  // A comment may follow a closed collection, as it may follow a plain scalar.
+  if (/^[[{]/.test(value)) return balanced(value.replace(/\s+#.*$/, '')) ? null : undefined;
   if (/^[-?:,\]}#&*!|>%@`]/.test(value)) return undefined;
   const plain = value.replace(/\s+#.*$/, '').trimEnd();
   // A `: ` inside a plain scalar is a mapping, which this does not resolve.
@@ -170,15 +262,16 @@ function scalar(value: string): string | null | undefined {
 // their text is never read, so a name declared this way is refused.
 const blockScalar = /^[|>][+-]?$/;
 // Returns the index of the block's last line, or null when the block's
-// indentation decreases, which YAML rejects outright.
-function consumeBlock(lines: string[], start: number): number | null {
+// indentation decreases, which YAML rejects outright. The block is every
+// following line indented deeper than the key that introduced it.
+function consumeBlock(lines: string[], start: number, parent: number): number | null {
   let indent = 0;
   let last = start - 1;
   for (let index = start; index < lines.length; index++) {
     const line = lines[index]!;
     if (/^ *$/.test(line)) { last = index; continue; }
     const leading = line.length - line.trimStart().length;
-    if (leading === 0) break;
+    if (leading <= parent) break;
     if (!indent) indent = leading;
     if (leading < indent) return null;
     last = index;

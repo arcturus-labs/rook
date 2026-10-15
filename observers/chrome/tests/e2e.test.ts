@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { buildApp } from '../../../service/app.js';
 import { webId } from '../src/core.js';
-import { fixture, fixtureSkills } from './fixture.js';
+import { fixture, fixtureSkills, rejected, tarSkillFiles, zipSkillFiles } from './fixture.js';
 import { agentSkillsPath } from '../src/agent-skills-index.js';
 
 test('unpacked MV3 observer activates the focused hierarchy in the real service', { timeout: 90000 }, async () => {
@@ -45,21 +45,29 @@ test('unpacked MV3 observer activates the focused hierarchy in the real service'
     // Published single-file skills land on the level that published them, with
     // the exact served document materialized as that skill's SKILL.md.
     const rootSkills = root.capabilities.filter(capability => capability.type === 'skill');
-    assert.deepEqual(rootSkills.map(capability => capability.name), ['root-skill']);
+    assert.deepEqual(rootSkills.map(capability => capability.name), ['root-skill', 'tar-skill']);
     assert.equal(rootSkills[0]!.files!['SKILL.md'], fixtureSkills.root);
     assert.equal(await readFile(join(rootSkills[0]!.path, 'SKILL.md'), 'utf8'), fixtureSkills.root);
+    // A tar.gz skill is extracted inside the real MV3 worker (DecompressionStream
+    // available there) into every published file, exact and on disk.
+    assert.deepEqual(rootSkills[1]!.files, tarSkillFiles);
+    for (const [path, content] of Object.entries(tarSkillFiles)) assert.equal(await readFile(join(rootSkills[1]!.path, path), 'utf8'), content, path);
     const project = await detail(expected[1]!);
-    assert.deepEqual(project.capabilities.map(capability => capability.type).sort(), ['llms_txt', 'skill']);
-    const projectSkill = project.capabilities.find(capability => capability.type === 'skill')!;
-    assert.equal(projectSkill.name, 'project-skill');
+    assert.deepEqual(project.capabilities.map(capability => capability.type).sort(), ['llms_txt', 'skill', 'skill']);
+    const projectSkill = project.capabilities.find(capability => capability.name === 'project-skill')!;
     assert.equal(await readFile(join(projectSkill.path, 'SKILL.md'), 'utf8'), fixtureSkills.project);
-    // A digest that does not match the served bytes is rejected, and an archive
-    // entry is skipped without ever being downloaded, while the valid skill and
-    // llms.txt of the same index still activate.
-    assert.equal(root.capabilities.some(capability => capability.name === 'tampered-skill'), false);
-    assert.equal(root.capabilities.some(capability => capability.name === 'zipped-skill'), false);
+    const zipSkill = project.capabilities.find(capability => capability.name === 'zip-skill')!;
+    assert.deepEqual(zipSkill.files, zipSkillFiles);
+    for (const [path, content] of Object.entries(zipSkillFiles)) assert.equal(await readFile(join(zipSkill.path, path), 'utf8'), content, path);
+    // A digest that does not match the served bytes, and every hostile, binary,
+    // oversized, unsupported or mislabeled archive, is dropped alone while the
+    // valid skills and llms.txt of the same index still activate.
+    const skillNames = root.capabilities.map(capability => capability.name);
+    for (const name of ['tampered-skill', ...Object.keys(rejected)]) assert.equal(skillNames.includes(name), false, name);
     assert.ok(site.requests.includes('/.well-known/agent-skills/tampered-skill.md'));
-    assert.equal(site.requests.includes('/.well-known/agent-skills/zipped.zip'), false);
+    for (const name of Object.keys(rejected)) assert.ok(site.requests.includes(`/.well-known/agent-skills/${name}.tar.gz`), name);
+    assert.ok(site.requests.includes('/.well-known/agent-skills/tar-skill.tar.gz'));
+    assert.ok(site.requests.includes('/project/no-file/skills/zip-skill.zip'));
     assert.ok(site.requests.includes('/' + agentSkillsPath));
     // The leaf activates with no published artifacts of its own.
     assert.deepEqual((await detail(expected[2]!)).capabilities, []);

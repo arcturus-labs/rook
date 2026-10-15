@@ -29,9 +29,9 @@ rather than queued.
 
 A capability is an artifact an agent can put to work. Agent skills, `llms.txt`
 files and raw WebMCP bundles with generated skills are implemented, including
-single-file agent skills a website publishes at `/.well-known/agent-skills/`
-and verifies with a digest. WebMCP browser discovery and invocation remain
-future work, as do published skill archives. MCP servers, A2A agent cards, and
+agent skills a website publishes at `/.well-known/agent-skills/` (a single file
+or a `.tar.gz`/`.zip` archive, text files only) and verifies with a digest.
+WebMCP browser discovery and invocation remain future work. MCP servers, A2A agent cards, and
 other agent types are future examples, not current behavior. Capabilities are
 researched per environment and materialized as agent-readable files. A verified
 digest means the published bytes are intact; it is not approval of what they say.

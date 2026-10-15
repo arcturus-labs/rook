@@ -119,14 +119,15 @@ test('one unusable artifact never discards the valid skills of the same index', 
     assert.deepEqual(capabilities.map(capability => skillData(skillFiles(capability)).name), ['alpha', 'omega'], label);
   }
 });
-test('archives are skipped without being downloaded', async () => {
+test('an archive entry is downloaded, and unusable archive bytes drop only that entry', async () => {
   const alpha = skillDocument('alpha');
-  const { capabilities, requests } = await discover({
+  const { capabilities, requests, logged } = await discover({
     index: indexDocument([skillEntry('zipped', 'zipped.zip', 'archive bytes', 'archive'), skillEntry('alpha', 'alpha.md', alpha)]),
     artifacts: { [base + 'zipped.zip']: 'archive bytes', [base + 'alpha.md']: alpha },
   });
   assert.deepEqual(capabilities, [{ type: 'skill', files: { 'SKILL.md': alpha } }]);
-  assert.deepEqual(requests.map(request => request.url), [indexUrl, base + 'alpha.md']);
+  assert.deepEqual(requests.map(request => request.url).sort(), [indexUrl, base + 'alpha.md', base + 'zipped.zip'].sort());
+  assert.ok(logged.includes('probe.agent_skills:archive_unsupported'));
 });
 test('cross-origin artifacts need an explicit host grant and are fetched without credentials', async () => {
   const alpha = skillDocument('alpha');

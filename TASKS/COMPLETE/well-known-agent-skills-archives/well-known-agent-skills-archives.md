@@ -1,14 +1,15 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 360
 created: 2026-10-14
-touched: 2026-10-14
+touched: 2026-10-15
 source_issue: ""
 tags: [chrome-extension, discovery, agent-skills, archives]
 status_history:
   - "2026-10-14 | created -> todo (distinct fast follow; waiting for single-file task)"
   - "2026-10-15 | todo -> in_progress (single-file complete on main; archive planning dispatched)"
+  - "2026-10-15 | in_progress -> done (implemented test-first, validated with isolated QA and live smoke, merged locally to main; see outcome.md)"
 ---
 
 # Discover archive-based well-known agent skills
@@ -19,21 +20,21 @@ Fast follow to single-file discovery, not part of that implementation. Reuse its
 
 Read the preceding task's full documentation, implementation, test evidence, decisions, residual risks and outcomes—not just its summary:
 
-- [Completed task card](../COMPLETE/well-known-agent-skills-single-file/well-known-agent-skills-single-file.md)
-- [Brainstorm](../COMPLETE/well-known-agent-skills-single-file/brainstorm.md)
-- [Todos](../COMPLETE/well-known-agent-skills-single-file/todos.md)
-- [Outcome and reproducible QA](../COMPLETE/well-known-agent-skills-single-file/outcome.md)
-- [Completed task directory](../COMPLETE/well-known-agent-skills-single-file/)
+- [Completed task card](../well-known-agent-skills-single-file/well-known-agent-skills-single-file.md)
+- [Brainstorm](../well-known-agent-skills-single-file/brainstorm.md)
+- [Todos](../well-known-agent-skills-single-file/todos.md)
+- [Outcome and reproducible QA](../well-known-agent-skills-single-file/outcome.md)
+- [Completed task directory](../well-known-agent-skills-single-file/)
 
 The prerequisite is complete; the links above are final.
 
 ## Ordered startup to-do list
 
-- [ ] **First: investigate all documentation and outcomes from the single-file task linked above**, including its WIP or completed planning directory, task card, outcome, actual changes and tests. Confirm the prerequisite has completed; carry forward its contracts and limitations.
-- [ ] After reading that material, perform any additional research needed: current discovery RFC, real publisher archives, ZIP/tar.gz browser libraries, MV3 bundling/CSP, extraction safety and binary-resource compatibility.
-- [ ] Create this task's own `TASKS/WIP/well-known-agent-skills-archives/brainstorm.md`, recording the prior-task learnings, research, proposed behavior, unanswered questions, acceptance criteria and QA plan.
-- [ ] Create this task's own `TASKS/WIP/well-known-agent-skills-archives/todos.md` after planning resolves the questions; link both documents here. The user specifically requested that the future task's planning agent author these documents after researching its predecessor. This is a planning assignment, not permission to implement before planning is ready; the orchestrator must still provision an isolated worktree before dispatch.
-- [ ] Once planning is ready, implement and validate archive discovery in its own isolated implementation task/worktree; keep progress and results visible.
+- [x] **First: investigate all documentation and outcomes from the single-file task linked above**, including its WIP or completed planning directory, task card, outcome, actual changes and tests. Confirm the prerequisite has completed; carry forward its contracts and limitations.
+- [x] After reading that material, perform any additional research needed: current discovery RFC, real publisher archives, ZIP/tar.gz browser libraries, MV3 bundling/CSP, extraction safety and binary-resource compatibility.
+- [x] Create this task's own `TASKS/WIP/well-known-agent-skills-archives/brainstorm.md`, recording the prior-task learnings, research, proposed behavior, unanswered questions, acceptance criteria and QA plan.
+- [x] Create this task's own `TASKS/WIP/well-known-agent-skills-archives/todos.md` after planning resolves the questions; link both documents here. The user specifically requested that the future task's planning agent author these documents after researching its predecessor. This is a planning assignment, not permission to implement before planning is ready; the orchestrator must still provision an isolated worktree before dispatch.
+- [x] Once planning is ready, implement and validate archive discovery in its own isolated implementation task/worktree; keep progress and results visible.
 
 ## Requirements to carry into planning
 
@@ -54,11 +55,13 @@ The prerequisite is complete; the links above are final.
 - [Cloudflare discovery RFC](https://github.com/cloudflare/agent-skills-discovery-rfc)
 - [Agent Skills format](https://agentskills.io/specification)
 - [Evil Martians publishing guide](https://evilmartians.com/chronicles/publishing-agent-skills-discovery-index)
-- Existing contracts: [external observers](../../ARCHITECTURE/external-observers.md), [environment API](../../ARCHITECTURE/environment-service.md), [artifact service](../../ARCHITECTURE/artifact-service.md).
+- Existing contracts: [external observers](../../../ARCHITECTURE/external-observers.md), [environment API](../../../ARCHITECTURE/environment-service.md), [artifact service](../../../ARCHITECTURE/artifact-service.md).
 
 ## Status
 
-Planning complete 2026-10-15: predecessor reviewed, archive research done, [brainstorm](../WIP/well-known-agent-skills-archives/brainstorm.md) and [todos](../WIP/well-known-agent-skills-archives/todos.md) authored. All eight brainstorm questions confirmed with recommended defaults on 2026-10-15 (user asked to keep both tasks moving without a gate). Implementation dispatch follows on a fresh orchestrator-provisioned worktree. No code has been written.
+Complete 2026-10-15; see the [outcome](./outcome.md). Earlier planning notes follow.
+
+Planning complete 2026-10-15: predecessor reviewed, archive research done, [brainstorm](./brainstorm.md) and [todos](./todos.md) authored. All eight brainstorm questions confirmed with recommended defaults on 2026-10-15 (user asked to keep both tasks moving without a gate). Implementation dispatch follows on a fresh orchestrator-provisioned worktree. No code has been written.
 
 ## Dispatch
 

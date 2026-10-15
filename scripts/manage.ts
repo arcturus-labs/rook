@@ -82,7 +82,7 @@ async function main() {
       if (!record) throw new Error('Seeding requires a verified managed instance started by scripts/run.sh');
       await verify(record);
       const { seed } = await import('../service/dev/seed.js');
-      await seed(base); console.info('Seeded 3 example environments (repeat-safe upserts).'); return;
+      await seed(base); console.info('Seeded 4 example environments (repeat-safe upserts).'); return;
     }
     if (record && owned(record)) {
       if (command === 'stop') {

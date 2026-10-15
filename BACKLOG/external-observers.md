@@ -21,3 +21,4 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - I want to make it obvious what the version is of the observer so that I cana recognize if the wrong one is installed
 - Explain Chrome's local access permission before Rook triggers it: notify users why a WebMCP page needs to connect to the local Rook service and what Chrome's site permission grants. Decide the UI and trigger flow in a later task.
 - Clicking on the Environment tab takes me back to the root environment page.
+- Well-known skills RFC extras: redirect handling and caching/ETag behavior from the draft discovery RFC are deliberately not implemented (direct non-redirected responses only, no cache). Revisit only if publishers need them.

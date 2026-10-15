@@ -9,5 +9,6 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - Store content hashes for every capability type; skill hashes cover the complete skill contents. Compare incoming versions at item granularity so only changed capabilities need renewed approval.
 - Coordinate reminder decisions/versioning with environment offers, and expose approval status for the Rook client.
 - Retained inactive environments/history: clarify meaning and ownership before scheduling. Working direction: persist only environments with attached artifacts (see [environment-service.md](environment-service.md)); artifact-less activations are not durable records.
+- Binary assets in public skill file maps: published skill archives that contain images or other non-text files are rejected whole today because the environment API stores `files` as UTF-8 text in 1 MiB JSON bodies. Supporting them needs a service decision (blob/base64 file entries, size limits beyond 1 MiB, materialization of binary files) before the Chrome observer can stop excluding them.
 
 Saved-artifact integration into the environment service belongs to iteration 1, not an unspecified later task.

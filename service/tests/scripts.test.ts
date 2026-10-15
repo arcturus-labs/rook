@@ -37,7 +37,7 @@ test('managed lifecycle, repeat seed, isolation, stale records and production se
   await run('run.sh'); assert.equal(readFileSync(recordPath, 'utf8'), record);
   await run('seed.sh'); await run('seed.sh');
   const list = () => fetch(`http://127.0.0.1:${first.port}/rook/environments`).then(r => r.json());
-  assert.deepEqual(Object.keys(await list()).sort(), ['mac:example-notes', 'web:docs.example.test', 'web:empty.example.test']);
+  assert.deepEqual(Object.keys(await list()).sort(), ['mac:example-notes', 'web:docs.example.test', 'web:empty.example.test', 'web:skills.example.test']);
   await run('run.sh', second); await run('seed.sh', second);
   const secondRecord = readFileSync(join(second.home, 'run/instance.json'), 'utf8');
   writeFileSync(recordPath, secondRecord);
@@ -46,9 +46,9 @@ test('managed lifecycle, repeat seed, isolation, stale records and production se
   writeFileSync(recordPath, record);
   await run('run.sh', first, ['stop']);
   const secondList = await fetch(`http://127.0.0.1:${second.port}/rook/environments`).then(r => r.json());
-  assert.equal(Object.keys(secondList).length, 3);
+  assert.equal(Object.keys(secondList).length, 4);
   await run('run.sh'); assert.deepEqual(await list(), {});
-  await run('seed.sh'); assert.equal(Object.keys(await list()).length, 3);
+  await run('seed.sh'); assert.equal(Object.keys(await list()).length, 4);
   await run('run.sh', first, ['stop']);
   mkdirSync(join(first.home, 'run'), { recursive: true });
   writeFileSync(recordPath, JSON.stringify({ ...JSON.parse(record), pid: 99999999 }));

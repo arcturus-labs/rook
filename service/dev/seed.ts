@@ -16,6 +16,22 @@ export const examples = [
     'SKILL.md': '---\nname: notes\ndescription: Navigate a sample notebook\n---\nSummarize notes only when asked.',
     'references/conventions.md': '# Notebook conventions\nKeep private notes private.',
   } }], reminders: 'Ask before sharing notes.', metadata: { title: 'Example notebook', workspace: 'Demo' } },
+  // The shape the Chrome observer reports for skills published as archives:
+  // many text files with their paths preserved. A test in observers/chrome keeps
+  // these identical to what extracting the stub site's archives produces.
+  { environment_id: 'web:skills.example.test', capabilities: [
+    { type: 'skill', files: {
+      'SKILL.md': '---\nname: tar-skill\ndescription: A multi-file skill published as a tar.gz archive.\n---\n\n# tar-skill\n\nRead references/guide.md, then run scripts/check.sh only if the user asks.\n',
+      'references/guide.md': '# Guide\n\nPublished inside the archive, with accents — ✓.\n',
+      'scripts/check.sh': '#!/bin/sh\n# Stored as inert text; Rook never executes it.\necho "checking"\n',
+      'assets/notes.txt': 'Plain text assets are kept as text.\n',
+    } },
+    { type: 'skill', files: {
+      'SKILL.md': '---\nname: zip-skill\ndescription: A multi-file skill published as a ZIP archive.\n---\n\n# zip-skill\n\nSee references/api.md.\n',
+      'references/api.md': '# API\n\nA nested ZIP reference file.\n',
+      'scripts/build.sh': '#!/bin/sh\necho "build"\n',
+    } },
+  ], metadata: { title: 'Example site publishing skill archives', observer: 'demo' } },
   { environment_id: 'web:empty.example.test', metadata: { title: 'An environment without capabilities' } },
 ];
 export async function seed(base: string) {

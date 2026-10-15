@@ -25,6 +25,12 @@ export function probeContext(fetcher: typeof fetch, log: ProbeLog, options: Prob
 export function textDocument(response: Response): boolean {
   return response.ok && !response.redirected && /^text\/(?!html(?:\s*;|$))[a-z0-9.+-]+(?:\s*;|$)/i.test(response.headers.get('content-type') ?? '');
 }
+// Archives are binary, so a content type is only a hint: the bytes' magic number
+// and digest decide what they are. What is refused is a document that is plainly
+// something else, such as a sign-in page or a JSON error, served in place of one.
+export function archiveDocument(response: Response): boolean {
+  return response.ok && !response.redirected && !/^(?:text\/html|application\/xhtml\+xml|application\/(?:[a-z0-9.-]+\+)?json)(?:\s*;|$)/i.test(response.headers.get('content-type') ?? '');
+}
 // The discovery index is JSON, so llms.txt's text acceptance is deliberately not
 // reused: an HTML sign-in page or a plain-text soft 404 is never an index.
 export function jsonDocument(response: Response): boolean {
