@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { acceptablePageLoad, isSettingsChange, levels, observable, settingsFrom, desired, probeUrl, storageKeys, webId } from '../src/core.js';
+import { acceptablePageLoad, activationBody, activationBodyLimit, fitActivation, isSettingsChange, levels, observable, settingsFrom, desired, probeUrl, storageKeys, webId, type Capability } from '../src/core.js';
 
 test('normalizes URL and builds scheme-less IDs', () => {
   assert.deepEqual(levels('HTTPS://Example.ORG:443/project-x/doc-y/?token=secret#frag'), ['https://example.org','https://example.org/project-x','https://example.org/project-x/doc-y']);
@@ -51,6 +51,27 @@ test('probe URL and full page plus only ancestors with hits', () => {
   const urls = levels('https://example.org/a/b')!;
   assert.equal(probeUrl(urls[1], 'llms.txt'), 'https://example.org/a/llms.txt');
   assert.deepEqual(desired(urls, new Map([[urls[0], [{ type: 'llms_txt', text: 'root' }]]])), [urls[0], urls[2]]);
+});
+test('capabilities carry llms.txt text and ordinary skill file maps', () => {
+  const capabilities: Capability[] = [{ type: 'llms_txt', text: 'doc' }, { type: 'skill', files: { 'SKILL.md': '---\nname: a\n---\nbody\n' } }];
+  assert.deepEqual(capabilities.map(capability => capability.type), ['llms_txt', 'skill']);
+  const body = JSON.parse(activationBody('web:example.org', capabilities, { url: 'https://example.org', title: 't' }));
+  assert.deepEqual(body.capabilities, capabilities);
+  assert.equal('capabilities' in JSON.parse(activationBody('web:example.org', [], { url: 'https://example.org', title: 't' })), false);
+});
+test('oversized skill results are dropped to fit the service body limit, never the report or llms.txt', () => {
+  const metadata = { url: 'https://example.org/a', title: 't' };
+  const skill = (size: number): Capability => ({ type: 'skill', files: { 'SKILL.md': 'x'.repeat(size) } });
+  const llms: Capability = { type: 'llms_txt', text: 'y'.repeat(1000) };
+  assert.equal(activationBodyLimit, 1_000_000);
+  assert.deepEqual(fitActivation('web:example.org/a', [llms, skill(10)], metadata), [llms, skill(10)]);
+  // Dropping is deterministic from the end, so earlier index entries survive.
+  assert.deepEqual(fitActivation('web:example.org/a', [llms, skill(600_000), skill(600_000)], metadata), [llms, skill(600_000)]);
+  assert.deepEqual(fitActivation('web:example.org/a', [llms, skill(2_000_000)], metadata), [llms]);
+  // A baseline llms.txt beyond the limit keeps its pre-existing behavior rather than silently changing it.
+  const huge: Capability = { type: 'llms_txt', text: 'y'.repeat(1_200_000) };
+  assert.deepEqual(fitActivation('web:example.org/a', [huge], metadata), [huge]);
+  assert.deepEqual(fitActivation('web:example.org/a', [huge, skill(10)], metadata), [huge]);
 });
 test('settings-change detection uses storage keys so period edits reschedule the alarm', () => {
   assert.deepEqual([...storageKeys].sort(), ['observerReactivatePeriodSeconds', 'servicePort']);

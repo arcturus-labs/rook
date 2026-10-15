@@ -19,7 +19,7 @@ slash.
 
 Three artifact kinds attach to environments:
 
-- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as a single-file agent skill (`SKILL.md`) from raw saved definitions. The Chrome observer discovers native tools from the live top-level document; agents invoke them through Rook in that document's browser session.
+- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as a single-file agent skill (`SKILL.md`) from raw saved definitions. The Chrome observer discovers native tools from the live top-level document; agents invoke them through Rook in that document's browser session. Websites can also publish single-file agent skills at `/.well-known/agent-skills/index.json`, which the Chrome observer discovers at every level of the URL hierarchy and verifies against each entry's SHA-256 digest before attaching it to that level. Published skill archives are not yet supported.
 - **Reminders** — notes, to-dos, and standing instructions for working there.
 - **Metadata** — descriptive facts about the environment (URL, title, icon).
 

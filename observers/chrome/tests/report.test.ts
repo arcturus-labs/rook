@@ -25,6 +25,27 @@ const { observe, probe_and_report, reactivateAlarm, reactivatePeriodMs, schedule
 
 const tab = { id: 7, url: 'https://example.org/a/b', title: 't' } as chrome.tabs.Tab;
 const hit = [{ type: 'llms_txt' as const, text: 'cap' }];
+const skill = { type: 'skill' as const, files: { 'SKILL.md': '---\nname: published-skill\n---\nbody\n' } };
+
+test('discovered skills report at the level that published them, next to that level llms.txt', async () => {
+  const sent: { id: string; capabilities: unknown[] }[] = [];
+  const probeFn = async (level: string) => level === 'https://example.org' ? [...hit, skill] : level.endsWith('/a') ? [skill] : [];
+  await observe('https://example.org/a/b', tab, { reactivatePeriod: 60, servicePort: 7665 }, probeFn as any,
+    (async (observation: { id: string; capabilities: unknown[] }) => { sent.push(observation); }) as any);
+  assert.deepEqual(sent.map(observation => observation.id).sort(), ['web:example.org', 'web:example.org/a', 'web:example.org/a/b']);
+  assert.deepEqual(sent.find(observation => observation.id === 'web:example.org')!.capabilities, [...hit, skill]);
+  assert.deepEqual(sent.find(observation => observation.id === 'web:example.org/a')!.capabilities, [skill]);
+  // The leaf still reports, and a published ancestor skill is never copied onto it.
+  assert.deepEqual(sent.find(observation => observation.id === 'web:example.org/a/b')!.capabilities, []);
+});
+
+test('probes receive the configured service port and a Chrome host-grant check', async () => {
+  const seen: { servicePort?: number; permitted?: (origin: string) => Promise<boolean> }[] = [];
+  const probeFn = (async (_level: string, _fetcher: unknown, _log: unknown, options: { servicePort?: number }) => { seen.push(options); return []; }) as any;
+  await probe_and_report('https://example.org/a/b', true, tab, 17665, probeFn, (async () => {}) as any);
+  assert.equal(seen[0]?.servicePort, 17665);
+  assert.equal(typeof seen[0]?.permitted, 'function');
+});
 
 test('leaf always reports while ancestors report only with content', async () => {
   const sent: string[] = [];

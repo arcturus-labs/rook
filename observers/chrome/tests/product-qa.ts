@@ -1,4 +1,5 @@
 import { webId } from '../src/core.js';
+import { fixtureSkills } from './fixture.js';
 import { strict as assert } from 'node:assert';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -24,6 +25,22 @@ try {
   const active = await list();
   assert.ok([webId(first), webId(fixture), webId(fixture) + '/project/no-file'].every(id => id in active));
   assert.ok(!(webId(fixture) + '/project' in active));
+  // Published single-file skills attach to the level that published them, with
+  // the served document verified against its index digest before activation.
+  const detail = async (id: string) => (await (await fetch(`http://127.0.0.1:${port}/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json()) as
+    { capabilities: { type: string; name: string; path: string; files?: Record<string, string>; text?: string }[] };
+  const root = await detail(webId(fixture));
+  assert.deepEqual(root.capabilities.filter(capability => capability.type === 'skill').map(capability => capability.name), ['root-skill']);
+  assert.equal(root.capabilities.find(capability => capability.name === 'root-skill')!.files!['SKILL.md'], fixtureSkills.root);
+  assert.equal(await readFile(join(root.capabilities.find(capability => capability.name === 'root-skill')!.path, 'SKILL.md'), 'utf8'), fixtureSkills.root);
+  assert.ok(root.capabilities.some(capability => capability.type === 'llms_txt'));
+  // The bad-digest entry and the archive never become capabilities.
+  assert.equal(root.capabilities.some(capability => ['tampered-skill', 'zipped-skill'].includes(capability.name)), false);
+  const project = await detail(webId(fixture) + '/project/no-file');
+  assert.deepEqual(project.capabilities.filter(capability => capability.type === 'skill').map(capability => capability.name), ['project-skill']);
+  assert.equal(project.capabilities.find(capability => capability.name === 'project-skill')!.files!['SKILL.md'], fixtureSkills.project);
+  // The focused leaf activates with no published artifacts of its own.
+  assert.deepEqual((await detail(webId(first))).capabilities, []);
   const client = await browser.newPage();
   await client.goto(`http://127.0.0.1:${port}/rook/client/`);
   await client.screenshot({ path: join(evidence, 'client-list.png'), fullPage: true });
@@ -34,6 +51,14 @@ try {
   await client.screenshot({ path: join(evidence, 'client-metadata.png'), fullPage: true });
   await client.goto(detailUrl + '/llms.txt');
   await client.screenshot({ path: join(evidence, 'client-llms.png'), fullPage: true });
+  // The discovered skill is browsable like any other: header plus file accordion.
+  await client.goto(detailUrl + '/skills/root-skill');
+  // The file accordion's summary has no exposed button role, so this matches the client suite's own locator.
+  await client.getByText('SKILL.md', { exact: true }).click();
+  const skillText = await client.innerText('main');
+  assert.match(skillText, /name: root-skill/);
+  assert.match(skillText, /Fixture root skill body/);
+  await client.screenshot({ path: join(evidence, 'client-skill.png'), fullPage: true });
   // Public-site availability varies by network: an actual visit and capability assertion are required.
   const publicPage = await browser.newPage();
   await publicPage.goto('https://stripe.com/', { waitUntil: 'domcontentloaded', timeout: 20000 });

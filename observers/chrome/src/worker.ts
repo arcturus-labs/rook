@@ -1,10 +1,10 @@
 import { WebMcpOwners } from './webmcp-owner.js';
-import { acceptablePageLoad, isSettingsChange, levels, observable, settingsFrom, webId, type Capability, type Settings } from './core.js';
+import { acceptablePageLoad, activationBody, fitActivation, isSettingsChange, levels, observable, settingsFrom, webId, type Capability, type Metadata, type Settings } from './core.js';
 import { probeLevel } from './discovery.js';
 // Exported for deterministic unit tests of the probe-and-report contract.
 export { probe_and_report, observe };
 
-interface Observation { id: string; capabilities: Capability[]; metadata: { url: string; title: string; favicon_url?: string } }
+interface Observation { id: string; capabilities: Capability[]; metadata: Metadata }
 interface PageLoad { url: string; statusCode: number }
 const loads = new Map<number, PageLoad>();
 const log = (operation: string, outcome: string, requestId?: string) => console.info(JSON.stringify({ component: 'rook.chrome', operation, outcome, ...(requestId ? { requestId } : {}) }));
@@ -18,13 +18,18 @@ async function focused(): Promise<chrome.tabs.Tab | undefined> {
   if (!window?.id) return undefined;
   return (await chrome.tabs.query({ active: true, windowId: window.id }))[0];
 }
-function metadata(tab: chrome.tabs.Tab, url: string): Observation['metadata'] {
+function metadata(tab: chrome.tabs.Tab, url: string): Metadata {
   return { url, title: tab.title ?? '', ...(tab.favIconUrl ? { favicon_url: tab.favIconUrl } : {}) };
 }
+// Chrome's site-access control is authoritative for every fetch, including
+// artifact URLs a published index points at on another origin.
+const permitted = async (origin: string) => chrome.permissions.contains({ origins: [origin + '/*'] }).catch(() => false);
 async function sendActivation(observation: Observation, port: number) {
   try {
+    const capabilities = fitActivation(observation.id, observation.capabilities, observation.metadata);
+    if (capabilities.length !== observation.capabilities.length) log('activate', 'capabilities_trimmed');
     const response = await fetch(`http://127.0.0.1:${port}/rook/environments/activate`, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ environment_id: observation.id, ...(observation.capabilities.length ? { capabilities: observation.capabilities } : {}), metadata: observation.metadata }) });
+      body: activationBody(observation.id, capabilities, observation.metadata) });
     log('activate', response.ok ? 'success' : `http_${response.status}`, response.headers.get('x-request-id') ?? undefined);
     await chrome.storage.local.set({ serviceUnreachable: !response.ok });
   } catch { log('activate', 'unreachable'); await chrome.storage.local.set({ serviceUnreachable: true }); }
@@ -39,7 +44,7 @@ async function probe_and_report(level: string, report_even_if_no_artifacts_prese
   probeFn: typeof probeLevel = probeLevel, sendFn: typeof sendActivation = sendActivation) {
   // A failing probe is an empty result, never a dropped observation: the leaf
   // decision below still runs. Matches production probeLevel, which catches.
-  const capabilities = await probeFn(level, fetch, (operation: string, outcome: string) => log(operation, outcome)).catch(() => []);
+  const capabilities = await probeFn(level, fetch, (operation: string, outcome: string) => log(operation, outcome), { servicePort: port, permitted }).catch(() => []);
   if (!capabilities.length && !report_even_if_no_artifacts_present) return;
   await sendFn({ id: webId(level), capabilities, metadata: metadata(tab, level) }, port);
 }
@@ -71,12 +76,12 @@ async function observeCurrentFocus() {
   const tab = await focused();
   const url = tab?.url;
   // Chrome's site-access control is authoritative; a denied host is not probed.
-  const permitted = url && levels(url) ? await chrome.permissions.contains({ origins: [new URL(url).origin + '/*'] }).catch(() => false) : false;
+  const granted = url && levels(url) ? await permitted(new URL(url).origin) : false;
   const load = tab?.id === undefined ? undefined : loads.get(tab.id);
   // A known failed main-frame load never activates; without a response record
   // (cached or in-page navigation) a completed tab still activates. Probe
   // results, not the navigation event, decide ancestor reporting.
-  if (!tab || !observable(url, tab?.incognito ?? false, config.servicePort) || !permitted ||
+  if (!tab || !observable(url, tab?.incognito ?? false, config.servicePort) || !granted ||
     (load && load.url === url && load.statusCode !== 200 && load.statusCode !== 304) ||
     !acceptablePageLoad(url, tab?.status, undefined)) {
     return;

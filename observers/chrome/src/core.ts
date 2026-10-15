@@ -33,8 +33,31 @@ export function observable(raw: string | undefined, incognito: boolean, port: nu
   return true;
 }
 export function webId(level: string): string { return 'web:' + level.replace(/^https?:\/\//, ''); }
-export interface Capability { type: 'llms_txt'; text: string }
+// Capabilities are reported exactly as the environment API accepts them: an
+// llms.txt document or an ordinary skill whose file map carries SKILL.md.
+export type Capability = { type: 'llms_txt'; text: string } | { type: 'skill'; files: Record<string, string> };
+export interface Metadata { url: string; title: string; favicon_url?: string }
 export function probeUrl(level: string, path: string) { return level + '/' + path; }
+// The service accepts 1 MiB JSON bodies; this leaves headroom for the request
+// envelope so a discovered skills catalog can never make the body unacceptable.
+export const activationBodyLimit = 1_000_000;
+export function activationBody(id: string, capabilities: Capability[], metadata: Metadata): string {
+  return JSON.stringify({ environment_id: id, ...(capabilities.length ? { capabilities } : {}), metadata });
+}
+// Discovered skills are the only droppable part of a report: an oversized
+// catalog must never suppress the level's activation or its llms.txt. Skills are
+// dropped from the end, so the index's earlier entries survive deterministically.
+// A baseline llms.txt that alone exceeds the limit keeps its existing behavior.
+export function fitActivation(id: string, capabilities: Capability[], metadata: Metadata): Capability[] {
+  const encoder = new TextEncoder();
+  let fitted = capabilities;
+  while (encoder.encode(activationBody(id, fitted, metadata)).length > activationBodyLimit) {
+    const last = fitted.map(capability => capability.type).lastIndexOf('skill');
+    if (last < 0) break;
+    fitted = [...fitted.slice(0, last), ...fitted.slice(last + 1)];
+  }
+  return fitted;
+}
 export function desired(hierarchy: string[], hits: Map<string, Capability[]>): string[] { return hierarchy.filter((level, index) => index === hierarchy.length - 1 || (hits.get(level)?.length ?? 0) > 0); }
 // The observer keeps no presence, history, or reference counts: every observation
 // is computed from the currently focused tab and reported independently.

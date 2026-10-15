@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { buildApp } from '../../../service/app.js';
 import { webId } from '../src/core.js';
-import { fixture } from './fixture.js';
+import { fixture, fixtureSkills } from './fixture.js';
+import { agentSkillsPath } from '../src/agent-skills-index.js';
 
 test('unpacked MV3 observer activates the focused hierarchy in the real service', { timeout: 90000 }, async () => {
   const home = await mkdtemp(join(tmpdir(), 'rook-chrome-e2e-'));
@@ -33,12 +34,35 @@ test('unpacked MV3 observer activates the focused hierarchy in the real service'
     const active = await list();
     assert.deepEqual(Object.keys(active).sort(), expected.sort());
     assert.ok(!(webId(site.base + '/project') in active));
-    const root = await (await fetch(address + '/rook/environments/detail?environment_id=' + encodeURIComponent(expected[0]))).json() as { capabilities: {type: string; text: string; path: string}[]; metadata: {url: string; title: string} };
-    assert.equal(root.capabilities[0].type, 'llms_txt');
-    assert.match(root.capabilities[0].text, /Root fixture/);
-    assert.match(await readFile(root.capabilities[0].path, 'utf8'), /Root fixture/);
+    const detail = async (id: string) => (await (await fetch(address + '/rook/environments/detail?environment_id=' + encodeURIComponent(id))).json()) as
+      { capabilities: { type: string; name: string; text?: string; path: string; files?: Record<string, string> }[]; metadata: { url: string; title: string } };
+    const root = await detail(expected[0]!);
+    assert.equal(root.capabilities[0]!.type, 'llms_txt');
+    assert.match(root.capabilities[0]!.text!, /Root fixture/);
+    assert.match(await readFile(root.capabilities[0]!.path, 'utf8'), /Root fixture/);
     assert.equal(root.metadata.url, site.base);
     assert.equal(root.metadata.title, 'Nested fixture page');
+    // Published single-file skills land on the level that published them, with
+    // the exact served document materialized as that skill's SKILL.md.
+    const rootSkills = root.capabilities.filter(capability => capability.type === 'skill');
+    assert.deepEqual(rootSkills.map(capability => capability.name), ['root-skill']);
+    assert.equal(rootSkills[0]!.files!['SKILL.md'], fixtureSkills.root);
+    assert.equal(await readFile(join(rootSkills[0]!.path, 'SKILL.md'), 'utf8'), fixtureSkills.root);
+    const project = await detail(expected[1]!);
+    assert.deepEqual(project.capabilities.map(capability => capability.type).sort(), ['llms_txt', 'skill']);
+    const projectSkill = project.capabilities.find(capability => capability.type === 'skill')!;
+    assert.equal(projectSkill.name, 'project-skill');
+    assert.equal(await readFile(join(projectSkill.path, 'SKILL.md'), 'utf8'), fixtureSkills.project);
+    // A digest that does not match the served bytes is rejected, and an archive
+    // entry is skipped without ever being downloaded, while the valid skill and
+    // llms.txt of the same index still activate.
+    assert.equal(root.capabilities.some(capability => capability.name === 'tampered-skill'), false);
+    assert.equal(root.capabilities.some(capability => capability.name === 'zipped-skill'), false);
+    assert.ok(site.requests.includes('/.well-known/agent-skills/tampered-skill.md'));
+    assert.equal(site.requests.includes('/.well-known/agent-skills/zipped.zip'), false);
+    assert.ok(site.requests.includes('/' + agentSkillsPath));
+    // The leaf activates with no published artifacts of its own.
+    assert.deepEqual((await detail(expected[2]!)).capabilities, []);
     const missing = await browser.newPage();
     await missing.goto(site.base + '/project/no-file/missing');
     await new Promise(resolve => setTimeout(resolve, 300));

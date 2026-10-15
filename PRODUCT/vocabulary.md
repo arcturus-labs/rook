@@ -20,7 +20,7 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 **Artifact** — anything attached to an environment. The umbrella term covering capabilities, reminders, and metadata.
 
-**Capability** — an artifact an agent can put to work. Agent skills, `llms.txt` files and raw WebMCP bundles with generated skills are implemented. WebMCP browser discovery and invocation remain future work. MCP servers, A2A agent cards, and other agent types are future examples, not current behavior.
+**Capability** — an artifact an agent can put to work. Agent skills, `llms.txt` files and raw WebMCP bundles with generated skills are implemented, including digest-verified single-file agent skills published at a website's `/.well-known/agent-skills/` index. WebMCP browser discovery and invocation remain future work, as do published skill archives. MCP servers, A2A agent cards, and other agent types are future examples, not current behavior.
 
 **Reminder** — notes carried along with an environment. A to-do list, things worth remembering next time, standing instructions for working here.
 
