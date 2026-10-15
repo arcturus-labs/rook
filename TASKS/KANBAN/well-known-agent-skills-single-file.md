@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 350
 created: 2026-10-14
 touched: 2026-10-14
@@ -8,6 +8,7 @@ source_issue: ""
 tags: [chrome-extension, discovery, agent-skills]
 status_history:
   - "2026-10-14 | created -> todo (research and implementation authorized)"
+  - "2026-10-14 | todo -> in_progress (native async worker dispatched)"
 ---
 
 # Discover single-file well-known agent skills hierarchically
@@ -39,4 +40,12 @@ The user explicitly authorized completing the plan and dispatching this task wit
 
 ## Dispatch
 
-Pending orchestrator-provisioned worktree and worker launch. Only this task is authorized for immediate implementation.
+- Worker: native `worker`, `claude-bridge/claude-opus-5`, fresh context, async.
+- Run: `4757e898-ea59-4827-90a3-426b58955f01`.
+- Mission: `2ea21677-de7a-4d66-a60d-9b4b028c3d1a`.
+- Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-single-file`.
+- Branch: `well-known-agent-skills-single-file`.
+- Base: `bf01f887143f2c0f8e6d6df969c6c8e6f225d510` (clean committed main with planning).
+- Prelaunch checks: main clean, worktree clean on matching branch/base, both planning documents present. Worker must independently verify and report isolation before coding.
+- Worker owns implementation, validation, final PRODUCT/ and ARCHITECTURE/ updates and routine local integration. Main checkout is reserved for coordinated task bookkeeping until integration.
+- Only this task is dispatched; archives remain a separate undispatched fast follow.

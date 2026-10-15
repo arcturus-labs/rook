@@ -2,10 +2,10 @@
 
 Official task: [well-known-agent-skills-single-file](../../KANBAN/well-known-agent-skills-single-file.md)
 Planning directory: `TASKS/WIP/well-known-agent-skills-single-file/`
-Worker/session: native async worker; exact run recorded on official task after dispatch.
+Worker/session: native async worker `4757e898-ea59-4827-90a3-426b58955f01` (`claude-bridge/claude-opus-5`).
 Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-single-file` (provisioned by orchestrator)
 Branch: `well-known-agent-skills-single-file`
-Base commit: planning commit on clean main; exact SHA recorded on official task at dispatch.
+Base commit: `bf01f887143f2c0f8e6d6df969c6c8e6f225d510` (clean main including planning).
 
 Worker owns task-driven implementation, test-first vertical slices, validation, PRODUCT/ and ARCHITECTURE/ updates, outcome, and routine local integration. Track progress here with checked boxes and concise evidence. Orchestrator owns task setup and dispatch, not implementation or end-of-task durable documentation. Do not start the archive follow-up in this worker.
 
@@ -14,7 +14,7 @@ Worker owns task-driven implementation, test-first vertical slices, validation, 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator inspected contracts and relevant code during research; worker still reviews independently.
 - [x] Create TASKS/WIP/well-known-agent-skills-single-file/brainstorm.md and TASKS/WIP/well-known-agent-skills-single-file/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ User explicitly authorized completion and immediate dispatch.
 - [ ] Review all TASKS/WIP/well-known-agent-skills-single-file documents (worker).
-- [ ] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator). ~ Exact base/run evidence goes on the official task; validate before coding.
+- [x] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator). ~ Base bf01f887; worktree/branch verified clean; both plans present; async run 4757e898 dispatched. Worker must independently verify before coding.
 - [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).
 - [ ] Confirm the agreed scope is manageable; escalate if further decomposition is needed.
 - [ ] Establish baseline and test-first shared probe seam.
