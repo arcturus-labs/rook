@@ -65,3 +65,10 @@ Planning complete 2026-10-15: predecessor reviewed, archive research done, [brai
 - Planning worker: native `worker`, `claude-bridge/claude-sonnet-5-5:medium`, fresh context, async.
 - Worktree: main checkout (planning only; no implementation). Implementation gets its own isolated worktree later.
 - Planning docs (authored, ready for review): `TASKS/WIP/well-known-agent-skills-archives/brainstorm.md`, `TASKS/WIP/well-known-agent-skills-archives/todos.md`.
+- Implementation worker: native `worker`, `claude-bridge/claude-sonnet-5-5:medium`, fresh context, async.
+- Run: `5d39e8ff-0414-4c37-bd20-da56d39cb491`.
+- Mission: `f7c69066-e130-499b-9c02-4ed507e2d872`.
+- Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-archives`.
+- Branch: `well-known-agent-skills-archives`.
+- Base: `100b2ca1e93dc4e835f95acfc47423f638a268b5` (clean committed main with confirmed planning).
+- Worker owns test-first implementation, validation, stub demos, final PRODUCT/ and ARCHITECTURE/ updates and routine local merge to main (user authorized no-gate merge). Main checkout reserved for coordinated bookkeeping until integration.
