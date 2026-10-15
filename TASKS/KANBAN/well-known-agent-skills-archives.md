@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 360
 created: 2026-10-14
 touched: 2026-10-14
@@ -8,6 +8,7 @@ source_issue: ""
 tags: [chrome-extension, discovery, agent-skills, archives]
 status_history:
   - "2026-10-14 | created -> todo (distinct fast follow; waiting for single-file task)"
+  - "2026-10-15 | todo -> in_progress (single-file complete on main; archive planning dispatched)"
 ---
 
 # Discover archive-based well-known agent skills
@@ -57,4 +58,10 @@ The prerequisite is complete; the links above are final.
 
 ## Status
 
-Not dispatched. Waiting for single-file implementation and outcomes, then task-owned research and planning. No archive library or binary-storage policy has been selected yet.
+Planning dispatched 2026-10-15: research predecessor docs/outcomes, do archive research, author this task's own WIP brainstorm/todos. Implementation follows only after that planning plus a fresh orchestrator-provisioned worktree. No archive library or binary-storage policy has been selected yet.
+
+## Dispatch
+
+- Planning worker: native `worker`, `claude-bridge/claude-sonnet-5-5:medium`, fresh context, async.
+- Worktree: main checkout (planning only; no implementation). Implementation gets its own isolated worktree later.
+- Planning docs: `TASKS/WIP/well-known-agent-skills-archives/brainstorm.md`, `TASKS/WIP/well-known-agent-skills-archives/todos.md` (both copied from templates; worker authors them).
