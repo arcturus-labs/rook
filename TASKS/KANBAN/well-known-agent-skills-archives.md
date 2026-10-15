@@ -44,6 +44,8 @@ The prerequisite is complete; the links above are final.
 - Respect the service's 1 MiB serialized request limit, existing browser site permissions and credential boundaries, and the predecessor's per-level failure isolation and leaf reporting guarantees.
 - Keep archives a module/extension of shared discovery, not a duplicate observer or Old Rook scouting subsystem.
 - Add deterministic archive safety/integrity tests and isolated browser-to-service QA with multi-file resource inspection. Record reproducible outcomes and remaining exclusions.
+- Use https://evilmartians.com/ as the live reference/smoke site for well-known agent skills (real v0.2.0 index with skill-md plus archive entries). Deterministic local fixtures stay primary; live-site checks are supplemental smoke only, never hermetic test assertions.
+- Add stub-service demos for well-known agent skills so demos and QA can exercise discovery without network access. Extend the service dev seed/stub site (see `service/dev/seed.ts`, `scripts/seed.sh`) and unify with the observer test fixture (`observers/chrome/tests/fixture.ts`) where sensible, per the BACKLOG testing-stub unification idea. Deterministic fixtures remain the hermetic path; the stub demos are for hands-on demo/QA.
 - Worker owns task-driven, test-first implementation and updates PRODUCT/ and ARCHITECTURE/ at task completion to describe actual implemented behavior. These final documentation updates are the worker's responsibility, not the orchestrator's.
 
 ## References
