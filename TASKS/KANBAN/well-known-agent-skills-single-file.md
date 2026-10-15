@@ -49,3 +49,4 @@ The user explicitly authorized completing the plan and dispatching this task wit
 - Prelaunch checks: main clean, worktree clean on matching branch/base, both planning documents present. Worker must independently verify and report isolation before coding.
 - Worker owns implementation, validation, final PRODUCT/ and ARCHITECTURE/ updates and routine local integration. Main checkout is reserved for coordinated task bookkeeping until integration.
 - Only this task is dispatched; archives remain a separate undispatched fast follow.
+- Model routing from 2026-10-15: live Opus run continues to avoid losing progress; next launch/retry uses `claude-bridge/claude-sonnet-5-5:medium`, fallback `openai-codex/gpt-6.1-sol:medium`.
