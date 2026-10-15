@@ -58,10 +58,10 @@ The prerequisite is complete; the links above are final.
 
 ## Status
 
-Planning dispatched 2026-10-15: research predecessor docs/outcomes, do archive research, author this task's own WIP brainstorm/todos. Implementation follows only after that planning plus a fresh orchestrator-provisioned worktree. No archive library or binary-storage policy has been selected yet.
+Planning complete 2026-10-15: predecessor reviewed, archive research done, [brainstorm](../WIP/well-known-agent-skills-archives/brainstorm.md) and [todos](../WIP/well-known-agent-skills-archives/todos.md) authored. All eight brainstorm questions confirmed with recommended defaults on 2026-10-15 (user asked to keep both tasks moving without a gate). Implementation dispatch follows on a fresh orchestrator-provisioned worktree. No code has been written.
 
 ## Dispatch
 
 - Planning worker: native `worker`, `claude-bridge/claude-sonnet-5-5:medium`, fresh context, async.
 - Worktree: main checkout (planning only; no implementation). Implementation gets its own isolated worktree later.
-- Planning docs: `TASKS/WIP/well-known-agent-skills-archives/brainstorm.md`, `TASKS/WIP/well-known-agent-skills-archives/todos.md` (both copied from templates; worker authors them).
+- Planning docs (authored, ready for review): `TASKS/WIP/well-known-agent-skills-archives/brainstorm.md`, `TASKS/WIP/well-known-agent-skills-archives/todos.md`.
