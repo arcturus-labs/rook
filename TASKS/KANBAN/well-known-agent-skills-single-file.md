@@ -9,6 +9,7 @@ tags: [chrome-extension, discovery, agent-skills]
 status_history:
   - "2026-10-14 | created -> todo (research and implementation authorized)"
   - "2026-10-14 | todo -> in_progress (native async worker dispatched)"
+  - "2026-10-15 | Opus stopped by user; restarted Sonnet medium from preserved worktree state"
 ---
 
 # Discover single-file well-known agent skills hierarchically
@@ -41,8 +42,9 @@ The user explicitly authorized completing the plan and dispatching this task wit
 ## Dispatch
 
 - Worker: native `worker`, `claude-bridge/claude-opus-5`, fresh context, async.
-- Run: `4757e898-ea59-4827-90a3-426b58955f01`.
-- Mission: `2ea21677-de7a-4d66-a60d-9b4b028c3d1a`.
+- Run: `4757e898-ea59-4827-90a3-426b58955f01` (Opus, stopped by user; steering of stopped run failed as expected).
+- Restart: `adbd064c-06ea-4d7a-bd96-6fbf19945f7a` (`claude-bridge/claude-sonnet-5-5:medium`, fresh context, async).
+- Mission: `2ea21677-de7a-4d66-a60d-9b4b028c3d1a` (prior run); `42cd47fe-ae41-4f75-a285-cbb90e49a506` (restart).
 - Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-single-file`.
 - Branch: `well-known-agent-skills-single-file`.
 - Base: `bf01f887143f2c0f8e6d6df969c6c8e6f225d510` (clean committed main with planning).
