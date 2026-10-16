@@ -22,6 +22,11 @@ Classification: **multi-seam**: service payload/materialization, native read-onl
 
 All workers can update their own task checklist and owned handoff as work completes; parent owns main-visible reconciliation, final local merge/archive/cleanup. Native and client may run independently only after service contract is committed. No nested delegation, production homes/ports/data, installed app modifications, remote push/publication. Models: `openai-codex/gpt-6.1-sol:medium`; only timeout/rate-limit fallback `claude-bridge/claude-sonnet-5-5:medium`, async native protocol, preserve partial work and stop prior owner first.
 
+## Component boundary decisions
+
+- Native owner may add pinned Yams Swift dependency (commit resolved lock) to parse publisher frontmatter compatibly rather than inventing a YAML subset; reject duplicate keys/aliases/malformed data with bounded parser inputs/depth and matching name tests. Dependency setup failure is an infrastructure blocker, not permission to narrow grammar silently.
+- Publisher-authored `applescript` skill takes precedence over a generated index in the same observation. Send base current presence independently. Isolate conflict-prone generated/authored `applescript` reports from unrelated valid artifacts so retained cross-type collision cannot suppress valid siblings. No clearing saved content, retry/replay or history; every first artifact send must revalidate current focus/lifecycle and honor bounded request/count/time budgets. Document retained-collision caveats.
+
 ## Checklist
 
 - [x] **Read the Mac observer's capability findings first:** `TASKS/COMPLETE/mac-observer/capabilities-findings.md`, or `TASKS/WIP/mac-observer/capabilities-findings.md` before archival. Read its outcome and integrated SHA too. Use relevant evidence; explicitly note if no findings apply. Missing handoff requires orchestrator reconciliation, not guessing about the predecessor's implementation.
