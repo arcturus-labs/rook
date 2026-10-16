@@ -5,34 +5,42 @@ Planning directory: `TASKS/WIP/mac-observer/`
 Worker/session: serial native-runtime → owned-launcher → integration/QA → read-only review; see [dispatch board](dispatch.md)
 Worktrees: `.worktrees/mac-observer-runtime`, `.worktrees/mac-observer-lifecycle`, `.worktrees/mac-observer` (orchestrator-provisioned)
 Branches: `mac-observer-runtime`, `mac-observer-lifecycle`, `mac-observer`
-Base commit: record at provisioning, after committed planning and clean main
+Provisioned base: `567652c` (dispatch board); integration validation base: `429cb73`; first blocked checkpoint: `8912566`.
 
 Brainstorming is complete. The user authorized autonomous TDD implementation, automated product QA, local integration, then immediate serial dispatch of mac-capabilities. No human walkthrough/QA gate. Update checkboxes with actual evidence, not intentions. Preserve prior brainstorm history; the final agreements and this checklist override earlier proposals.
+
+## Evidence audit — 2026-10-16 integration checkpoint
+
+Checked native boxes below mean implemented/component-tested, **not real-product acceptance**. Red-stage chronology is component-owner evidence in [runtime-handoff.md](runtime-handoff.md); integration independently reran the 10 native tests/release build/HTTP smoke ([launcher-defect.md](launcher-defect.md)). Configuration evidence also includes [lifecycle-handoff.md](lifecycle-handoff.md) and the independently passing configuration test in the serialized service run. Launcher section 3 is left for its exclusive owner's audit; its lifecycle acceptance remains blocked regardless of earlier component greens.
+
+This run ended at a blocker; the task is not complete. Maintain this checklist during remaining work and audit every owned box against evidence before each final handoff, including the successor task. Do not check mixed requirements merely because their implementation or one substep exists.
 
 ## Checklist
 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator inspected current lifecycle/configuration/client and Old Rook identity/filtering for reference, without copying its implementation.
 - [x] Create TASKS/WIP/mac-observer/brainstorm.md and TASKS/WIP/mac-observer/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ User concluded planning and authorized serial execution.
 - [x] Review all TASKS/WIP/mac-observer documents (worker), plus mac-capabilities plan for handoff context only. ~ Integration read all current WIP documents and successor checklist.
-- [ ] Before worker launch: verify clean, committed main; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
+- [x] Before worker launch: verify clean, committed main; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator). ~ Completed per [dispatch.md](dispatch.md): clean committed main/base `567652c`, matching pre-provisioned trees/plans and recorded native/launcher workflow launches. This is recorded orchestration evidence, not a new main inspection.
 - [x] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker). ~ Integration confirmed clean mac-observer at 429cb73 in assigned worktree.
-- [ ] Confirm agreed scope is manageable; escalate only genuine product/security blockers, resolve reversible implementation details directly.
+- [x] Confirm agreed scope is manageable; escalate only genuine product/security blockers, resolve reversible implementation details directly. ~ Integration retained QA/docs-only scope and escalated observed infrastructure/launcher failures through supervisor; no component repair or capability scope taken over.
 
 ### 1. TDD: foreground identity and eligibility
 
-- [ ] Add failing tests around a platform-independent observation policy before implementing it: `mac:<CFBundleIdentifier>`, display-name metadata, missing bundle ID, repeated focus, excluded app, and browser/native coexistence.
-- [ ] Implement a small per-user Swift background helper under `observers/mac/`, using NSWorkspace activation notifications/current foreground query; no native client, menu-bar UI, launch-at-login, or Accessibility permission.
-- [ ] Keep scope app-level: no window titles, document paths/content, screenshots, Accessibility tree, historical membership, or richer contexts. Use the existing web client unchanged.
-- [ ] Filter regular user-facing applications, login/lock/system surfaces, and internal Rook identities; excluded foreground must not keep refreshing the last eligible app. Do not copy Old Rook's debounce/dwell, title polling, execution bridge, or public logging of sensitive context.
-- [ ] Test native adapter seams with fakes; use NSWorkspace APIs rather than shell process-name guessing. Target this Mac first and document actual tested platform/toolchain support without unnecessary architecture restrictions.
+- [x] Add failing tests around a platform-independent observation policy before implementing it: `mac:<CFBundleIdentifier>`, display-name metadata, missing bundle ID, repeated focus, excluded app, and browser/native coexistence. ~ [runtime-handoff.md](runtime-handoff.md), Red → green; `ObservationTests.swift` identity/eligibility, startup/focus and bounds tests; integration 10-test green.
+- [x] Implement a small per-user Swift background helper under `observers/mac/`, using NSWorkspace activation notifications/current foreground query; no native client, menu-bar UI, launch-at-login, or Accessibility permission. ~ `MacPlatform.swift` queries NSWorkspace.frontmostApplication and activation notifications; runtime handoff and independently passing release build/HTTP smoke. No real switch proof yet.
+- [x] Keep scope app-level: no window titles, document paths/content, screenshots, Accessibility tree, historical membership, or richer contexts. Use the existing web client unchanged. ~ `ApplicationSnapshot` carries ID/display name/regular policy only; `MacWorkspaceSource` uses no AX/window/document APIs. Existing client unchanged in component handoffs; real client QA pending.
+- [x] Filter regular user-facing applications, login/lock/system surfaces, and internal Rook identities; excluded foreground must not keep refreshing the last eligible app. Do not copy Old Rook's debounce/dwell, title polling, execution bridge, or public logging of sensitive context. ~ `ObservationPolicy` regular/system/internal namespace filters; `startupFocusRefreshAndExcludedForeground` and `internalRookNamespacesDoNotExcludeUnrelatedApps` pass. Finite exclusions, not an exhaustive OS guarantee.
+- [x] Test native adapter seams with fakes; use NSWorkspace APIs rather than shell process-name guessing. Target this Mac first and document actual tested platform/toolchain support without unnecessary architecture restrictions. ~ `PlatformTests.swift` notification/session seams pass; runtime handoff records this Mac/toolchain only and package deployment floor is not wider verification.
 
 ### 2. TDD: reporting, refresh, and lifecycle
 
-- [ ] First write failing transport/clock/lifecycle tests for immediate eligible activation, startup observation, current-focused-only periodic refresh, rapid switches, outage/drop, quit, wake, lock, and unlock. Prove stale async work cannot invent or refresh a formerly focused app.
-- [ ] POST ordinary `{environment_id, metadata}` to the configured loopback `/rook/environments/activate`; capabilities are not required and are not discovered in this task.
-- [ ] Use the shared configuration precedence for ROOK_HOME/ROOK_PORT/LOG_LEVEL rather than a conflicting Swift YAML/env parser. Observer period uses `OBSERVER_REACTIVATE_PERIOD_SECONDS`, default 60 seconds; validate positive bounded seconds and share lifecycle names/semantics with Chrome, without copying Chrome's alarm-only 30-second minimum. Choose/document the smallest safe settings-resolution boundary and test it.
+- [x] First write failing transport/clock/lifecycle tests for immediate eligible activation, startup observation, current-focused-only periodic refresh, rapid switches, outage/drop, quit, wake, lock, and unlock. Prove stale async work cannot invent or refresh a formerly focused app. ~ Runtime handoff red/green chronology; `lifecycleAndStaleCompletions`, `outageRecoveryResamplesAndStopDiscardsWork`, notification and transport tests pass independently. Lock/sleep are injected, not actual OS QA.
+- [x] POST ordinary `{environment_id, metadata}` to the configured loopback `/rook/environments/activate`; capabilities are not required and are not discovered in this task. ~ `Activation` CodingKeys, transport tests and actual executable HTTP fixture smoke pass; no capabilities key/discovery. Real Rook service remains untested.
+- [x] Use the shared configuration precedence for ROOK_HOME/ROOK_PORT/LOG_LEVEL rather than a conflicting Swift YAML/env parser. Observer period uses `OBSERVER_REACTIVATE_PERIOD_SECONDS`, default 60 seconds; validate positive bounded seconds and share lifecycle names/semantics with Chrome, without copying Chrome's alarm-only 30-second minimum. Choose/document the smallest safe settings-resolution boundary and test it. ~ Lifecycle handoff approved shared resolver; serialized service configuration test passes independently (precedence/bounds/observer-only validation), native `resolvedConfigurationValidation` passes. Launcher lifecycle acceptance remains open.
 - [ ] Honor startup/wake re-observation, no reporting while locked/asleep, service-owned TTL/GC expiry, and no deactivation, retained presence sets, retry queue, or actions. Failed reports are dropped; the next current observation can recover.
-- [ ] Keep useful content-free native diagnostics and bounded requests. Do not log metadata, private paths/content, or raw parser/HTTP failure payloads.
+  - [x] Native startup/wake/lock/sleep/current-only/drop/stale-completion implementation and injected tests: runtime handoff and independent native green.
+  - [ ] Actual isolated-service TTL/GC, restart/outage and foreground behavior: pending launcher repair; real OS lock/sleep unverified.
+- [x] Keep useful content-free native diagnostics and bounded requests. Do not log metadata, private paths/content, or raw parser/HTTP failure payloads. ~ Runtime transport tests/HTTP smoke verify bounded requests/responses, redirect refusal and fixed diagnostics; runtime handoff records 4 KiB request/64 KiB response/5 s deadline. Launcher log lifecycle remains separately blocked.
 
 ### 3. TDD: script-managed lifecycle
 
@@ -46,10 +54,16 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/build, service typecheck/build passed. Default service suite failed 55/57; approved serialized retry failed 56/57 on owned launcher stop. Actual product QA paused for component repair; see [launcher defect](launcher-defect.md) and [outcome](outcome.md). No real focus/browser/service proof claimed.
 
 - [ ] For every behavior change show red → green → refactor evidence. Run native tests/build and affected script/service tests; run Node >=24 service tests/typecheck/build if changed. Keep exact commands/results in outcome.md.
+  - [x] Integration ran `swift test --package-path observers/mac`, release build and `python3 observers/mac/Tests/runtime-smoke.py`: 10 tests/two fixture scenarios pass.
+  - [x] Integration ran service `npm ci`, independent `npm run typecheck && npm run build`: pass; client `npm ci`, typecheck/build and Chromium installation: pass.
+  - [x] Recorded both full service attempts and exact failure evidence in [launcher-defect.md](launcher-defect.md), including 55/57 default and 56/57 serialized results.
+  - [ ] Full affected service/launcher test suite green after owner repair; default `npm test` has not passed in integration.
 - [ ] Start a real isolated service with temporary ROOK_HOME and a free nonproduction port; never seed/use normal ~/.rook or port 7665. Run the actual helper, not just a fake HTTP client.
 - [ ] Automate foreground changes among Finder, Notes, and another eligible app. Verify actual native focus, real API mac IDs/metadata, and existing web-client list/detail through semantic locators. Restore prior focus where practical; do not mutate user documents.
 - [ ] Verify current-only refresh, expiry with shortened isolated TTL/GC, helper/service stop/restart, outage recovery without stale replay, and owned stop isolation. Test lock/wake via injected lifecycle tests plus real OS signals when safely automatable; state any unverified OS behavior honestly, never require disruptive lock/sleep or human QA as a hidden gate.
 - [ ] Stop owned helper/service and retain privacy-safe evidence paths. No human walkthrough is required.
+  - [x] Failed test checkpoint inspected for owned processes; ambiguous PIDs not signaled, later absent; no matching helper/runner argv/records found. Privacy-safe evidence retained in launcher-defect.md.
+  - [ ] Actual product QA helper/service cleanup: not applicable yet; no product QA resources started, must verify after future QA.
 
 ### 5. Capabilities handoff findings
 
