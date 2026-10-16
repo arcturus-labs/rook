@@ -27,7 +27,7 @@ Bring native Mac applications into Rook using the same staged progression as the
 3. In the serial successor task, discover native `Agent/agents.md`, authored skills, and SDEF paths/suites; no native llms.txt.
 4. Materialize AppleScript as a small pointer/suite index for agent-owned execution, not a Rook execution adapter. App Intents, built-in MCP, and legacy dictionary extraction are deferred.
 
-The user confirmed two serial tasks, planned together: this task implements awareness/presence only and must be working and committed separately before [mac-capabilities](../../KANBAN/mac-capabilities.md) implements capability detection, propagation, and explanatory AppleScript skills (agent-executed; no Rook execution bridge). App Intents are excluded for now. The user has concluded brainstorming and authorized TDD implementation, autonomous product QA, local integration, and immediate serial dispatch of capabilities once awareness is complete. No human QA gate.
+The user confirmed two serial tasks, planned together: this task implements awareness/presence only and must be working and committed separately before [mac-capabilities](../mac-capabilities/mac-capabilities.md) implements capability detection, propagation, and explanatory AppleScript skills (agent-executed; no Rook execution bridge). App Intents are excluded for now. The user has concluded brainstorming and authorized TDD implementation, autonomous product QA, local integration, and immediate serial dispatch of capabilities once awareness is complete. No human QA gate.
 
 ## Acceptance criteria
 

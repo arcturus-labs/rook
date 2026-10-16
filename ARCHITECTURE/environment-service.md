@@ -63,7 +63,7 @@ Agents and the Rook client use this endpoint directly.
 
 ### Get environment
 
-`get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities carry their stored artifact `name` plus materialized `path` (skill `files`, llms.txt `text`, or raw WebMCP `tools` included); reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
+`get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities carry their stored artifact `name` plus materialized `path` (skill `files`, llms.txt or agents.md `text`, raw WebMCP `tools`, or raw AppleScript `sources` with `.sdef` `contents` included); reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
 
 ### Native capabilities: `agents_md` and `applescript`
 

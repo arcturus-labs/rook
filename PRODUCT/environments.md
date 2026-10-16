@@ -37,7 +37,9 @@ skill indexing every `.sdef` in the bundle (including nested apps) by path with
 its declared suite names and descriptions. The generated skill points agents at
 the original `.sdef` files for commands, classes and parameters and carries a short
 note on foreground focus; it copies no dictionary content. A publisher skill
-named `applescript` is kept in preference to the generated one. Each artifact
+named `applescript` is kept in preference to the generated one. The web client
+shows each dictionary's raw `.sdef` text, read from disk when viewed and never
+stored; a file that is gone shows as unavailable. Each artifact
 succeeds or fails alone; invalid ones never hide the others or app presence.
 Nothing is probed beyond the bundle (no native `llms.txt`, App Intents, legacy
 `.scriptSuite` or `.scpt`). Reported paths and metadata are untrusted reference
@@ -49,7 +51,7 @@ absence; paths can go stale after an app update or removal.
 
 Three artifact kinds attach to environments:
 
-- **Capabilities** — agent skills, `llms.txt` documents, and WebMCP bundles. A WebMCP bundle describes all reported tools of one page; it is materialized as a single-file agent skill (`SKILL.md`) from raw saved definitions. The Chrome observer discovers native tools from the live top-level document; agents invoke them through Rook in that document's browser session. Websites can also publish agent skills at `/.well-known/agent-skills/index.json`, as a single `SKILL.md` or as a `.tar.gz` or `.zip` archive holding the whole skill directory (references, scripts, text assets). The Chrome observer discovers them at every level of the URL hierarchy and verifies each against its SHA-256 digest before attaching it to that level; scripts are kept as inert text and never run. Archives containing binary files, links or unsafe paths are skipped whole, and a level attaches only as many archive skills as fit its size limits.
+- **Capabilities** — agent skills, `llms.txt` documents, WebMCP bundles, and, for native applications, publisher `agents.md` guidance and an `applescript` dictionary index (described under the Mac observer above). A WebMCP bundle describes all reported tools of one page; it is materialized as a single-file agent skill (`SKILL.md`) from raw saved definitions. The Chrome observer discovers native tools from the live top-level document; agents invoke them through Rook in that document's browser session. Websites can also publish agent skills at `/.well-known/agent-skills/index.json`, as a single `SKILL.md` or as a `.tar.gz` or `.zip` archive holding the whole skill directory (references, scripts, text assets). The Chrome observer discovers them at every level of the URL hierarchy and verifies each against its SHA-256 digest before attaching it to that level; scripts are kept as inert text and never run. Archives containing binary files, links or unsafe paths are skipped whole, and a level attaches only as many archive skills as fit its size limits.
 - **Reminders** — notes, to-dos, and standing instructions for working there.
 - **Metadata** — descriptive facts about the environment (URL, title, icon).
 

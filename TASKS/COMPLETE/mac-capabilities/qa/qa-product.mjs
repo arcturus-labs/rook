@@ -1,4 +1,4 @@
-// Run from the repository root:  node TASKS/WIP/mac-capabilities/qa/qa-product.mjs
+// Run from the repository root:  node TASKS/COMPLETE/mac-capabilities/qa/qa-product.mjs
 // Real service + real Swift observer + real Chromium. Isolated temp home and free
 // nonproduction port. Focuses real Finder and Notes (app-level only, no document
 // reads), launches disposable fixture apps, never modifies an installed app.

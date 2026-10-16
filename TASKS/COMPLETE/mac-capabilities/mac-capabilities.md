@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 5200
 created: 2026-10-16
 touched: 2026-10-16
@@ -9,13 +9,14 @@ tags: [macos, external-observers, capabilities, applescript]
 status_history:
   - "2026-10-16 | created -> todo (joint conversational brainstorm; depends on mac-observer)"
   - "2026-10-16 | todo -> in_progress (observer accepted/integrated/archived; service contract worker launched from 5f06306)"
+  - "2026-10-16 | in_progress -> done (integrated into main d50a09b; live QA accepted by user; fresh-agent Finder proof closed by acceptance, not run)"
 ---
 
 # Mac application guidance, skills, and AppleScript capabilities
 
 ## Desired outcome
 
-After [mac-observer](../COMPLETE/mac-observer/mac-observer.md) proves and separately commits awareness/presence, discover and propagate native application guidance, Agent Skills, and AppleScript scripting dictionaries as distinct capability types. Preserve publisher content and dictionary facts without embellishment. The AppleScript type materializes as a short single-file `applescript` skill listing original SDEF paths and their declared suites with source-provided suite descriptions, analogous to WebMCP materialization. The agent invokes AppleScript directly using its own host tools; no Rook execution adapter or call-tool dispatch changes are required.
+After [mac-observer](../mac-observer/mac-observer.md) proves and separately commits awareness/presence, discover and propagate native application guidance, Agent Skills, and AppleScript scripting dictionaries as distinct capability types. Preserve publisher content and dictionary facts without embellishment. The AppleScript type materializes as a short single-file `applescript` skill listing original SDEF paths and their declared suites with source-provided suite descriptions, analogous to WebMCP materialization. The agent invokes AppleScript directly using its own host tools; no Rook execution adapter or call-tool dispatch changes are required.
 
 Planning is complete. User authorized autonomous TDD implementation, automated product/agent QA, and local integration in series after mac-observer, with separate commits and no human QA gate. Observer prerequisite accepted and locally integrated at `369fe6b` (ancestry `97195e9`); findings archived. Provisioned four clean isolated component/integration trees from committed main `5f06306`. Service contract worker started via workflow `55197c2b-a410-4300-8635-83c8decc7051`, gpt-6.1-sol medium; ownership and progress in todos.md. Discovery/client wait for its committed contract. App Intents are excluded for now; built-in MCP support is a candidate extension, not an agreed deliverable.
 
@@ -30,10 +31,10 @@ Planning is complete. User authorized autonomous TDD implementation, automated p
 
 ## Planning
 
-Planning directory: `TASKS/WIP/mac-capabilities/`.
+Completed artifacts: `TASKS/COMPLETE/mac-capabilities/`. Outcome: [outcome.md](outcome.md).
 
-- [Brainstorm](../WIP/mac-capabilities/brainstorm.md)
-- [Approved TDD execution plan](../WIP/mac-capabilities/todos.md).
+- [Brainstorm](brainstorm.md)
+- [Approved TDD execution plan](todos.md).
 
 First read observer `capabilities-findings.md` and outcome, normally under `TASKS/COMPLETE/mac-observer/` after archival; useful findings inform implementation but do not expand scope. Automated QA must prove real Finder/Notes discovery, fixture publisher artifacts, filesystem materialization/client rendering, and a fresh agent's skill/dictionary-guided disposable Finder operation where host permissions allow. Never substitute shell execution as false proof of AppleScript success.
 

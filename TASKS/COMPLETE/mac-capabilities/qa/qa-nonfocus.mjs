@@ -1,4 +1,4 @@
-// Run from the repository root:  node TASKS/WIP/mac-capabilities/qa/qa-nonfocus.mjs
+// Run from the repository root:  node TASKS/COMPLETE/mac-capabilities/qa/qa-nonfocus.mjs
 // Non-focus product QA: real service + real headless Chromium, isolated temp home and free
 // nonproduction port. No observer, no GUI apps, no focus changes, no AppleScript. Payloads follow
 // the native discovery contract; SDEF-derived facts come from the real installed SDEF files

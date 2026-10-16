@@ -1,4 +1,4 @@
-"""Run with: python3 -m unittest discover -s TASKS/WIP/mac-capabilities -p 'test_*.py'."""
+"""Run with: python3 -m unittest discover -s TASKS/COMPLETE/mac-capabilities -p 'test_*.py'."""
 
 import importlib.util
 from pathlib import Path
