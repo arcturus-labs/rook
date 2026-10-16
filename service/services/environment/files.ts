@@ -48,7 +48,7 @@ export class MaterializedFiles {
     if (!handler.detail || handler.isEmpty?.(artifact.content)) return undefined;
     const rendered = this.render(id, artifact);
     return { type: artifact.type, name: artifact.name, path: this.path(id, artifact),
-      ...(detailed ? handler.detail(artifact.content, rendered) : rendered.kind === 'tree' ? { header: rendered.header } : {}) };
+      ...(detailed ? handler.detail(artifact.content) : rendered.kind === 'tree' ? { header: rendered.header } : {}) };
   }
   validate(id: string, artifacts: Artifact[]) {
     environmentId(id);

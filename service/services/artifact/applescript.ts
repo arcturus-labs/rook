@@ -1,3 +1,4 @@
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { InputError, keys, object, relativeFile, text } from './validation.js';
 
 export interface AppleScriptSource {
@@ -71,4 +72,40 @@ export function renderAppleScriptSkill(bundle: AppleScriptBundle, environmentId:
     '```applescript', 'tell application "Finder"', '    -- object command, no focus needed', 'end tell', '', 'tell application "System Events"', '    tell process "Notes"', '        -- UI element action', '    end tell', 'end tell', '```', '',
     'UI scripting is focus-sensitive even when targeted (Apple sets `frontmost to true` before menu clicks). If focus moved, re-check focus, retarget, or ask the user for foreground access rather than clicking blindly.', '');
   return { 'SKILL.md': lines.join('\n') };
+}
+
+const MAX_SDEF_BYTES = 4 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/**
+ * Raw `.sdef` text for the detail view, read at request time and never stored. A source is
+ * omitted when its file is missing, not a regular file, a symlink, oversized, not strict UTF-8 or
+ * would exceed the response budget. Paths are untrusted references: only files whose saved path
+ * ends in `.sdef` (enforced at activation) are ever opened, and nothing is logged.
+ */
+export function withSdefContents(sources: AppleScriptSource[]): (AppleScriptSource & { contents?: string })[] {
+  let budget = MAX_TOTAL_BYTES;
+  return sources.map(source => {
+    let fd: number | undefined;
+    try {
+      fd = openSync(source.path, constants.O_RDONLY | constants.O_NOFOLLOW);
+      const stat = fstatSync(fd);
+      const limit = Math.min(MAX_SDEF_BYTES, budget);
+      if (!stat.isFile() || stat.size > limit) return source;
+      const buffer = Buffer.alloc(stat.size + 1);
+      let length = 0;
+      for (;;) {
+        const read = readSync(fd, buffer, length, buffer.length - length, null);
+        if (read === 0) break;
+        length += read;
+        if (length > stat.size) return source;
+      }
+      const contents = utf8.decode(buffer.subarray(0, length));
+      if (contents.includes('\0')) return source;
+      budget -= length;
+      return { ...source, contents };
+    } catch { return source; }
+    finally { if (fd !== undefined) try { closeSync(fd); } catch { /* already closed */ } }
+  });
 }

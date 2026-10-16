@@ -69,11 +69,6 @@ function EnvironmentListPage() {
             {capabilities.length === 0 && <span className="prov">No capabilities</span>}
           </span>
         </Link>
-        {capabilities.filter(c => c.type === 'applescript').map((capability, index) => <details className="files" key={`applescript:${index}`}>
-          <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">Generated AppleScript skill</span></summary>
-          <Pathline path={typeof capability.path === 'string' ? capability.path : 'Path unavailable'} />
-          <Text className="meta-block">{typeof capability.header === 'string' ? capability.header : 'No header'}</Text>
-        </details>)}
       </li>;
     })}</ul>)}
   </>;
@@ -125,6 +120,16 @@ function Crumbs({ id, leaf }: { id: string; leaf?: string }) {
   </nav>;
 }
 
+function legacyCopy(text: string): boolean {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  document.body.appendChild(field);
+  field.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { field.remove(); }
+}
+
 function Pathline({ path }: { path: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -133,8 +138,11 @@ function Pathline({ path }: { path: string }) {
     return () => clearTimeout(timer);
   }, [copied]);
   const copy = () => {
-    if (!navigator.clipboard) return;
-    void navigator.clipboard.writeText(path).then(() => setCopied(true), () => setCopied(false));
+    // The Clipboard API is blocked inside cross-origin iframes (the Chrome side panel) unless the
+    // embedder grants clipboard-write, so fall back to a user-gesture execCommand copy.
+    const fallback = () => setCopied(legacyCopy(path));
+    if (!navigator.clipboard) { fallback(); return; }
+    void navigator.clipboard.writeText(path).then(() => setCopied(true), fallback);
   };
   return <p className="pathline">
     <span className="path mono" title={path}>{path}</span>
@@ -203,44 +211,26 @@ function WebMcpPage() {
   </>;
 }
 
-// These are saved source facts, not generated SKILL.md contents. Never read local
-// paths in the browser or resolve publisher include references.
+// The path is where the generated skill lives on disk. Dictionaries are shown as the raw
+// .sdef XML the service read at request time; the browser never reads local paths itself.
 function AppleScriptPage() {
   const { id, data, error } = useEnvironment();
   const capability = asRecord(data?.capabilities.find(value => asRecord(value)?.type === 'applescript'));
   const sources = Array.isArray(capability?.sources) ? capability.sources : [];
-  const generated = asRecord(capability?.files);
-  const files = Object.entries(generated ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string');
   return <>
     <Crumbs id={id} leaf="applescript" />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
       : !capability ? <Banner>AppleScript capability not found</Banner> : <>
-        <div className="section-label">Generated skill directory</div>
         <Pathline path={typeof capability.path === 'string' ? capability.path : 'Path unavailable'} />
-        <Text className="meta-block">{typeof capability.application_name === 'string' ? capability.application_name : 'Application name unavailable'}</Text>
-        <p className="subtle">Saved dictionary references, not execution authorization. Local paths may change or disappear. Automation permission belongs to the executing host.</p>
-        <div className="section-label">Generated skill</div>
-        <div className="files">{files.map(([path, text]) => <details key={path}>
-          <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{path}</span></summary>
-          <Text className="file-text">{text}</Text>
-        </details>)}</div>
         <div className="section-label">Scripting dictionaries</div>
         {sources.length === 0 ? <p className="subtle">No scripting dictionaries</p> : <ul className="panel files">
           {sources.map((source, index) => {
             const entry = asRecord(source);
             const title = typeof entry?.relative_path === 'string' ? entry.relative_path : `Source ${index + 1}`;
+            const path = typeof entry?.path === 'string' ? entry.path : 'Path unavailable';
             return <li key={index}><details>
               <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{title}</span></summary>
-              <Text className="file-text">{entry ? JSON.stringify({
-                path: typeof entry.path === 'string' ? entry.path : 'Path unavailable',
-                component: typeof entry.component === 'string' ? entry.component : 'Component unavailable',
-                suites: Array.isArray(entry.suites) ? entry.suites.map(suite => {
-                  const fact = asRecord(suite);
-                  return { name: typeof fact?.name === 'string' ? fact.name : 'Unnamed suite',
-                    ...(typeof fact?.description === 'string' ? { description: fact.description } : {}) };
-                }) : [],
-                includes: Array.isArray(entry.includes) ? entry.includes.filter(reference => typeof reference === 'string') : [],
-              }, null, 2) : 'Source facts unavailable'}</Text>
+              <Text className="file-text">{typeof entry?.contents === 'string' ? entry.contents : `Dictionary file unavailable: ${path}`}</Text>
             </details></li>;
           })}
         </ul>}

@@ -1,4 +1,4 @@
-import { appleScriptBundle, renderAppleScriptSkill } from '../applescript.js';
+import { appleScriptBundle, renderAppleScriptSkill, withSdefContents } from '../applescript.js';
 import { skillData } from '../validation.js';
 import { replaceArtifact, type ArtifactHandler } from './types.js';
 
@@ -10,9 +10,6 @@ export const appleScriptHandler: ArtifactHandler = {
     const files = renderAppleScriptSkill(appleScriptBundle(content), context.environmentId);
     return { kind: 'tree', files, header: skillData(files).header };
   },
-  detail(content, rendered) {
-    const { application_name, sources } = appleScriptBundle(content);
-    return { application_name, sources, files: rendered.kind === 'tree' ? rendered.files : {} };
-  },
+  detail(content) { const { application_name, sources } = appleScriptBundle(content); return { application_name, sources: withSdefContents(sources) }; },
   isEmpty(content) { return appleScriptBundle(content).sources.length === 0; },
 };

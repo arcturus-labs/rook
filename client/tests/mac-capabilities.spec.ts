@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const id = 'mac:com.example.Editor';
 const url = `/rook/client/environments/${encodeURIComponent(id)}`;
@@ -10,23 +13,22 @@ const source = {
   suites: [{ name: 'Helper Suite', description: '<b>Published description</b>' }, { name: 'Standard Suite' }],
   includes: ['file:///System/Library/ScriptingDefinitions/CocoaStandard.sdef'],
 };
-const generatedSkill = '---\nname: applescript\n---\n\n# Editor AppleScript\n\nOpen the .sdef files below. <script>window.skillExecuted = true</script>\n';
+const sdefXml = '<?xml version="1.0" encoding="UTF-8"?>\r\n<dictionary title="Editor">\n\t<suite name="Helper Suite" description="<b>Published description</b>"/>\n\t<script>window.sdefExecuted = true</script>\n</dictionary>\n';
 const capabilities = [
   { type: 'agents_md', name: 'agents.md', path: '/tmp/fixture/agents.md', text: guidance },
-  { type: 'applescript', name: 'applescript', path: '/tmp/fixture/applescript', application_name: 'Editor', sources: [source], files: { 'SKILL.md': generatedSkill } },
+  { type: 'applescript', name: 'applescript', path: '/tmp/fixture/applescript', application_name: 'Editor', sources: [{ ...source, contents: sdefXml }] },
 ];
 const detail = { environment_id: id, capabilities, reminders: [], metadata: {} };
 const list = { [id]: capabilities.map(({ type, name, path }) => ({ type, name, path, ...(type === 'applescript' ? { header: 'name: applescript\ndescription: "Generated <b>index</b>"\n' } : {}) })) };
 
-test('fixture native API: distinct chips, generated list header/path, faithful guidance and raw dictionary facts', async ({ page }) => {
+test('fixture native API: distinct chips, no list skill row, faithful guidance and raw .sdef contents', async ({ page }) => {
   await page.route('**/rook/environments?*', route => route.fulfill({ json: list }));
   await page.route('**/rook/environments/detail?*', route => route.fulfill({ json: detail }));
   await page.goto('/rook/client/');
   await expect(page.getByText('agents.md · 1')).toBeVisible();
   await expect(page.getByText('applescript · 1')).toBeVisible();
-  await page.getByText('Generated AppleScript skill', { exact: true }).click();
-  await expect(page.locator('.meta-block')).toHaveText('name: applescript\ndescription: "Generated <b>index</b>"\n');
-  await expect(page.getByText('/tmp/fixture/applescript', { exact: true })).toBeVisible();
+  await expect(page.getByText('Generated AppleScript skill')).toHaveCount(0);
+  await expect(page.locator('details')).toHaveCount(0);
   await page.screenshot({ path: '/tmp/mac-cap-client-list.png', fullPage: true });
   await page.getByRole('link', { name: /mac:com.example.Editor/ }).click();
   await page.getByRole('link', { name: /^agents.md.+agents.md.+observer supplied/ }).click();
@@ -35,23 +37,16 @@ test('fixture native API: distinct chips, generated list header/path, faithful g
   await page.screenshot({ path: '/tmp/mac-cap-client-guidance.png', fullPage: true });
   await page.goto(url);
   await page.getByRole('link', { name: /^applescript.+applescript.+observer supplied/ }).click();
-  await expect(page.getByText('Generated skill directory', { exact: true })).toBeVisible();
   await expect(page.getByText('/tmp/fixture/applescript', { exact: true })).toBeVisible();
-  await expect(page.getByText('Editor', { exact: true })).toBeVisible();
-  await expect(page.getByText('Generated skill', { exact: true })).toBeVisible();
-  await page.getByText('SKILL.md', { exact: true }).click();
-  await expect(page.locator('pre.file-text').first()).toHaveText(generatedSkill);
-  await expect(page.locator('main script')).toHaveCount(0);
+  // Nothing but the skill location and the dictionaries: no name box, disclaimer or generated skill.
+  await expect(page.getByText('Generated skill')).toHaveCount(0);
+  await expect(page.getByText('SKILL.md')).toHaveCount(0);
+  await expect(page.getByText('Saved dictionary references')).toHaveCount(0);
+  await expect(page.locator('.meta-block')).toHaveCount(0);
   await page.getByText(source.relative_path, { exact: true }).click();
-  const facts = page.locator('pre.file-text').last();
-  await expect(facts).toContainText(source.path);
-  await expect(facts).toContainText(source.component);
-  await expect(facts).toContainText('Helper Suite');
-  await expect(facts).toContainText('<b>Published description</b>');
-  await expect(facts).toContainText(source.includes[0]);
+  expect(await page.locator('pre.file-text').textContent()).toBe(sdefXml);
+  await expect(page.locator('main script')).toHaveCount(0);
   await expect(page.locator('main b')).toHaveCount(0);
-  await expect(page.getByText('Files', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('SKILL.md', { exact: true })).toHaveCount(1);
   await page.screenshot({ path: '/tmp/mac-cap-client-facts.png', fullPage: true });
 
 });
@@ -69,6 +64,8 @@ test('fixture malformed native facts and future entries degrade without content 
   await page.getByRole('link', { name: /^applescript.+applescript/ }).click();
   await expect(page.getByText('Source 1', { exact: true })).toBeVisible();
   await expect(page.getByText('partial.sdef', { exact: true })).toBeVisible();
+  await page.getByText('partial.sdef', { exact: true }).click();
+  await expect(page.locator('details[open] pre.file-text')).toContainText('Dictionary file unavailable');
   await expect(page.getByRole('alert')).toHaveCount(0);
   sources = undefined;
   await page.goto(url);
@@ -97,10 +94,13 @@ test('fixture native list retains rows through outage, recovers, and preserves e
 });
 
 test('real service contract accepts fixture publisher/native facts and client reads list/detail', async ({ page, request }) => {
+  const dir = mkdtempSync(join(tmpdir(), 'rook-client-sdef-'));
+  const realSource = { ...source, path: join(dir, 'Helper.sdef'), relative_path: 'Helper.sdef' };
+  writeFileSync(realSource.path, sdefXml);
   const response = await request.post('/rook/environments/activate', { data: {
     environment_id: id, capabilities: [
       { type: 'agents_md', text: guidance },
-      { type: 'applescript', application_name: 'Editor', sources: [source] },
+      { type: 'applescript', application_name: 'Editor', sources: [realSource] },
     ],
   } });
   expect(response.status()).toBe(204);
@@ -109,15 +109,31 @@ test('real service contract accepts fixture publisher/native facts and client re
   expect(entries.find((entry: { type: string }) => entry.type === 'applescript').header).toContain('name: applescript');
   const detailResponse = await request.get(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`);
   const raw = (await detailResponse.json()).capabilities.find((entry: { type: string }) => entry.type === 'applescript');
-  expect(raw.sources).toEqual([source]);
+  expect(raw.sources).toEqual([{ ...realSource, contents: sdefXml }]);
   expect(raw.header).toBeUndefined();
-  expect(raw.files['SKILL.md']).toContain('.sdef files');
+  expect(raw.files).toBeUndefined();
   await page.goto(url);
   await page.getByRole('link', { name: /^agents.md.+agents.md/ }).click();
   expect(await page.locator('pre.doc').textContent()).toBe(guidance);
   await page.goto(url);
   await page.getByRole('link', { name: /^applescript.+applescript/ }).click();
-  await expect(page.getByText(source.relative_path, { exact: true })).toBeVisible();
+  await page.getByText(realSource.relative_path, { exact: true }).click();
+  expect(await page.locator('pre.file-text').textContent()).toBe(sdefXml);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+// The Chrome side panel embeds the client in a cross-origin iframe where the Clipboard API is
+// blocked, so Copy path must fall back to a user-gesture copy and still report success.
+test('copy path falls back when the Clipboard API is unavailable or rejected', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard, 'writeText', { value: () => Promise.reject(new DOMException('blocked', 'NotAllowedError')) });
+  });
+  await page.route('**/rook/environments/detail?*', route => route.fulfill({ json: detail }));
+  await page.goto(`${url}/applescript`);
+  await page.getByRole('button', { name: 'Copy path' }).click();
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('/tmp/fixture/applescript');
 });
 
 // Server-owned SPA allowlist must recognize both browser routes. Keep this real

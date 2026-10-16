@@ -27,7 +27,7 @@
     <p id="offline-status" role="status">The Environments view needs the local Rook service. Observer settings below keep working while offline.</p>
     <div class="row"><button type="button" id="offline-retry">Retry connection</button><a href="options.html" target="_blank" rel="noopener">Open settings in a tab</a></div>
   </div>
-  <iframe id="frame-environments" role="tabpanel" aria-labelledby="tab-environments" title="Rook environments" src="about:blank"></iframe>
+  <iframe id="frame-environments" role="tabpanel" aria-labelledby="tab-environments" title="Rook environments" allow="clipboard-write" src="about:blank"></iframe>
   <iframe id="frame-settings" role="tabpanel" aria-labelledby="tab-settings" title="Rook observer settings" src="options.html?embed=panel" hidden></iframe>
 </main>
 <script type="module" src="dist/panel.js"></script></html>

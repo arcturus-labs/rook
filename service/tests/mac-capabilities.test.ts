@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, realpathSync, readFileSync, readdirSync, existsSync, symlinkSync, rmSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, realpathSync, readFileSync, readdirSync, existsSync, symlinkSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -39,7 +39,7 @@ test('native types persist raw facts, faithful guidance, list headers and determ
   assert.equal(apple.application_name, 'Editor');
   assert.deepEqual(readdirSync(apple.path), ['SKILL.md']);
   const rendered = readFileSync(join(apple.path, 'SKILL.md'), 'utf8');
-  assert.deepEqual(apple.files, { 'SKILL.md': rendered });
+  assert.equal(apple.files, undefined);
   assert.match(rendered, /\.sdef files/);
   assert.doesNotMatch(rendered, /SDEF files/);
   assert.match(rendered, /name: applescript/);
@@ -105,6 +105,31 @@ test('strict native validation, UTF-8 bounds, references and body limit fail ato
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
   assert.equal(db.prepare('SELECT count(*) n FROM environments').get()!.n, 0);
   assert.equal((await send([guidance('雪'.repeat(87381))])).statusCode, 204);
+});
+
+test('detail returns raw .sdef contents read at request time; unsafe or unavailable files are omitted', async t => {
+  const { home, app, send, detail } = fixture(t);
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'rook-sdef-'))); t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\r\n<dictionary title="Editor">\n\t<suite name="Editor Suite" description="caf\u00e9 &amp; <b>raw</b>"/>\n</dictionary>\n';
+  writeFileSync(join(dir, 'Good.sdef'), xml);
+  writeFileSync(join(dir, 'Big.sdef'), Buffer.alloc(4 * 1024 * 1024 + 1, 'a'));
+  writeFileSync(join(dir, 'Bad.sdef'), Buffer.from([0x3c, 0xff, 0xfe, 0x3e]));
+  writeFileSync(join(dir, 'Target.sdef'), xml);
+  symlinkSync(join(dir, 'Target.sdef'), join(dir, 'Link.sdef'));
+  const entry = (name: string) => ({ ...source(join(dir, name)), relative_path: name, component: 'Editor.app' });
+  const names = ['Good.sdef', 'Big.sdef', 'Bad.sdef', 'Link.sdef', 'Missing.sdef'];
+  assert.equal((await send([raw(names.map(entry))])).statusCode, 204);
+  const apple = (await detail()).capabilities.find((c: any) => c.type === 'applescript');
+  const byName = Object.fromEntries(apple.sources.map((s: any) => [s.relative_path, s]));
+  assert.equal(byName['Good.sdef'].contents, xml);
+  for (const name of names.slice(1)) assert.equal(byName[name].contents, undefined, name);
+  assert.equal(byName['Good.sdef'].path, join(dir, 'Good.sdef'));
+  // Contents are read on demand: never stored in SQLite, never in the list.
+  const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
+  assert.doesNotMatch(String(db.prepare("SELECT content_json FROM artifacts WHERE type='applescript'").get()!.content_json), /dictionary title|<b>raw<|contents/);
+  assert.equal((await app.inject('/rook/environments')).json()[id].find((c: any) => c.type === 'applescript').sources, undefined);
+  writeFileSync(join(dir, 'Good.sdef'), '<dictionary/>');
+  assert.equal((await detail()).capabilities.find((c: any) => c.type === 'applescript').sources[0].contents, '<dictionary/>');
 });
 
 test('source metadata cannot inject Markdown, fences, HTML or generated frontmatter', async t => {
