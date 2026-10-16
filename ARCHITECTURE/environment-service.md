@@ -10,7 +10,7 @@ Local TypeScript service using Node.js, Fastify, HTTP, and JSON.
 
 Node >=24; loopback `127.0.0.1` only. Defaults: `ROOK_HOME=~/.rook`, `ROOK_PORT=7665`, `LOG_LEVEL=info`. JSON bodies are limited to 1 MiB.
 
-Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports `ROOK_PORT`, `LOG_LEVEL`, `ENVIRONMENT_ACTIVATION_TTL_SECONDS`, and `ENVIRONMENT_GC_RUN_PERIOD_SECONDS`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent; timing settings must be positive whole seconds that fit the Node timer range (≤ 2147483, i.e. 2^31-1 ms). Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents). A missing `config/settings.yml` is created with all-commented defaults on configuration read; existing files are never rewritten.
+Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports `ROOK_PORT`, `LOG_LEVEL`, `ENVIRONMENT_ACTIVATION_TTL_SECONDS`, `ENVIRONMENT_GC_RUN_PERIOD_SECONDS`, and the Mac-observer-only `OBSERVER_REACTIVATE_PERIOD_SECONDS`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent; timing settings must be positive whole seconds that fit the Node timer range (≤ 2147483, i.e. 2^31-1 ms). Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents). A missing `config/settings.yml` is created with all-commented defaults on configuration read; existing files are never rewritten.
 
 ```yaml
 ROOK_PORT: 17665
@@ -23,6 +23,8 @@ ENVIRONMENT_ACTIVATION_TTL_SECONDS: 600
 # an individual environment's deadline.
 ENVIRONMENT_GC_RUN_PERIOD_SECONDS: 60
 ```
+
+The Mac observer resolves the same sources and accepts `OBSERVER_REACTIVATE_PERIOD_SECONDS` (default 60, positive whole seconds ≤ 2147483, no Chrome alarm minimum). Only observer startup validates this effective value; an invalid observer-only value does not prevent service startup. Other unknown YAML keys remain errors. Chrome continues to use extension storage for its observer period.
 
 [Scripts](../scripts/README.md) manage owned instances and isolated public seeds. Built browser assets are served at `/rook/client/`; no old API routes or compatibility redirects remain. Managed instances additionally expose `/rook/managed-instance` only to their private instance token, for startup/seed identity verification; it is not an environment API.
 

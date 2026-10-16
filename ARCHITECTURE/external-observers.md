@@ -6,7 +6,7 @@ Observers identify environments and report activations through the common enviro
 
 Environment identities are often hierarchical. The observer activates the full normalized identity even when it carries no artifacts, and separately activates ancestor levels only when an artifact was discovered at that level. Artifact-less ancestors are never invented. Composition across levels is the environment and artifact services' responsibility, not the observer's. This technique applies to all observers over hierarchical identities.
 
-Presence observation keeps no reference counts, history, or retained memberships. WebMCP separately retains live document ownership for routing, not presence. Each observation of the currently focused surface is independent; started probes finish and report even after focus changes.
+Presence observation keeps no reference counts, history, or retained memberships. WebMCP separately retains live document ownership for routing, not presence. Each observation of the currently focused surface is independent. Chrome started probes finish and report even after focus changes; Mac observation instead invalidates/cancels previous pending work when focus/lifecycle changes.
 
 Discovering an artifact is never a precondition for reporting the surface the user is actually on. Whether a surface carries artifacts determines only whether its ancestors are activated.
 
@@ -59,8 +59,14 @@ Code: [`observers/chrome/`](../observers/chrome/).
 
 Code: [`observers/mac/`](../observers/mac/).
 
-- Uses macOS accessibility to identify applications and report `mac:` environments.
-- Preserves useful application context such as workspaces, vaults, and projects.
+- Explicitly script-managed per-user Swift helper using NSWorkspace activation/termination notifications and `frontmostApplication`; app-level only, no AX, windows/documents, native client, launch-at-login or discovery scan.
+- Identity is case-preserving `mac:<bundleIdentifier>`; regular user-facing apps only, with finite system/login/lock and exact/dot-descendant internal Rook namespace exclusions. Metadata is only a bounded safe display-name `title` or `{}`. Browser app/page identities may coexist. No native capabilities are currently discovered.
+- Samples current focus at startup, activation/termination, every `OBSERVER_REACTIVATE_PERIOD_SECONDS` (default 60), wake/unlock/session activation. Sleep/lock/inactive sessions suppress reporting and cancel in-flight work. No retained membership, queue, retry, action or deactivation; service TTL/GC expires prior apps.
+- A generation guard ignores stale completions; notifications re-query current focus rather than trusting event app objects. Cancellation cannot recall an activation already received by the service. Injected tests cover lock/sleep; actual OS lock/sleep remains unverified on the tested Mac. Screen-lock dictionary/distributed notification names are macOS conventions, not named SDK guarantees.
+- Ordinary loopback activation sends only `{environment_id, metadata}`: 4 KiB request, 64 KiB discarded response, 5-second deadline, redirects refused. Failures are dropped; next current observation can recover. Ephemeral HTTP session disables cookies/cache/credential storage/proxies.
+- `scripts/mac-observer.sh start|status|stop|build` builds/manages the selected owned helper independently of the service. Shared resolution is actual environment > root `.env` > selected-home YAML > defaults; Swift receives resolved port/log level/observer period, never parses YAML. Mac period accepts 1–2147483 whole seconds, no Chrome alarm floor. See [service configuration](environment-service.md#configuration) and [script lifecycle](../scripts/README.md#mac-observer-lifecycle).
+- Canonical home/checkout/settings, unique token, PIDs and process start times protect selected ownership. No name/port kills or forced SIGKILL. Supervisor forwards shutdown and persists only fixed-category diagnostics, batched at most 64 KiB per pipe read; retained logs total at most three 64 KiB files. A supervisor crash can leave a helper until a selected lifecycle command verifies and recovers it; no persistent watchdog. Same-user malicious tampering is outside this accident-prevention boundary.
+- Verified on macOS 27.0.1 (26A434), arm64, Swift 6.3.2 and Node 26.4.0; deployment floor is not a wider platform verification claim. Native guidance/skills/SDEF discovery remains future work, with no execution bridge.
 
 ## Future work
 

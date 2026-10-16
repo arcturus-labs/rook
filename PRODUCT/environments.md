@@ -1,9 +1,8 @@
 # Environments
 
 An environment is a surface the user is actually working in: a website, a native
-application, and eventually a location or event in the real world. Only web
-environments have an implemented observer today; native applications, locations,
-and events are future examples, not current behavior.
+application, and eventually a location or event in the real world. Chrome and Mac
+observers are implemented; locations and events remain future behavior.
 
 ## Hierarchy
 
@@ -14,6 +13,22 @@ ancestor levels become environments only when they carry artifacts of their own.
 Web identity is `web:<host>/<path>` with no scheme: normalization lowercases the
 host, drops default ports, query strings, and fragments, and strips the trailing
 slash.
+
+## Native application presence
+
+The explicitly script-managed per-user Mac helper reports `mac:<bundleId>` for the
+current regular foreground app, even without capabilities. Metadata contains only
+its display-name `title` when available. NSWorkspace observation needs no
+Accessibility access and reads no windows, documents or application contents.
+System/login/lock and internal Rook surfaces are excluded; browser-app presence
+may coexist with Chrome page presence. The existing web client shows both.
+
+Startup, focus changes and periodic refresh sample actual current focus only.
+Sleep, lock and inactive sessions suppress reporting; wake/unlock sample again.
+Failed reports are dropped, not replayed. Leaving/quitting an app or stopping the
+helper sends no deactivation; service TTL/GC owns expiry. No login startup or
+native UI is installed. Native capability discovery is future work; app presence
+does not claim AppleScript availability or grant execution permission.
 
 ## Attachments
 
