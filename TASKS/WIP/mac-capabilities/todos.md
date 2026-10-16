@@ -27,6 +27,10 @@ All workers can update their own task checklist and owned handoff as work comple
 - Native owner may add pinned Yams Swift dependency (commit resolved lock) to parse publisher frontmatter compatibly rather than inventing a YAML subset; reject duplicate keys/aliases/malformed data with bounded parser inputs/depth and matching name tests. Dependency setup failure is an infrastructure blocker, not permission to narrow grammar silently.
 - Publisher-authored `applescript` skill takes precedence over a generated index in the same observation. Send base current presence independently. Isolate conflict-prone generated/authored `applescript` reports from unrelated valid artifacts so retained cross-type collision cannot suppress valid siblings. No clearing saved content, retry/replay or history; every first artifact send must revalidate current focus/lifecycle and honor bounded request/count/time budgets. Document retained-collision caveats.
 
+## Active component checkpoint
+
+Client real-server QA found native detail direct links/reloads 404 because service SPA fallback omits `agents.md`/`applescript` route names. Client retains ownership and does not mask via mocks or edit service. Service owner resumed as `28b88579-2c2d-41d1-82b7-435d777790d9` for narrow allowlist regression/fix/full checks; parent integrates committed fix only after client writer checkpoints/exits, then resumes browser QA. Native discovery continues independently.
+
 ## Checklist
 
 - [x] **Read the Mac observer's capability findings first:** `TASKS/COMPLETE/mac-observer/capabilities-findings.md`, or `TASKS/WIP/mac-observer/capabilities-findings.md` before archival. Read its outcome and integrated SHA too. Use relevant evidence; explicitly note if no findings apply. Missing handoff requires orchestrator reconciliation, not guessing about the predecessor's implementation.
