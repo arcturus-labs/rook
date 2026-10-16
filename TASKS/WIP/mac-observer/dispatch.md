@@ -45,4 +45,8 @@ User checklist requirement: workers update their authorized task-local `todos.md
 
 Launcher owner instructed to audit prior omission and maintain checkmarks continuously. QA owner revived for bounded evidence/checklist reconciliation as run `b25a2771-fa91-4346-ba2d-c982b6f7f56d`; no actual product QA until fix integration. Initial component prompts excluded shared checklist edits and parent failed to reconcile handoffs; this ownership gap is corrected.
 
-Next trigger: QA checklist checkpoint and launcher fix completion/attention, then parent reconciles checklists, integrates fix and resumes retained QA owner for product QA, followed by fresh read-only review. After accepted observer integration/archive, immediately provision and launch mac-capabilities. No capabilities worker is running during awareness work.
+QA checklist audit returned at commits `b73bb80` and `b54d815`: native/preparation and independently passing validation steps checked with evidence, mixed/incomplete acceptance left open. Parent mirrored `todos.md` and checkpoint `outcome.md` into main-visible WIP. QA explained it prioritized defect handoff and failed to reconcile supported component work despite authorization; it now acknowledges immediate updates are required. QA owner idle; latest retained run `b25a2771-fa91-4346-ba2d-c982b6f7f56d`.
+
+Launcher repair still running; focused lifecycle tests including slow-log-sink shutdown regression report green, full default service suite in progress. No fix accepted/integrated yet.
+
+Next trigger: launcher fix completion/attention, then parent reconciles launcher checkmarks, integrates fix and resumes retained QA owner for product QA, followed by fresh read-only review. After accepted observer integration/archive, immediately provision and launch mac-capabilities. No capabilities worker is running during awareness work.
