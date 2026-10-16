@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in_progress
 board_order: 5100
 created: 2026-10-16
 touched: 2026-10-16
@@ -10,6 +10,7 @@ status_history:
   - "2026-10-16 | created -> todo (brainstorming started; not dispatch-ready)"
   - "2026-10-16 | todo -> blocked (planning approved; unrelated dirty main prevents dispatch)"
   - "2026-10-16 | blocked -> todo (user authorized backlog commit; clean base restored)"
+  - "2026-10-16 | todo -> in_progress (native runtime worker launched; serial launcher, QA and review follow)"
 ---
 
 # Mac observer: application awareness and presence
@@ -46,4 +47,4 @@ Collect `capabilities-findings.md` for the successor. Final checklist explicitly
 
 ## Dispatch gate
 
-User authorized the separate backlog commit, now `81856b4`; clean-main gate restored. Planning is complete. [Dispatch/ownership board](../WIP/mac-observer/dispatch.md) defines serial native-runtime and launcher component worktrees, then `.worktrees/mac-observer` integration/real QA and fresh read-only review. Orchestrator provisions all from committed clean main. Runtime/launcher workers own separate contracts; integration cannot silently rewrite component behavior. After accepted local integration and findings handoff, launch mac-capabilities without another human QA gate. Actual base/run/worker identities follow successful launch.
+User authorized the separate backlog commit, now `81856b4`; clean-main gate restored. Planning is complete. [Dispatch/ownership board](../WIP/mac-observer/dispatch.md) defines serial native-runtime and launcher component worktrees, then `.worktrees/mac-observer` integration/real QA and fresh read-only review. Orchestrator provisions all from committed clean main. Runtime/launcher workers own separate contracts; integration cannot silently rewrite component behavior. After accepted local integration and findings handoff, launch mac-capabilities without another human QA gate. Native runtime restarted at user request on `mac-observer-runtime` at base `567652c`, async workflow `7215faa0-1d4e-4e2b-bcda-f3e6bc94ac90`, `worker` / `openai-codex/gpt-6.1-sol:medium`. Prior Opus run stopped cleanly without changes. Timeout/rate-limit fallback: `claude-bridge/claude-sonnet-5-5:medium`. See dispatch board for ownership and next trigger.

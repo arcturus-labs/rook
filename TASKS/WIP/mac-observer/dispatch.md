@@ -19,4 +19,16 @@ All children use native Pi async execution, fresh context, explicit cwd, no nest
 
 ## State
 
-Provisioning pending. Record base SHA and actual run identity here after successful launch. Parent records state on the official card and uses native completion to review/integrate/provision the successor. No capabilities worker is running during awareness work.
+2026-10-16: Original Opus workflow `e1abd847-0d88-42bc-914d-22d5d02b38bd` stopped at user request; terminal stopped state and clean unchanged runtime worktree verified before replacement. Restarted native runtime via async workflow `7215faa0-1d4e-4e2b-bcda-f3e6bc94ac90`, child key `mac-observer-runtime-restart`, native `worker` / `openai-codex/gpt-6.1-sol:medium`, fresh context. Mission: `ece570f1-8c40-42d8-916b-36cee8ff0f5a`.
+
+User model policy for this serial work: all subagents use `openai-codex/gpt-6.1-sol:medium`; on timeout or rate limit, restart through native async execution with `claude-bridge/claude-sonnet-5-5:medium`, preserving partial work and verifying prior ownership has ended. No automatic fallback for unrelated failures.
+
+Verified the three already-provisioned, unused worktrees above are clean on their matching branches at committed main base `567652c8b43fd73c2f3fe4c0e1d2afa03d63d2f9`, with both approved planning documents present. No active fleet/runner was found before launch; no existing worker workspace was overwritten. Runtime is the only launched writer; launcher and integration trees remain idle. Parent owns shared bookkeeping; runtime writes only its assigned tree and handoff.
+
+Runtime component completed: implementation `fc7fe0b`, handoff tip `d827920`. Reported 10 native tests, release build, and disposable HTTP smoke passed; no real-service/client QA claimed. Parent checked commit scope/clean state and copied runtime-handoff.md into shared WIP. Runtime owner is idle; component handoff accepted for launcher consumption, subject to final integrated review/QA.
+
+Launcher branch fast-forwarded cleanly to `d827920`. Initial direct launch failed before child creation because mission lookup used the child worktree root rather than main; worktree verified clean, then retried through a main-rooted native workflow with explicit child cwd. Launcher now running via workflow `0e89323b-94d3-4ff7-b926-50684ad30b4d`, child key `mac-observer-lifecycle`, `worker` / `openai-codex/gpt-6.1-sol:medium`. Runtime/launcher exclusive scopes remain unchanged.
+
+Launcher boundary decision approved: accept `OBSERVER_REACTIVATE_PERIOD_SECONDS` as an additive shared YAML key and expose observer-specific configuration through existing resolution internals (actual env > root `.env` > selected-home settings > 60). Validate observer period only for observer launch, preserving service startup for invalid observer-only values, existing rejection of other unknown YAML keys, and Chrome's existing storage behavior. No Swift YAML parser or Chrome alarm floor. Worker must cover precedence, bounds, and service regressions in tests and document the contract in its handoff; integration owner updates durable docs.
+
+Next trigger: launcher completion/attention notification. Parent accepts launcher handoff, advances integration/product QA and fresh review; after accepted observer integration/archive, immediately provision and launch mac-capabilities. No capabilities worker is running during awareness work.
