@@ -40,7 +40,7 @@ The initial run ended at a blocker, now repaired and independently revalidated; 
 - [x] Honor startup/wake re-observation, no reporting while locked/asleep, service-owned TTL/GC expiry, and no deactivation, retained presence sets, retry queue, or actions. Failed reports are dropped; the next current observation can recover. ~ Actual product harness passed: `rook-mac-product-u79XrN`, port 64553; `/tmp/rook-integration-evidence/product-third.log` and retained qa-summary.json. Real lock/sleep intentionally unverified; injected tests passed.
   - [x] Native startup/wake/lock/sleep/current-only/drop/stale-completion implementation and injected tests: runtime handoff and independent native green.
   - [x] Actual isolated-service TTL/GC, restart/outage and foreground behavior passed; real OS lock/sleep unverified. ~ Actual product harness passed: `rook-mac-product-u79XrN`, port 64553; `/tmp/rook-integration-evidence/product-third.log` and retained qa-summary.json. Real lock/sleep intentionally unverified; injected tests passed.
-- [x] Keep useful content-free native diagnostics and bounded requests. Do not log metadata, private paths/content, or raw parser/HTTP failure payloads. ~ Runtime transport tests/HTTP smoke verify bounded requests/responses, redirect refusal and fixed diagnostics; runtime handoff records 4 KiB request/64 KiB response/5 s deadline. Launcher shutdown repair passed independent integrated service suite and actual helper lifecycle.
+- [ ] Keep useful content-free native diagnostics and bounded requests. Do not log metadata, private paths/content, or raw parser/HTTP failure payloads. ~ Reopened for accepted review P2: managed allowlist drops native `failed` outcomes. Native privacy/request bounds and shutdown checks passed; launcher fix/regression and actual outage-log verification pending.
 
 ### 3. TDD: script-managed lifecycle
 
@@ -72,7 +72,7 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 
 ### 6. Completion and serial handoff
 
-- [ ] Fresh independent read-only review of integrated tip `a1194b1`; parent dispositions and revalidates accepted fixes before local merge. ~ Review running: workflow `aec72ffb-d32b-4f36-a86a-81a40117716d`, gpt-6.1-sol medium.
+- [ ] Fresh independent read-only review of integrated tip `a1194b1`; parent dispositions and revalidates accepted fixes before local merge. ~ Review complete, OK with notes; accepted P2 managed failure-log retention fix in progress. Targeted fix validation/re-review pending; see review.md.
 
 - [ ] Sync current main, resolve conflicts, and repeat relevant validation in the task worktree. ~ Parent owns sync/merge; integration repeated checks at parent-integrated cf935f3. Final shared-state sync remains parent-owned.
 - [ ] Commit awareness implementation and evidence separately from capability work; record commit SHA, TDD evidence, product QA, reproducible commands, and caveats in outcome.md.
