@@ -51,3 +51,34 @@ test('assets written after startup are served live, not only files present at bo
   assert.match(response.body, /rebuilt/);
   assert.equal((await app.inject('/rook/client/assets/still-missing.js')).statusCode, 404);
 });
+
+test('native capability direct links and reloads serve only allowlisted SPA documents', async t => {
+  const home = mkdtempSync(join(tmpdir(), 'rook-native-host-'));
+  const clientRoot = join(home, 'client');
+  mkdirSync(clientRoot);
+  const document = '<html>Rook native capability client</html>';
+  writeFileSync(join(clientRoot, 'index.html'), document);
+  const app = buildApp({ home, clientRoot, port: 17665, logLevel: 'silent' });
+  t.after(async () => { await app.close(); removeTestHome(home); });
+  for (const route of ['agents.md', 'applescript']) {
+    for (const suffix of ['', '/', '?view=detail']) {
+      const url = `/rook/client/environments/mac%3Acom.example.Editor/${route}${suffix}`;
+      // Direct document navigation and a subsequent reload both hit the server.
+      for (let request = 0; request < 2; request++) {
+        const response = await app.inject({ url, headers: { accept: 'text/html', ...(request ? { 'cache-control': 'no-cache' } : {}) } });
+        assert.equal(response.statusCode, 200, url);
+        assert.match(response.headers['content-type']!, /text\/html/);
+        assert.equal(response.body, document);
+      }
+    }
+  }
+  for (const path of ['agentsXmd', 'agents_md', 'applescript-extra', 'agents.md/extra', 'applescript/SKILL.md']) {
+    const response = await app.inject(`/rook/client/environments/mac%3Acom.example.Editor/${path}`);
+    assert.equal(response.statusCode, 404, path);
+    assert.match(response.headers['content-type']!, /application\/json/);
+    assert.equal(response.json().error.code, 'NOT_FOUND');
+  }
+  for (const url of ['/rook/client/assets/applescript.js', '/rook/environments/applescript']) {
+    assert.equal((await app.inject(url)).statusCode, 404, url);
+  }
+});
