@@ -55,6 +55,8 @@ function EnvironmentListPage() {
       const skills = capabilities.filter(c => c.type === 'skill').length;
       const texts = capabilities.filter(c => c.type === 'llms_txt').length;
       const bundles = capabilities.filter(c => c.type === 'webmcp').length;
+      const guidance = capabilities.filter(c => c.type === 'agents_md').length;
+      const dictionaries = capabilities.filter(c => c.type === 'applescript').length;
       return <li key={id}>
         <Link className="row env" to={environmentPath(id)}>
           <span className="name mono">{id}</span>
@@ -62,9 +64,16 @@ function EnvironmentListPage() {
             {skills > 0 && <span className="chip">agent skill · {skills}</span>}
             {texts > 0 && <span className="chip">llms.txt · {texts}</span>}
             {bundles > 0 && <span className="chip">webmcp · {bundles}</span>}
+            {guidance > 0 && <span className="chip">agents.md · {guidance}</span>}
+            {dictionaries > 0 && <span className="chip">applescript · {dictionaries}</span>}
             {capabilities.length === 0 && <span className="prov">No capabilities</span>}
           </span>
         </Link>
+        {capabilities.filter(c => c.type === 'applescript').map((capability, index) => <details className="files" key={`applescript:${index}`}>
+          <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">Generated AppleScript skill</span></summary>
+          <Pathline path={typeof capability.path === 'string' ? capability.path : 'Path unavailable'} />
+          <Text className="meta-block">{typeof capability.header === 'string' ? capability.header : 'No header'}</Text>
+        </details>)}
       </li>;
     })}</ul>)}
   </>;
@@ -103,7 +112,7 @@ function webMcpTools(capability: Capability): { name: string; description: strin
   });
 }
 function artifactLabel(type: string) {
-  return type === 'skill' ? 'agent skill' : type === 'llms_txt' ? 'llms.txt' : type === 'webmcp' ? 'webmcp' : type;
+  return type === 'skill' ? 'agent skill' : type === 'llms_txt' ? 'llms.txt' : type === 'webmcp' ? 'webmcp' : type === 'agents_md' ? 'agents.md' : type === 'applescript' ? 'applescript' : type;
 }
 
 function Crumbs({ id, leaf }: { id: string; leaf?: string }) {
@@ -147,6 +156,8 @@ function EnvironmentPage() {
           const name = typeof entry?.name === 'string' && entry.name !== '' ? entry.name as string : type;
           const target = type === 'skill' ? `${environmentPath(id)}/skills/${name}`
             : type === 'webmcp' ? `${environmentPath(id)}/webmcp`
+            : type === 'applescript' ? `${environmentPath(id)}/applescript`
+            : type === 'agents_md' ? `${environmentPath(id)}/agents.md`
             : type === 'llms_txt' ? `${environmentPath(id)}/llms.txt`
             : undefined;
           const row = <><span className="type">{artifactLabel(type)}</span><span className="name">{name}</span><span className="prov">observer supplied</span></>;
@@ -192,6 +203,44 @@ function WebMcpPage() {
   </>;
 }
 
+// These are saved source facts, not generated SKILL.md contents. Never read local
+// paths in the browser or resolve publisher include references.
+function AppleScriptPage() {
+  const { id, data, error } = useEnvironment();
+  const capability = asRecord(data?.capabilities.find(value => asRecord(value)?.type === 'applescript'));
+  const sources = Array.isArray(capability?.sources) ? capability.sources : [];
+  return <>
+    <Crumbs id={id} leaf="applescript" />
+    {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
+      : !capability ? <Banner>AppleScript capability not found</Banner> : <>
+        <div className="section-label">Generated skill directory</div>
+        <Pathline path={typeof capability.path === 'string' ? capability.path : 'Path unavailable'} />
+        <Text className="meta-block">{typeof capability.application_name === 'string' ? capability.application_name : 'Application name unavailable'}</Text>
+        <p className="subtle">Saved dictionary references, not execution authorization. Local paths may change or disappear. Automation permission belongs to the executing host.</p>
+        <div className="section-label">Scripting dictionaries</div>
+        {sources.length === 0 ? <p className="subtle">No scripting dictionaries</p> : <ul className="panel files">
+          {sources.map((source, index) => {
+            const entry = asRecord(source);
+            const title = typeof entry?.relative_path === 'string' ? entry.relative_path : `Source ${index + 1}`;
+            return <li key={index}><details>
+              <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{title}</span></summary>
+              <Text className="file-text">{entry ? JSON.stringify({
+                path: typeof entry.path === 'string' ? entry.path : 'Path unavailable',
+                component: typeof entry.component === 'string' ? entry.component : 'Component unavailable',
+                suites: Array.isArray(entry.suites) ? entry.suites.map(suite => {
+                  const fact = asRecord(suite);
+                  return { name: typeof fact?.name === 'string' ? fact.name : 'Unnamed suite',
+                    ...(typeof fact?.description === 'string' ? { description: fact.description } : {}) };
+                }) : [],
+                includes: Array.isArray(entry.includes) ? entry.includes.filter(reference => typeof reference === 'string') : [],
+              }, null, 2) : 'Source facts unavailable'}</Text>
+            </details></li>;
+          })}
+        </ul>}
+      </>}
+  </>;
+}
+
 function SkillPage() {
   const { id, data, error } = useEnvironment();
   const { skillName } = useParams();
@@ -212,15 +261,15 @@ function SkillPage() {
   </>;
 }
 
-function LlmsPage() {
+function PlaintextCapabilityPage({ type }: { type: 'llms_txt' | 'agents_md' }) {
   const { id, data, error } = useEnvironment();
-  const capability = data?.capabilities.find(capability => asRecord(capability)?.type === 'llms_txt') as Extract<Capability, { type: 'llms_txt' }> | undefined;
+  const capability = data?.capabilities.find(capability => asRecord(capability)?.type === type) as Extract<Capability, { type: 'llms_txt' | 'agents_md' }> | undefined;
   return <>
-    <Crumbs id={id} leaf="llms.txt" />
+    <Crumbs id={id} leaf={artifactLabel(type)} />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
-      : !capability ? <Banner>llms.txt not found</Banner> : <>
+      : !capability ? <Banner>{artifactLabel(type)} not found</Banner> : <>
         <Pathline path={capability.path} />
-        <Text>{capability.text}</Text>
+        <Text>{typeof capability.text === 'string' ? capability.text : 'Text unavailable'}</Text>
       </>}
   </>;
 }
@@ -261,7 +310,9 @@ export function App() {
       <Route path="/environments/:id" element={<EnvironmentPage />} />
       <Route path="/environments/:id/skills/:skillName" element={<SkillPage />} />
       <Route path="/environments/:id/webmcp" element={<WebMcpPage />} />
-      <Route path="/environments/:id/llms.txt" element={<LlmsPage />} />
+      <Route path="/environments/:id/llms.txt" element={<PlaintextCapabilityPage type="llms_txt" />} />
+      <Route path="/environments/:id/agents.md" element={<PlaintextCapabilityPage type="agents_md" />} />
+      <Route path="/environments/:id/applescript" element={<AppleScriptPage />} />
       <Route path="/environments/:id/reminders/:reminderName" element={<ReminderPage />} />
       <Route path="/environments/:id/metadata" element={<MetadataPage />} />
       <Route path="*" element={<><Banner>Page not found</Banner><Link to="/environments">Back to environments</Link></>} />
