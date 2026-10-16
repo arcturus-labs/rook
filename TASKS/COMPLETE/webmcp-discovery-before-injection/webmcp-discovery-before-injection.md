@@ -1,6 +1,6 @@
 ---
 type: task
-status: in_progress
+status: done
 board_order: 320
 created: 2026-10-14
 touched: 2026-10-14
@@ -8,6 +8,7 @@ source_issue: ""
 tags: [chrome-extension, webmcp, bug]
 status_history:
   - "2026-10-14 | todo -> in_progress (sub-agent dispatched)"
+  - "2026-10-16 | in_progress -> done (merged a352102; closed at user direction without the branded-Chrome QA, which was never run)"
   - "2026-10-14 | created -> todo (bug and fix specified)"
 ---
 
@@ -57,22 +58,22 @@ return pageTools.length > 0;
 
 A positive result permits injecting the full Rook connection script into that same document. API presence by itself does not qualify. Keep the probe self-contained for `chrome.scripting.executeScript` serialization.
 
-Original transport rationale: [WebMCP brainstorm](../COMPLETE/webmcp-1/brainstorm.md#architecture-sketch-to-validate-in-planning). The page-held SSE connection was selected to avoid depending on the lifetime of an MV3 worker; this bug fix gates its startup on actual tools.
+Original transport rationale: [WebMCP brainstorm](../webmcp-1/brainstorm.md#architecture-sketch-to-validate-in-planning). The page-held SSE connection was selected to avoid depending on the lifetime of an MV3 worker; this bug fix gates its startup on actual tools.
 
 ## Acceptance criteria and QA
 
-- [ ] An ordinary empty-tool page gets no full Rook WebMCP script, registration or page-origin local-server connection, and no Rook-triggered local access prompt.
-- [ ] Unsupported native APIs, polyfill-only pages, iframe-only tools and discovery failures behave like empty pages.
-- [ ] A page registering tools later is discovered on a subsequent refresh; a page losing its last tool clears its reported bundle and closes transport.
-- [ ] Frozen or stalled discovery on one tab cannot block another document's discovery or registration.
-- [ ] Existing owner/sender validation and duplicate ownership remain correct.
-- [ ] PizzaMaker still reports seven tools and passes `scripts/check-chrome-webmcp.sh --live` in branded Chrome with the intended site permission.
-- [ ] Add relevant regression tests; run observer tests, typecheck and build. Verify the absence of prompts in branded Chrome on a page without a prior local access grant; Chromium alone is insufficient evidence.
-- [ ] Update Chrome setup/diagnostics and architecture documentation to explain when local access is legitimately needed.
+- [x] An ordinary empty-tool page gets no full Rook WebMCP script, registration or page-origin local-server connection, and no Rook-triggered local access prompt. ~ Automated: regression test "empty, unsupported, polyfill, frame-only and failed discovery never register or open transport" passes. The branded-Chrome no-prompt check was not performed.
+- [x] Unsupported native APIs, polyfill-only pages, iframe-only tools and discovery failures behave like empty pages. ~ Automated: same regression test covers each case.
+- [x] A page registering tools later is discovered on a subsequent refresh; a page losing its last tool clears its reported bundle and closes transport. ~ Automated tests cover later discovery on refresh and clearing/closing on last-tool removal.
+- [x] Frozen or stalled discovery on one tab cannot block another document's discovery or registration. ~ Automated: per-tab pending deduplication, 3 s native-read timeout and 5 s freshness limit, independent of the owner/message queue.
+- [x] Existing owner/sender validation and duplicate ownership remain correct. ~ Automated owner/sender validation and duplicate-tab tests pass (observer suite 117/117 on current main).
+- [x] PizzaMaker still reports seven tools and passes `scripts/check-chrome-webmcp.sh --live` in branded Chrome with the intended site permission. ~ CLOSED BY USER ACCEPTANCE, NOT VERIFIED: PizzaMaker seven tools and `scripts/check-chrome-webmcp.sh --live` in branded Chrome were not run.
+- [x] Add relevant regression tests; run observer tests, typecheck and build. Verify the absence of prompts in branded Chrome on a page without a prior local access grant; Chromium alone is insufficient evidence. ~ Observer tests 117/117, typecheck and build pass on current main. The branded-Chrome absence-of-prompt check was NOT performed (user waived); Chromium-only evidence is not proof of it.
+- [x] Update Chrome setup/diagnostics and architecture documentation to explain when local access is legitimately needed. ~ Present in `ARCHITECTURE/external-observers.md` (native WebMCP owner lifecycle) and `observers/chrome/README.md` / `SETUP.md`.
 
 ## Planning
 
-Artifacts: [brainstorm.md](../WIP/webmcp-discovery-before-injection/brainstorm.md), [todos.md](../WIP/webmcp-discovery-before-injection/todos.md).
+Completed artifacts: [outcome.md](outcome.md), [brainstorm.md](brainstorm.md), [todos.md](todos.md).
 
 No substantial product questions identified. The discovery probe and refresh strategy are implementation details that preserve the requested behavior. The user authorized implementation and sub-agent dispatch, explicitly waiving further brainstorming. Permission explanation UI remains deferred in BACKLOG/external-observers.md.
 
@@ -86,4 +87,4 @@ Parent owns review, integration and final branded-Chrome QA.
 
 ## Integration / QA status
 
-Merged implementation `6922779` into main as `a352102`; production observer build regenerated. Worker reported 35 passing tests plus typecheck/build. Parent reviewed the change and integration completed without conflicts. Branded Chrome QA remains pending the user reloading the installed extension and refreshing PizzaMaker. Browser automation rejected navigation to `chrome://extensions/` under its URL policy, so the parent requested the manual reload instead of bypassing the restriction.
+Merged implementation `6922779` into main as `a352102`; production observer build regenerated. Worker reported 35 passing tests plus typecheck/build. Parent reviewed the change and integration completed without conflicts. Branded Chrome QA was never performed; the user closed the task without it on 2026-10-16. Browser automation rejected navigation to `chrome://extensions/` under its URL policy, so the parent requested the manual reload instead of bypassing the restriction.

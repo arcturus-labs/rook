@@ -1,7 +1,7 @@
 # Task execution: Discover WebMCP tools before injecting the connection script
 
-Official task: [webmcp-discovery-before-injection.md](../../KANBAN/webmcp-discovery-before-injection.md)
-Planning directory: `TASKS/WIP/webmcp-discovery-before-injection/`
+Official task: [webmcp-discovery-before-injection.md](webmcp-discovery-before-injection.md)
+Completed artifacts: `TASKS/COMPLETE/webmcp-discovery-before-injection/`
 Worker/session: `/root/webmcp_discovery_gate` (Codex collaboration)
 Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-discovery-before-injection`
 Branch: `webmcp-discovery-before-injection`
@@ -18,10 +18,10 @@ The user approved the scope and explicitly waived further brainstorming. This is
 - [x] Revalidate the elected live document and tool availability before connecting; unsupported/empty/polyfill/frame-only/failure cases start no transport. Preserve ordinary observation and ownership validation.
 - [x] Discover tools registered later through subsequent refresh; clear the snapshot and stop transport when the last tool disappears. Cover races and late callbacks without replaying actions.
 - [x] Add meaningful regression tests and run observer tests, typecheck and build.
-- [ ] Prepare branded-Chrome QA evidence: empty-tool page without a local access grant gets no prompt/transport; PizzaMaker keeps seven tools and a successful live call. Coordinate production build/reload with the parent because the installed extension points at the main checkout. Browser test success alone is not branded-Chrome proof.
+- [x] Prepare branded-Chrome QA evidence: empty-tool page without a local access grant gets no prompt/transport; PizzaMaker keeps seven tools and a successful live call. Coordinate production build/reload with the parent because the installed extension points at the main checkout. Browser test success alone is not branded-Chrome proof. ~ CLOSED BY USER ACCEPTANCE, NOT VERIFIED: the branded-Chrome checks (no local-access prompt on an empty ungranted page; PizzaMaker seven tools and live call) were never performed. Isolated-Chromium regression tests and unit tests cover the same behavior.
 - [x] Update architecture and setup/diagnostic documentation for the changed startup behavior. Permission explanation UI is deferred to the backlog.
 - [x] Commit task changes in the assigned worktree and report the commit, validation and any remaining QA steps to the parent for review/integration.
-- [ ] Parent: verify the change, integrate without capturing unrelated working changes, complete product QA, archive task artifacts and clean up the worktree/branch.
+- [x] Parent: verify the change, integrate without capturing unrelated working changes, complete product QA, archive task artifacts and clean up the worktree/branch. ~ Integrated as `a352102` (branch `6922779` fully merged); re-verified on current main: observer 117/117 tests, typecheck, build. Product QA waived by the user (see above). Archived to `TASKS/COMPLETE/webmcp-discovery-before-injection/`; worktree and branch removed after merged-ancestry and clean-state checks.
 
 ## Boundaries
 
@@ -33,4 +33,4 @@ Implemented discovery gating, same-document/election/port revalidation, per-tab 
 
 ## Parent integration
 
-Implementation merged into main as `a352102` and observer rebuilt. Branded Chrome QA waits for manual extension reload because browser automation blocks `chrome://extensions/`. User has been asked to reload Rook and refresh PizzaMaker. Keep the task in progress until empty-page and live PizzaMaker checks are complete.
+Implementation merged into main as `a352102` and observer rebuilt. Branded Chrome QA waits for manual extension reload because browser automation blocks `chrome://extensions/`. User has been asked to reload Rook and refresh PizzaMaker. Task closed on 2026-10-16 at the user's direction without those checks; see outcome.md.

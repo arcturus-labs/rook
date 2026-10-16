@@ -34,7 +34,7 @@ Find out **why these environments get a WebMCP capability attached** when the pa
 
 ## Related work
 
-[webmcp-discovery-before-injection](webmcp-discovery-before-injection.md) gated the page transport on native tool discovery (merged; implementation `6922779`). That fix may not cover this symptom, or this may be a stale-data/clearing gap or a separate path that creates the capability. Do not assume either way; verify.
+[webmcp-discovery-before-injection](../webmcp-discovery-before-injection/webmcp-discovery-before-injection.md) gated the page transport on native tool discovery (merged; implementation `6922779`). That fix may not cover this symptom, or this may be a stale-data/clearing gap or a separate path that creates the capability. Do not assume either way; verify.
 
 ## Planning
 

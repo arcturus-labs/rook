@@ -22,7 +22,7 @@ Several environments in the Chrome Observer side panel show `webmcp · 1`, yet t
 - Service: WebMCP registration/bundle handling under `service/api/webmcp/` and `service/services/` (capability materialization, empty-snapshot clearing, retention of saved capabilities).
 - Client: how the chip/count and the WebMCP detail view derive their data (`client/src/`).
 - Docs: `ARCHITECTURE/external-observers.md` (native WebMCP owner lifecycle), `PRODUCT/environments.md`.
-- Context: `TASKS/KANBAN/webmcp-discovery-before-injection.md` and its WIP brainstorm.
+- Context: `TASKS/COMPLETE/webmcp-discovery-before-injection/webmcp-discovery-before-injection.md` and its brainstorm.
 
 ## Data access rules
 

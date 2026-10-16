@@ -1,7 +1,7 @@
 # Brainstorm: Discover WebMCP tools before injecting the connection script
 
-Official task: [webmcp-discovery-before-injection.md](../../KANBAN/webmcp-discovery-before-injection.md)
-Planning directory: `TASKS/WIP/webmcp-discovery-before-injection/`
+Official task: [webmcp-discovery-before-injection.md](webmcp-discovery-before-injection.md)
+Completed artifacts: `TASKS/COMPLETE/webmcp-discovery-before-injection/`
 Execution plan: [todos.md](todos.md)
 Status: ready for implementation
 
