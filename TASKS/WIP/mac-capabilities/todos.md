@@ -2,12 +2,25 @@
 
 Official task: [mac-capabilities](../../KANBAN/mac-capabilities.md)
 Planning directory: `TASKS/WIP/mac-capabilities/`
-Worker/session: not assigned; serial successor to mac-observer
-Worktree: `.worktrees/mac-capabilities` (orchestrator provisions after awareness integration)
-Branch: `mac-capabilities` (not yet created)
-Base commit: record after awareness is working and separately committed/integrated
+Worker/session: service contract → native discovery + existing client → integration/product/agent QA → fresh review; parent provisions each isolated tree.
+Worktrees/branches: `mac-capabilities-service`, `mac-capabilities-discovery`, `mac-capabilities-client`, `mac-capabilities`, under `.worktrees/`.
+Prerequisite integrated awareness: `369fe6b`, ancestry `97195e9`; archived findings/outcome available. Record actual clean provisioning base/run below.
 
-User authorized autonomous serial execution with test-driven development and automated QA; no human walkthrough/QA gate. Scope is settled by the final brainstorm, Question 5 answer, and simplified generated Photos/Xcode examples, not superseded adapter/command-enumeration proposals. Update checkboxes with actual evidence.
+User authorized autonomous serial execution with test-driven development and automated QA; no human walkthrough/QA gate. Scope is settled by the final brainstorm, Question 5 answer, and simplified generated Photos/Xcode examples, not superseded adapter/command-enumeration proposals. Update checkboxes with actual evidence **as each item completes in the same work interval**, not at handoff. Each worker may edit its own worktree `todos.md` plus its owned handoff. Send item/evidence progress deltas for parent to promptly mirror into main; final owned-box audit is additional. Never check incomplete/mixed-owner acceptance merely to finish.
+
+## Ownership and gates
+
+Classification: **multi-seam**: service payload/materialization, native read-only discovery, and existing client type rendering are independently testable contracts. Partition exclusive owners; integration owner does not rewrite component behavior.
+
+| Owner | Isolated cwd/branch | Exclusive product writes | Gate/handoff |
+| --- | --- | --- | --- |
+| Service | `.worktrees/mac-capabilities-service` | `service/` capability validation/handlers/types/tests; no WebMCP execution changes | Committed raw payload/API/rendering contract in `service-handoff.md`, red/green/full checks |
+| Discovery | `.worktrees/mac-capabilities-discovery` | `observers/mac/` native discovery/transport/tests/README | Consume service contract; committed native tests/build/fixture handoff in `discovery-handoff.md` |
+| Client | `.worktrees/mac-capabilities-client` | `client/` type/rendering/tests | Consume service API contract; committed rendering tests/typecheck/build in `client-handoff.md` |
+| Integration/QA | `.worktrees/mac-capabilities` | QA harness/task evidence/PRODUCT/ARCHITECTURE/scripts command index only | Real observer/service/browser + parent-launched fresh-agent execution evidence, merged checks and outcome; route defects to owners |
+| Review | Integrated tree, read-only | No project writes | Fresh review of exact diff/evidence |
+
+All workers can update their own task checklist and owned handoff as work completes; parent owns main-visible reconciliation, final local merge/archive/cleanup. Native and client may run independently only after service contract is committed. No nested delegation, production homes/ports/data, installed app modifications, remote push/publication. Models: `openai-codex/gpt-6.1-sol:medium`; only timeout/rate-limit fallback `claude-bridge/claude-sonnet-5-5:medium`, async native protocol, preserve partial work and stop prior owner first.
 
 ## Checklist
 
@@ -17,7 +30,7 @@ User authorized autonomous serial execution with test-driven development and aut
 - [ ] Review all task WIP documents (worker), including approved `examples/photos-generated/applescript/SKILL.md`, Xcode example, prototype generator/tests, and final shared Question 5 (in archived mac-observer brainstorm after predecessor completion).
 - [ ] Before worker launch: verify clean, committed main including integrated awareness; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
 - [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker).
-- [ ] Confirm agreed scope is manageable. Work in serial component slices with tests/gates between observer discovery, service handling, and existing-client rendering; one writer in this task's worktree. Escalate only genuine product/security decisions.
+- [ ] Confirm agreed scope is manageable. Work through exclusive component slices/gates above, one writer per assigned worktree; integration owner combines committed handoffs without taking over components. Escalate only genuine product/security decisions.
 
 ### 1. TDD: publisher guidance and authored skills
 

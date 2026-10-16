@@ -1,6 +1,6 @@
 # Mac observer integration outcome
 
-Current status: accepted after full real-product QA, repaired diagnostics, actual managed-outage verification and clean independent fix review. Synced current main `963373a` into candidate `9c97d36`; post-sync service npm test 59/59, typecheck/build passed (`/tmp/rook-observer-final-sync-{test,typecheck,build}.log`). Product fix `a4374cf`, QA follow-up `5c8731c`, reviews in review.md/review-follow-up.md. Local merge/archive and immediate capabilities dispatch follow; no capability code is included. Historical blocked checkpoints below are preserved, not current blockers.
+Current status: accepted after full real-product QA, repaired diagnostics, actual managed-outage verification and clean independent fix review. Synced current main `963373a` into candidate `9c97d36`; post-sync service npm test 59/59, typecheck/build passed (`/tmp/rook-observer-final-sync-{test,typecheck,build}.log`). Product fix `a4374cf`, QA follow-up `5c8731c`, reviews in review.md/review-follow-up.md. Locally integrated at `369fe6b`, original component ancestry recorded at `97195e9`. Archived under `TASKS/COMPLETE/mac-observer/`; all three clean merged observer worktrees/branches removed after process check. Capabilities dispatch proceeds immediately from the committed archival baseline; no capability code is included. Historical blocked checkpoints below are preserved, not current blockers.
 
 ## Historical blocked checkpoint
 

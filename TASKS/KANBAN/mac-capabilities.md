@@ -14,9 +14,9 @@ status_history:
 
 ## Desired outcome
 
-After [mac-observer](mac-observer.md) proves and separately commits awareness/presence, discover and propagate native application guidance, Agent Skills, and AppleScript scripting dictionaries as distinct capability types. Preserve publisher content and dictionary facts without embellishment. The AppleScript type materializes as a short single-file `applescript` skill listing original SDEF paths and their declared suites with source-provided suite descriptions, analogous to WebMCP materialization. The agent invokes AppleScript directly using its own host tools; no Rook execution adapter or call-tool dispatch changes are required.
+After [mac-observer](../COMPLETE/mac-observer/mac-observer.md) proves and separately commits awareness/presence, discover and propagate native application guidance, Agent Skills, and AppleScript scripting dictionaries as distinct capability types. Preserve publisher content and dictionary facts without embellishment. The AppleScript type materializes as a short single-file `applescript` skill listing original SDEF paths and their declared suites with source-provided suite descriptions, analogous to WebMCP materialization. The agent invokes AppleScript directly using its own host tools; no Rook execution adapter or call-tool dispatch changes are required.
 
-Planning is complete. User authorized autonomous TDD implementation, automated product/agent QA, and local integration in series after mac-observer, with separate commits and no human QA gate. No worker/worktree assigned yet. App Intents are excluded for now; built-in MCP support is a candidate extension, not an agreed deliverable.
+Planning is complete. User authorized autonomous TDD implementation, automated product/agent QA, and local integration in series after mac-observer, with separate commits and no human QA gate. Observer prerequisite accepted and locally integrated at `369fe6b` (ancestry `97195e9`); findings archived. Successor provisioning begins from clean committed main; no worker assigned yet. App Intents are excluded for now; built-in MCP support is a candidate extension, not an agreed deliverable.
 
 ## Agreed scope and acceptance
 

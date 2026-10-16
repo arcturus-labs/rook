@@ -1,6 +1,6 @@
 # Brainstorm: Mac observer and native application capabilities
 
-Official task: [mac-observer](../../KANBAN/mac-observer.md)
+Official task: [mac-observer](mac-observer.md)
 Planning directory: `TASKS/WIP/mac-observer/`
 Execution plan: [todos.md](./todos.md)
 Status: planning complete; implementation authorized; dispatch awaiting clean main
@@ -57,7 +57,7 @@ Answer all questions inline; mark unknowns explicitly. Recommendations below are
 
 The user truncated Round 1 to its answered first question: not enough foundational back-and-forth had happened before the questionnaire. Preserve that edit and continue conversationally; no new Q&A round yet.
 
-Confirmed: two serial tasks planned jointly. Awareness/presence must work and be committed separately before capability detection/propagation. The second task is [mac-capabilities](../../KANBAN/mac-capabilities.md), with [its own planning home](../mac-capabilities/brainstorm.md).
+Confirmed: two serial tasks planned jointly. Awareness/presence must work and be committed separately before capability detection/propagation. The second task is [mac-capabilities](../../KANBAN/mac-capabilities.md), with [its own planning home](../../WIP/mac-capabilities/brainstorm.md).
 
 The user's immediate questions: Is detection a daemon with Accessibility enabled, and how would permission needs be explained? Most urgently, where should AGENTS.md/llms.txt-style guidance canonically live, and where should associated Agent Skills live (bundle resources or manifest)? App Intents should be ignored for now; AppleScript is useful. Can the same call-tools endpoint dispatch to AppleScript with compatible shapes, and can the definitions be recast as a generated skill as WebMCP is today?
 
@@ -77,7 +77,7 @@ At that point no convention had been approved. Candidate for discussion was `Con
 
 The user agreed with all three boundaries from the rebuttal: faithfully represent dictionary facts without embellishment; permissions belong to the agent execution host; agents need their own local tools to invoke AppleScript. They clarified that Rook need not learn whether execution succeeded. The agent can inspect app state itself; Rook remains deterministic and observation-driven, with no execution callback/presence-refresh mechanism added.
 
-The user refined the representation: if the standard scripting dictionary is already agent-readable, publish it as-is as a distinct AppleScript capability rather than force it into an Agent Skill. Developer-authored Agent Skills and AGENTS.md are also used as-is, as different types. This supersedes the earlier assumption that AppleScript must always become a generated skill. Candidate type identifiers `applescript` and `agents_md` still need confirmation; an AppleScript dictionary means interface XML (`.sdef`), not executable AppleScript source. The second task's [own brainstorm](../mac-capabilities/brainstorm.md) now records this foundation and the service/client implications.
+The user refined the representation: if the standard scripting dictionary is already agent-readable, publish it as-is as a distinct AppleScript capability rather than force it into an Agent Skill. Developer-authored Agent Skills and AGENTS.md are also used as-is, as different types. This supersedes the earlier assumption that AppleScript must always become a generated skill. Candidate type identifiers `applescript` and `agents_md` still need confirmation; an AppleScript dictionary means interface XML (`.sdef`), not executable AppleScript source. The second task's [own brainstorm](../../WIP/mac-capabilities/brainstorm.md) now records this foundation and the service/client implications.
 
 The user feels the foundation is nailed down and authorizes a question round if needed. A short remaining round follows; execution plans stay unchanged until answers resolve the remaining scope and the user explicitly concludes brainstorming.
 
@@ -106,7 +106,7 @@ Answer all questions inline. Mark unknowns explicitly; recommendations are not d
 
    The agent invokes AppleScript and inspects app state using its own host tools and Automation permissions. Rook needs no execution adapter, call-tool refactor, central approval gateway, or execution-success callback/presence refresh. App Intents and built-in MCP discovery are deferred.
 
-   Evidence and exact approved shape: [capability brainstorm](../mac-capabilities/brainstorm.md#example-iteration--simplified-sdef-index), [Photos generated example](../mac-capabilities/examples/photos-generated/applescript/SKILL.md), [Xcode generated example](../mac-capabilities/examples/xcode-generated/applescript/SKILL.md), and the [tested prototype generator](../mac-capabilities/build-applescript-skill.py). Xcode demonstrates three files with distinct nested-app ownership. The generator passed seven tests; this is prototype evidence, not completion of the production observer/capability tasks.
+   Evidence and exact approved shape: [capability brainstorm](../../WIP/mac-capabilities/brainstorm.md#example-iteration--simplified-sdef-index), [Photos generated example](../../WIP/mac-capabilities/examples/photos-generated/applescript/SKILL.md), [Xcode generated example](../../WIP/mac-capabilities/examples/xcode-generated/applescript/SKILL.md), and the [tested prototype generator](../../WIP/mac-capabilities/build-applescript-skill.py). Xcode demonstrates three files with distinct nested-app ownership. The generator passed seven tests; this is prototype evidence, not completion of the production observer/capability tasks.
 
 6. **Question — dictionary completeness and discovery:** Notes' dictionary includes shared system definitions, so copying only its top-level XML is incomplete. May the observer use macOS dictionary extraction (for example a bounded `sdef` subprocess after verifying it does not launch/control the target), package resolved or safely bundled local definitions, and skip unsupported/unresolvable dictionaries rather than invent missing content? No network XML resolution, arbitrary include access, or AppleScript execution during discovery. I recommend deferring application-specific dictionary adapters and built-in MCP discovery; does that boundary fit?
    **Answer:** I don't know, let's discuss.
@@ -128,6 +128,6 @@ The user accepted the pointer-index resolution of Question 6 and the QA adjustme
 
 The observer must collect relevant findings in `capabilities-findings.md`; the capability worker starts by reading those findings (normally archived under `TASKS/COMPLETE/mac-observer/`). The observer's final checklist reminds the orchestrator to dispatch capabilities as soon as awareness is done. Reversible implementation details are delegated; no additional questionnaire is required.
 
-Final scope/tests/acceptance are the task-specific [observer TDD checklist](todos.md) and [capability TDD checklist](../mac-capabilities/todos.md). Use native guidance `Agent/agents.md` and standard authored-skill entry `Agent/skills/<name>/SKILL.md`; the generated AppleScript index also remains SKILL.md. No new native UI, App Intents, built-in MCP, execution bridge, or legacy dictionary extraction.
+Final scope/tests/acceptance are the task-specific [observer TDD checklist](todos.md) and [capability TDD checklist](../../WIP/mac-capabilities/todos.md). Use native guidance `Agent/agents.md` and standard authored-skill entry `Agent/skills/<name>/SKILL.md`; the generated AppleScript index also remains SKILL.md. No new native UI, App Intents, built-in MCP, execution bridge, or legacy dictionary extraction.
 
 Operational gate: main still contains pre-existing edits in `BACKLOG/agent-plugins.md` and `BACKLOG/environment-service.md`. Commit only this task's understood planning/prototype files; do not silently commit, stash, discard, or relocate unrelated work. Project policy blocks provisioning/dispatch until main is clean and committed. The tasks are approved, not running; record authorized resolution and actual worker/worktree/base SHA when available.

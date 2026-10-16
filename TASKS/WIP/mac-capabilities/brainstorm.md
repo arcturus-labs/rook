@@ -7,7 +7,7 @@ Status: planning complete; serial implementation authorized after awareness
 
 ## Initial user details and shared foundation
 
-Plan jointly with [Mac awareness](../mac-observer/brainstorm.md), implement only after awareness works and is separately committed. The shared brainstorm preserves the full chronological research, chat, and user-edited Round 1. Both execution plans remain untouched templates pending explicit completion of brainstorming.
+Plan jointly with [Mac awareness](../../COMPLETE/mac-observer/brainstorm.md), implement only after awareness works and is separately committed. The shared brainstorm preserves the full chronological research, chat, and user-edited Round 1. Both execution plans remain untouched templates pending explicit completion of brainstorming.
 
 The user wants capabilities associated with the native app in use, analogous to Chrome's independently discovered llms.txt, Agent Skills, and WebMCP. App identity is `mac:<bundleId>`, confirmed by read-only inspection of Old Rook's architecture. Reuse only that naming convention, not its dwell, Accessibility, execution bridge, or lifecycle patterns. The bundle discovery directory is `Contents/Resources/Agent/`, not AgentCapabilities. Guidance filename/layout still need final confirmation.
 
@@ -32,7 +32,7 @@ The user wants capabilities associated with the native app in use, analogous to 
 
 ## Clarification round
 
-The joint Round 2 is in [the Mac awareness brainstorm](../mac-observer/brainstorm.md#round-2--remaining-delivery-and-representation-decisions). Answer there so the two tasks do not duplicate or contradict decisions. It covers runtime/observation scope, exact discovery layout, raw dictionary packaging, and isolated product QA.
+The joint Round 2 is in [the Mac awareness brainstorm](../../COMPLETE/mac-observer/brainstorm.md#round-2--remaining-delivery-and-representation-decisions). Answer there so the two tasks do not duplicate or contradict decisions. It covers runtime/observation scope, exact discovery layout, raw dictionary packaging, and isolated product QA.
 
 ## Subsequent chat decision — pointer-only AppleScript skill
 
@@ -63,7 +63,7 @@ After reviewing generated Photos and Xcode examples, the user chose a substantia
 
 ## Consolidation after shared Round 2 answers
 
-The shared [Question 5 answer](../mac-observer/brainstorm.md#round-2--remaining-delivery-and-representation-decisions) now records the final representation and links to the tested Photos/Xcode examples. It supersedes earlier raw-only publication and command-description enumeration proposals. The user asked not to reopen reversible implementation details or manufacture another round.
+The shared [Question 5 answer](../../COMPLETE/mac-observer/brainstorm.md#round-2--remaining-delivery-and-representation-decisions) now records the final representation and links to the tested Photos/Xcode examples. It supersedes earlier raw-only publication and command-description enumeration proposals. The user asked not to reopen reversible implementation details or manufacture another round.
 
 Question 6's original dictionary-copy/extraction problem is no longer necessary: source pointers and directly declared suites are sufficient. Do not resolve includes or expand external entities; preserve include references for agent consultation. TextEdit ships legacy scriptSuite/scriptTerminology files rather than a standalone SDEF on this Mac, so do not quietly expand scope to legacy extraction just to use it in QA. Finder and Notes remain real SDEF discovery examples; choose a disposable artifact for any write proof and verify discovery, materialization, agent reading, and resulting filesystem state separately.
 
