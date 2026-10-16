@@ -39,4 +39,6 @@ Integration validation exposed a launcher stop failure: serialized service tests
 
 Launcher owner revived on its exclusive component tree: run `a48cfb8b-7d9b-427e-97b6-a7d7ab468066` (continuation of `9ab5bedf-eb54-4d1a-a859-1bfaef9e3717`), gpt-6.1-sol medium. Must reproduce/fix/test/commit only launcher seam; integration tree remains read-only to component owner. Parent will integrate fix only after QA writer has checkpointed/stopped.
 
-Next trigger: QA defect checkpoint and launcher fix completion/attention, then resume product QA and fresh read-only review. After accepted observer integration/archive, immediately provision and launch mac-capabilities. No capabilities worker is running during awareness work.
+QA checkpoint complete at integration commit `8912566`; defect captured in `launcher-defect.md` and copied to shared WIP. Service static checks also pass. Listed candidate PIDs exited before attribution; QA sent no cleanup signals and found no remaining task processes. Integration writer is terminal/idle, ready for parent to integrate the component fix. Launcher owner received checkpoint path and precise caveats.
+
+Next trigger: launcher fix completion/attention, then parent integrates fix and resumes retained QA owner for product QA, followed by fresh read-only review. After accepted observer integration/archive, immediately provision and launch mac-capabilities. No capabilities worker is running during awareness work.
