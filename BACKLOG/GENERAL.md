@@ -10,3 +10,4 @@ Quick capture, not the official task system. Drop rough ideas here without inter
 - Rename the `capabilities` directory to `artifacts` and put every agent-readable file in it, including reminder files, so there is one agent-readable root instead of two.
 - Figure out how to use headless mac VM or something to take photos so that the agent isn't always interrupting me - search online rather than reinventing
 - Figure out a better template for converting MCP servers (including WebMCP) into skills
+- Add QA skill that sends QA to other machine or to GitHub action (probably needs lots of secrets)
