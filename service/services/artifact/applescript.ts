@@ -51,10 +51,10 @@ function jsonPath(value: string): string {
   return JSON.stringify(value).replace(/`/g, '\\u0060').replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 }
 export function renderAppleScriptSkill(bundle: AppleScriptBundle, environmentId: string): Record<string, string> {
-  const description = `Use when inspecting or automating ${bundle.application_name} (${environmentId}) through its published AppleScript dictionaries. Read the linked SDEF files for exact terminology, parameters, and return types.`;
+  const description = `Use when inspecting or automating ${bundle.application_name} (${environmentId}) through its published AppleScript dictionaries. Read the linked .sdef files for exact terminology, parameters, and return types.`;
   const lines = ['---', 'name: applescript', 'description: ' + JSON.stringify(inline(description)), '---', '',
     `# ${inline(bundle.application_name)} AppleScript`, '', 'Environment: ' + inline(environmentId), '', '## Scripting dictionaries', '',
-    'Open the SDEF files below for commands, classes, properties, parameters, and return types. Suites group related definitions. Files inside nested apps belong to those components, not necessarily the parent app.', ''];
+    'Open the .sdef files below for commands, classes, properties, parameters, and return types. Suites group related definitions. Files inside nested apps belong to those components, not necessarily the parent app.', ''];
   for (const source of [...bundle.sources].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) {
     lines.push('### ' + inline(source.relative_path), '', 'Component: ' + inline(source.component), '', 'Source path (JSON string):', '', '```json', jsonPath(source.path), '```', '', 'Declared suites:', '');
     for (const suite of source.suites) lines.push('- **' + inline(suite.name) + '**' + (suite.description ? ': ' + inline(suite.description) : ''));

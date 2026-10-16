@@ -10,6 +10,9 @@ export const appleScriptHandler: ArtifactHandler = {
     const files = renderAppleScriptSkill(appleScriptBundle(content), context.environmentId);
     return { kind: 'tree', files, header: skillData(files).header };
   },
-  detail(content) { const { application_name, sources } = appleScriptBundle(content); return { application_name, sources }; },
+  detail(content, rendered) {
+    const { application_name, sources } = appleScriptBundle(content);
+    return { application_name, sources, files: rendered.kind === 'tree' ? rendered.files : {} };
+  },
   isEmpty(content) { return appleScriptBundle(content).sources.length === 0; },
 };

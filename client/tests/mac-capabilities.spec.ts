@@ -10,9 +10,10 @@ const source = {
   suites: [{ name: 'Helper Suite', description: '<b>Published description</b>' }, { name: 'Standard Suite' }],
   includes: ['file:///System/Library/ScriptingDefinitions/CocoaStandard.sdef'],
 };
+const generatedSkill = '---\nname: applescript\n---\n\n# Editor AppleScript\n\nOpen the .sdef files below. <script>window.skillExecuted = true</script>\n';
 const capabilities = [
   { type: 'agents_md', name: 'agents.md', path: '/tmp/fixture/agents.md', text: guidance },
-  { type: 'applescript', name: 'applescript', path: '/tmp/fixture/applescript', application_name: 'Editor', sources: [source] },
+  { type: 'applescript', name: 'applescript', path: '/tmp/fixture/applescript', application_name: 'Editor', sources: [source], files: { 'SKILL.md': generatedSkill } },
 ];
 const detail = { environment_id: id, capabilities, reminders: [], metadata: {} };
 const list = { [id]: capabilities.map(({ type, name, path }) => ({ type, name, path, ...(type === 'applescript' ? { header: 'name: applescript\ndescription: "Generated <b>index</b>"\n' } : {}) })) };
@@ -37,8 +38,12 @@ test('fixture native API: distinct chips, generated list header/path, faithful g
   await expect(page.getByText('Generated skill directory', { exact: true })).toBeVisible();
   await expect(page.getByText('/tmp/fixture/applescript', { exact: true })).toBeVisible();
   await expect(page.getByText('Editor', { exact: true })).toBeVisible();
+  await expect(page.getByText('Generated skill', { exact: true })).toBeVisible();
+  await page.getByText('SKILL.md', { exact: true }).click();
+  await expect(page.locator('pre.file-text').first()).toHaveText(generatedSkill);
+  await expect(page.locator('main script')).toHaveCount(0);
   await page.getByText(source.relative_path, { exact: true }).click();
-  const facts = page.locator('pre.file-text');
+  const facts = page.locator('pre.file-text').last();
   await expect(facts).toContainText(source.path);
   await expect(facts).toContainText(source.component);
   await expect(facts).toContainText('Helper Suite');
@@ -46,7 +51,7 @@ test('fixture native API: distinct chips, generated list header/path, faithful g
   await expect(facts).toContainText(source.includes[0]);
   await expect(page.locator('main b')).toHaveCount(0);
   await expect(page.getByText('Files', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('SKILL.md', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('SKILL.md', { exact: true })).toHaveCount(1);
   await page.screenshot({ path: '/tmp/mac-cap-client-facts.png', fullPage: true });
 
 });
@@ -105,7 +110,8 @@ test('real service contract accepts fixture publisher/native facts and client re
   const detailResponse = await request.get(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`);
   const raw = (await detailResponse.json()).capabilities.find((entry: { type: string }) => entry.type === 'applescript');
   expect(raw.sources).toEqual([source]);
-  expect(raw.files).toBeUndefined(); expect(raw.header).toBeUndefined();
+  expect(raw.header).toBeUndefined();
+  expect(raw.files['SKILL.md']).toContain('.sdef files');
   await page.goto(url);
   await page.getByRole('link', { name: /^agents.md.+agents.md/ }).click();
   expect(await page.locator('pre.doc').textContent()).toBe(guidance);

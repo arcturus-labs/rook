@@ -37,9 +37,11 @@ test('native types persist raw facts, faithful guidance, list headers and determ
   assert.equal(apple.name, 'applescript');
   assert.deepEqual(apple.sources, payload.sources);
   assert.equal(apple.application_name, 'Editor');
-  assert.equal(apple.files, undefined);
   assert.deepEqual(readdirSync(apple.path), ['SKILL.md']);
   const rendered = readFileSync(join(apple.path, 'SKILL.md'), 'utf8');
+  assert.deepEqual(apple.files, { 'SKILL.md': rendered });
+  assert.match(rendered, /\.sdef files/);
+  assert.doesNotMatch(rendered, /SDEF files/);
   assert.match(rendered, /name: applescript/);
   assert.match(rendered, /mac:com.example.Editor/);
   assert.match(rendered, /Component: Contents\/Apps\/Helper.app/);

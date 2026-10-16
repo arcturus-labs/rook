@@ -8,8 +8,8 @@ export interface ArtifactHandler {
   parse(value: unknown): Artifact | undefined;
   upsert(incoming: Artifact, previous: Artifact | undefined, mode: UpsertMode): Artifact;
   render(content: unknown, context: WebMcpRenderContext): RenderedArtifact;
-  /** Present only for agent capabilities; supplies raw detail fields, never persisted derived output. */
-  detail?(content: unknown): Record<string, unknown>;
+  /** Present only for agent capabilities; supplies detail fields. Derived output is rendered on read, never persisted. */
+  detail?(content: unknown, rendered: RenderedArtifact): Record<string, unknown>;
   /** An empty capability (for example a WebMCP bundle with no tools) is neither listed nor materialized. */
   isEmpty?(content: unknown): boolean;
   /** Reserved segment outside the ordinary skill-name grammar, when necessary. */

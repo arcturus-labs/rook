@@ -35,7 +35,7 @@ reports what its publisher shipped: `Contents/Resources/Agent/agents.md`
 with supporting text files (ordinary skills), and one generated `applescript`
 skill indexing every `.sdef` in the bundle (including nested apps) by path with
 its declared suite names and descriptions. The generated skill points agents at
-the original SDEF files for commands, classes and parameters and carries a short
+the original `.sdef` files for commands, classes and parameters and carries a short
 note on foreground focus; it copies no dictionary content. A publisher skill
 named `applescript` is kept in preference to the generated one. Each artifact
 succeeds or fails alone; invalid ones never hide the others or app presence.

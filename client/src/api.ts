@@ -7,7 +7,7 @@ export type WebMcpCapability = { type: 'webmcp'; name: string; path: string; hea
 export type AgentsMdCapability = { type: 'agents_md'; name: string; path: string; text: string };
 // Like WebMCP, generated text/header exists only in list/filesystem, not detail.
 // Keep source facts unknown at the boundary so malformed entries can degrade safely.
-export type AppleScriptCapability = { type: 'applescript'; name: string; path: string; application_name?: string; sources?: unknown };
+export type AppleScriptCapability = { type: 'applescript'; name: string; path: string; application_name?: string; sources?: unknown; files?: Record<string, string> };
 export type Capability = SkillCapability | LlmsCapability | WebMcpCapability | AgentsMdCapability | AppleScriptCapability;
 export type EnvironmentList = Record<string, { type: Capability['type']; name: string; path: string; header?: string }[]>;
 export interface EnvironmentDetail {

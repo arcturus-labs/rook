@@ -209,6 +209,8 @@ function AppleScriptPage() {
   const { id, data, error } = useEnvironment();
   const capability = asRecord(data?.capabilities.find(value => asRecord(value)?.type === 'applescript'));
   const sources = Array.isArray(capability?.sources) ? capability.sources : [];
+  const generated = asRecord(capability?.files);
+  const files = Object.entries(generated ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string');
   return <>
     <Crumbs id={id} leaf="applescript" />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
@@ -217,6 +219,11 @@ function AppleScriptPage() {
         <Pathline path={typeof capability.path === 'string' ? capability.path : 'Path unavailable'} />
         <Text className="meta-block">{typeof capability.application_name === 'string' ? capability.application_name : 'Application name unavailable'}</Text>
         <p className="subtle">Saved dictionary references, not execution authorization. Local paths may change or disappear. Automation permission belongs to the executing host.</p>
+        <div className="section-label">Generated skill</div>
+        <div className="files">{files.map(([path, text]) => <details key={path}>
+          <summary><span className="arrow" aria-hidden="true">▶</span><span className="mono">{path}</span></summary>
+          <Text className="file-text">{text}</Text>
+        </details>)}</div>
         <div className="section-label">Scripting dictionaries</div>
         {sources.length === 0 ? <p className="subtle">No scripting dictionaries</p> : <ul className="panel files">
           {sources.map((source, index) => {
