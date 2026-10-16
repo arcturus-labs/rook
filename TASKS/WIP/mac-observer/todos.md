@@ -2,9 +2,9 @@
 
 Official task: [mac-observer](../../KANBAN/mac-observer.md)
 Planning directory: `TASKS/WIP/mac-observer/`
-Worker/session: not assigned; awaiting clean-main dispatch gate
-Worktree: `.worktrees/mac-observer` (to be provisioned by orchestrator)
-Branch: `mac-observer` (not yet created)
+Worker/session: serial native-runtime → owned-launcher → integration/QA → read-only review; see [dispatch board](dispatch.md)
+Worktrees: `.worktrees/mac-observer-runtime`, `.worktrees/mac-observer-lifecycle`, `.worktrees/mac-observer` (orchestrator-provisioned)
+Branches: `mac-observer-runtime`, `mac-observer-lifecycle`, `mac-observer`
 Base commit: record at provisioning, after committed planning and clean main
 
 Brainstorming is complete. The user authorized autonomous TDD implementation, automated product QA, local integration, then immediate serial dispatch of mac-capabilities. No human walkthrough/QA gate. Update checkboxes with actual evidence, not intentions. Preserve prior brainstorm history; the final agreements and this checklist override earlier proposals.
@@ -63,6 +63,6 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 - [ ] Clean up the owned worktree/branch only after clean-state, merged-ancestry, and process-ownership verification.
 - [ ] **Remind the orchestrator to kick off mac-capabilities as soon as this observer task is done.** Report the integrated awareness SHA and exact findings path (normally `TASKS/COMPLETE/mac-observer/capabilities-findings.md`). Orchestrator must verify clean committed main, provision `.worktrees/mac-capabilities` from that integrated main, and launch the next task without waiting for human QA/approval.
 
-## Dispatch blocker
+## Dispatch gate resolution
 
-Main has pre-existing unrelated edits in `BACKLOG/agent-plugins.md` and `BACKLOG/environment-service.md`. They must not be stashed, discarded, or silently committed. The orchestrator can commit this task's understood planning/prototype files, but cannot provision/launch until main is clean under project policy. Record resolution and base SHA before marking dispatch complete.
+User explicitly authorized separately committing the pre-existing backlog edits; commit `81856b4` preserves them. Main is clean before task provisioning. Record actual base SHA/run identities on the dispatch board after successful launch. Runtime and launcher are distinct serial ownership seams; integration/QA combines their committed handoffs without taking over component implementation. Parent owns main merge/archive and successor provisioning.

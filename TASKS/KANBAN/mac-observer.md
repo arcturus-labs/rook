@@ -1,6 +1,6 @@
 ---
 type: task
-status: blocked
+status: todo
 board_order: 5100
 created: 2026-10-16
 touched: 2026-10-16
@@ -9,6 +9,7 @@ tags: [macos, external-observers]
 status_history:
   - "2026-10-16 | created -> todo (brainstorming started; not dispatch-ready)"
   - "2026-10-16 | todo -> blocked (planning approved; unrelated dirty main prevents dispatch)"
+  - "2026-10-16 | blocked -> todo (user authorized backlog commit; clean base restored)"
 ---
 
 # Mac observer: application awareness and presence
@@ -45,4 +46,4 @@ Collect `capabilities-findings.md` for the successor. Final checklist explicitly
 
 ## Dispatch gate
 
-Planning is complete; no worker/branch/worktree assigned yet. Main contains pre-existing unrelated edits in `BACKLOG/agent-plugins.md` and `BACKLOG/environment-service.md`. Project policy requires clean committed main before worktree provisioning. Preserve these edits; do not stash, discard, or silently include them in the planning commit. Await an authorized disposition, then provision `.worktrees/mac-observer` / `mac-observer`, launch the worker async, and continue serially without another human QA gate.
+User authorized the separate backlog commit, now `81856b4`; clean-main gate restored. Planning is complete. [Dispatch/ownership board](../WIP/mac-observer/dispatch.md) defines serial native-runtime and launcher component worktrees, then `.worktrees/mac-observer` integration/real QA and fresh read-only review. Orchestrator provisions all from committed clean main. Runtime/launcher workers own separate contracts; integration cannot silently rewrite component behavior. After accepted local integration and findings handoff, launch mac-capabilities without another human QA gate. Actual base/run/worker identities follow successful launch.
