@@ -76,6 +76,9 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 - [x] Correct allowlist to `failed`; focused tests 4/4 retain only fixed fields, exclude private extras and retain bounds. ~ `/tmp/rook-lifecycle-p2-focused-green.log`.
 - [x] Component full service 59/59, typecheck/build and committed handoff. ~ `7fc50f9`, lifecycle-handoff.md.
 - [ ] Integrated actual managed outage-log verification and targeted independent reviewer recheck.
+  - [x] Integrated default service tests 59/59 and typecheck/build passed at `a4374cf`; `/tmp/rook-integration-evidence/service-p2.log`.
+  - [x] Actual managed outage log retained fixed `activation/failed` with no extra fields/private content. ~ `node TASKS/WIP/mac-observer/qa-product.mjs --managed-outage-only` passed at `a4374cf`, home `rook-mac-product-nXKmfD`, port 64776; `/tmp/rook-integration-evidence/product-p2-focused.log`. New failure count during outage, exact three-field/fixed-vocabulary records, ≤64KiB files, recovery success retained after stop; helper/service stopped and prior focus restored.
+  - [ ] Targeted independent reviewer recheck (parent/reviewer owned).
 
 ### 6. Completion and serial handoff
 

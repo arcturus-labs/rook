@@ -1,13 +1,12 @@
-// Run from repository root: node TASKS/WIP/mac-observer/qa-product.mjs
+// Run from repository root: node TASKS/WIP/mac-observer/qa-product.mjs [--managed-outage-only]
 // Actual GUI focus + real service/client; never reads or edits app documents.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, existsSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { createRequire } from 'node:module';
 import net from 'node:net';
 import assert from 'node:assert/strict';
-const root = process.cwd();
 const require = createRequire(resolve('client/package.json'));
 const { chromium, expect } = require('@playwright/test');
 const home = mkdtempSync(join(tmpdir(), 'rook-mac-product-'));
@@ -24,6 +23,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const evidence = { home, port, steps: [], cleanup: {} };
 const save = () => writeFileSync(join(home, 'qa-summary.json'), JSON.stringify(evidence, null, 2));
 const mark = step => { evidence.steps.push(step); save(); console.log(`PASS ${step}`); };
+function managedDiagnostics() {
+  const records = [];
+  for (const suffix of ['', '.1', '.2']) {
+    const path = join(home, 'logs', 'mac-observer.log' + suffix);
+    if (!existsSync(path)) continue;
+    assert.ok(statSync(path).size <= 65536);
+    for (const line of readFileSync(path, 'utf8').split('\n').filter(Boolean)) {
+      const record = JSON.parse(line);
+      assert.deepEqual(Object.keys(record).sort(), ['component', 'operation', 'outcome']);
+      assert.equal(record.component, 'rook.mac-observer');
+      assert.ok(['runtime', 'activation', 'configuration'].includes(record.operation));
+      assert.ok(['started', 'stopped', 'success', 'failed', 'invalid'].includes(record.outcome));
+      // Exact keys and fixed vocab exclude app IDs/names, paths, metadata,
+      // arbitrary errors and response bodies, not just selected secret markers.
+      records.push(record);
+    }
+  }
+  return records;
+}
+const failedCount = () => managedDiagnostics().filter(r => r.operation === 'activation' && r.outcome === 'failed').length;
 async function until(fn, timeout = 15000) { const end = Date.now() + timeout; let last; do { try { if (await fn()) return; } catch (e) { last = e; } await sleep(200); } while (Date.now() < end); throw last ?? new Error('condition timeout'); }
 async function list() { const r = await fetch(`${base}/rook/environments`); assert.equal(r.status, 200); return r.json(); }
 async function detail(id) { const r = await fetch(`${base}/rook/environments/detail?environment_id=${encodeURIComponent('mac:' + id)}`); assert.equal(r.status, 200); return r.json(); }
@@ -34,6 +53,20 @@ console.log(`QA evidence home: ${home}; port: ${port}`);
 try {
   run('run.sh'); run('mac-observer.sh');
   mark('actual owned service/helper started in isolated home and free nonproduction port');
+  if (process.argv.includes('--managed-outage-only')) {
+    await activate(apps[0]);
+    await until(async () => Object.hasOwn(await list(), 'mac:' + apps[0]));
+    mark('actual native Finder focus delivered to real service before diagnostic outage');
+    const before = failedCount();
+    run('run.sh', 'stop');
+    await until(() => failedCount() > before);
+    evidence.managedOutageDiagnostics = { failedBefore: before, failedDuring: failedCount(), exactFixedFields: true, perFileBoundBytes: 65536 };
+    mark('actual managed outage retains new activation/failed diagnostics with exact fixed fields/vocabulary and bounded files; no private extras');
+    run('run.sh');
+    await until(async () => Object.hasOwn(await list(), 'mac:' + focus().id));
+    await until(() => managedDiagnostics().some(r => r.operation === 'activation' && r.outcome === 'success'));
+    mark('real service restart recovers actual current native focus with managed success diagnostics');
+  } else {
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   await page.goto(`${base}/rook/client/`);
@@ -69,11 +102,15 @@ try {
   mark('helper restart samples actual Finder focus');
   await page.goto(`${base}/rook/client/`);
   await expect(page.getByRole('link', { name: /mac:com\.apple\.finder/ })).toBeVisible();
+  const failuresBeforeOutage = failedCount();
   run('run.sh', 'stop');
   await expect(page.getByRole('alert')).toContainText('Cannot connect', { timeout: 8000 });
   await expect(page.getByRole('link', { name: /mac:com\.apple\.finder/ })).toBeVisible();
   await activate(apps[1]); await sleep(2200); await activate(apps[2]); await sleep(2200);
   assert.match(run('mac-observer.sh', 'status').toString(), /running/);
+  await until(() => failedCount() > failuresBeforeOutage);
+  evidence.managedOutageDiagnostics = { failedBefore: failuresBeforeOutage, failedDuring: failedCount(), exactFixedFields: true, perFileBoundBytes: 65536 };
+  mark('actual managed outage retains new activation/failed diagnostics with exact fixed fields/vocabulary and bounded files; no private extras');
   run('run.sh');
   await until(async () => Object.hasOwn(await list(), 'mac:' + apps[2]));
   await sleep(2500);
@@ -96,6 +133,7 @@ try {
   assert.deepEqual(await list(), {});
   await detail(apps[0]);
   mark('service restart without helper restores saved detail but empty active set');
+  }
 } catch (e) {
   evidence.failure = String(e); save(); throw e;
 } finally {
@@ -108,3 +146,6 @@ try {
 }
 assert.equal(evidence.cleanup['mac-observer.sh'], 'stopped');
 assert.equal(evidence.cleanup['run.sh'], 'stopped');
+assert.ok(managedDiagnostics().some(r => r.operation === 'activation' && r.outcome === 'failed'));
+assert.ok(managedDiagnostics().some(r => r.operation === 'activation' && r.outcome === 'success'));
+mark('managed failure and success diagnostics remain privacy-safe after recovery and owned shutdown');
