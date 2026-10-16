@@ -70,6 +70,8 @@ User explicitly authorized separately committing the pre-existing backlog edits;
 
 ## Launcher checklist audit (component worktree)
 
+Continuous-update rule: for any further authorized launcher work, update the corresponding checkbox and concise evidence in the same work interval as completion; keep failed/incomplete/mixed-owner requirements open. Send meaningful progress/checklist checkpoints so the parent can promptly mirror this copy into main-visible todos. Final checklist audit is an additional gate, not a replacement for those updates. This clarification adds no new implementation work or completed requirements: current state remains 9 checked / 24 open.
+
 This audit is authorized only in the lifecycle worktree. Original launcher dispatch explicitly prohibited shared checklist edits and assigned shared progress to the parent; the component supplied committed evidence but therefore left this checklist unchanged. Parent reconciliation did not occur. This explains the missing checkmarks, not completion of the overall task. The parent now explicitly authorized this copy's launcher audit and owns reconciling it into the shared integration/main checklist.
 
 Completed launcher-owned items above: worker document review, assigned-worktree verification, scope/decision handling; §2 shared configuration item; §3 failing lifecycle tests, owned launcher/scripts index, build/bootstrap/config propagation. **Stop is checked only after fix 4cca4f9 and passing focused/default/serialized validation**, not on the original failing integration result. Latest evidence: lifecycle-handoff.md, checklist audit section; focused 4/4, default 59/59, serialized 59/59, typecheck/build passed.

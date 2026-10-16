@@ -180,3 +180,7 @@ Latest audit validation (same Node/macOS toolchain):
 - `cd service && npm run typecheck && npm run build`: both passed; `/tmp/rook-lifecycle-checklist-static.log`.
 
 No launcher-only implementation/test item remains open. Mixed/other-owner items remain unchecked: main provisioning; native §1/§2 except shared config; aggregate native/PRODUCT/ARCHITECTURE docs; task-wide outcome/red-green acceptance; all real-service/client/focus/TTL/outage/OS QA and integration resource cleanup; task-wide findings/no-discovery verification; main sync/bookkeeping/merge/archive/worktree cleanup/integrated SHA and successor dispatch. `todos.md` identifies each remaining item's partial launcher evidence, owner and blocker. Actual stop is checked only after fix `4cca4f9bb5d2c87041889ad538db20d883483493` and successful focused/default/serialized checks. Parent must merge/reconcile this audit and obtain independent review/product QA before accepting the whole awareness task.
+
+### Continuous checklist maintenance clarification
+
+User clarified that any further authorized implementation/validation completion must update this worktree's checkbox/evidence in the same work interval and generate meaningful progress/checklist checkpoints for parent mirroring. Recorded that rule immediately in todos.md; final audit remains an additional gate. No implementation was restarted, no new requirement completed or checkbox changed, and the current 9 checked / 24 open state remains unchanged. Parent still owns main-visible mirroring and integration acceptance.
