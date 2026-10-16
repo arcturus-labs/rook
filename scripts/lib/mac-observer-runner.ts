@@ -12,7 +12,7 @@ mkdirSync(join(record.home, 'logs'), { recursive: true, mode: 0o700 });
 function diagnostic(line: string): string {
   try {
     const item = JSON.parse(line);
-    if (item.component !== 'rook.mac-observer' || !['runtime', 'activation', 'configuration'].includes(item.operation) || !['started', 'stopped', 'success', 'failure', 'invalid'].includes(item.outcome)) return '';
+    if (item.component !== 'rook.mac-observer' || !['runtime', 'activation', 'configuration'].includes(item.operation) || !['started', 'stopped', 'success', 'failed', 'invalid'].includes(item.outcome)) return '';
     return JSON.stringify({ component: 'rook.mac-observer', operation: item.operation, outcome: item.outcome }) + '\n';
   } catch { return ''; }
 }

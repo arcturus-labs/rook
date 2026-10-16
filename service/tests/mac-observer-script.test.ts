@@ -44,7 +44,7 @@ test('Mac owned launcher builds, propagates configuration, isolates identity, re
   // Only the build tool is faked; the actual launcher, detached supervisor, process
   // identity checks, signal shutdown and logger run unchanged.
   const executable = join(temp, 'rook-mac-observer');
-  writeFileSync(executable, `#!/usr/bin/env node\nrequire('fs').writeFileSync(${JSON.stringify(join(temp, 'env.json'))}, JSON.stringify(process.env));\nprocess.stderr.write('private-marker\\n' + 'x'.repeat(5000) + '\\n');\nsetInterval(() => process.stderr.write('{"component":"rook.mac-observer","operation":"activation","outcome":"success"}\\n'.repeat(1000)), 5);\nprocess.on('SIGTERM', () => { process.title = 'exiting'; setTimeout(() => process.exit(0), 100); });\n`); chmodSync(executable, 0o700);
+  writeFileSync(executable, `#!/usr/bin/env node\nrequire('fs').writeFileSync(${JSON.stringify(join(temp, 'env.json'))}, JSON.stringify(process.env));\nprocess.stderr.write('private-marker\\n' + 'x'.repeat(5000) + '\\n');\nsetInterval(() => process.stderr.write(('{"component":"rook.mac-observer","operation":"activation","outcome":"success"}\\n' + '{"component":"rook.mac-observer","operation":"activation","outcome":"failed","metadata":{"title":"private-marker"},"error":"private-marker"}\\n').repeat(500)), 5);\nprocess.on('SIGTERM', () => { process.title = 'exiting'; setTimeout(() => process.exit(0), 100); });\n`); chmodSync(executable, 0o700);
   const swift = join(bin, 'swift');
   writeFileSync(swift, `#!/bin/sh\necho build >> '${temp}/builds'\ncase "$*" in *--show-bin-path*) echo '${temp}';; esac\n`); chmodSync(swift, 0o700);
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, ROOK_HOME: home, ROOK_PORT: '17665', LOG_LEVEL: 'debug', OBSERVER_REACTIVATE_PERIOD_SECONDS: '2' };
@@ -95,12 +95,26 @@ test('Mac owned launcher builds, propagates configuration, isolates identity, re
   await assert.rejects(run('stop'), /identity/i);
   writeFileSync(recordPath, first);
   await new Promise(r => setTimeout(r, 200));
+  await run('stop'); assert.equal(existsSync(recordPath), false);
+  let retainedFailed = false;
   assert.ok(existsSync(join(home, 'logs/mac-observer.log.2')), 'rotation retains exactly three bounded files');
   for (const suffix of ['', '.1', '.2']) {
     const path = join(home, `logs/mac-observer.log${suffix}`);
-    if (existsSync(path)) { const data = readFileSync(path); assert.ok(data.length <= 65536); assert.ok(!data.includes('private-marker')); }
+    if (existsSync(path)) {
+      const data = readFileSync(path);
+      assert.ok(data.length <= 65536);
+      assert.ok(!data.includes('private-marker'));
+      for (const line of data.toString('utf8').trim().split('\n')) {
+        if (!line) continue;
+        const diagnostic = JSON.parse(line);
+        if (diagnostic.outcome === 'failed') {
+          assert.deepEqual(diagnostic, { component: 'rook.mac-observer', operation: 'activation', outcome: 'failed' });
+          retainedFailed = true;
+        }
+      }
+    }
   }
-  await run('stop'); assert.equal(existsSync(recordPath), false);
+  assert.ok(retainedFailed, 'native activation/failed diagnostic must survive managed retention');
   await assert.rejects(run('start', { OBSERVER_REACTIVATE_PERIOD_SECONDS: 'private-marker' }), error => !String(error).includes('private-marker'));
   assert.equal(existsSync(recordPath), false);
   assert.match((await run('stop')).stdout, /not running/);
