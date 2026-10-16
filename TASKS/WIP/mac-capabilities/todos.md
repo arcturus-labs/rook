@@ -4,7 +4,7 @@ Official task: [mac-capabilities](../../KANBAN/mac-capabilities.md)
 Planning directory: `TASKS/WIP/mac-capabilities/`
 Worker/session: service contract → native discovery + existing client → integration/product/agent QA → fresh review; parent provisions each isolated tree.
 Worktrees/branches: `mac-capabilities-service`, `mac-capabilities-discovery`, `mac-capabilities-client`, `mac-capabilities`, under `.worktrees/`.
-Prerequisite integrated awareness: `369fe6b`, ancestry `97195e9`; archived findings/outcome available. Record actual clean provisioning base/run below.
+Prerequisite integrated awareness: `369fe6b`, ancestry `97195e9`; archived findings/outcome available. Clean provisioning base `5f06306870b0b525a81ecc59b8940e08dfbfed6e`. Service workflow `55197c2b-a410-4300-8635-83c8decc7051`, child key `mac-capabilities-service`, native worker/gpt-6.1-sol medium. All four trees verified clean on matching branches with committed plans before launch. Service is sole active writer; other trees idle. Next trigger: service progress/handoff/attention, then parent integrates contract before discovery/client launches.
 
 User authorized autonomous serial execution with test-driven development and automated QA; no human walkthrough/QA gate. Scope is settled by the final brainstorm, Question 5 answer, and simplified generated Photos/Xcode examples, not superseded adapter/command-enumeration proposals. Update checkboxes with actual evidence **as each item completes in the same work interval**, not at handoff. Each worker may edit its own worktree `todos.md` plus its owned handoff. Send item/evidence progress deltas for parent to promptly mirror into main; final owned-box audit is additional. Never check incomplete/mixed-owner acceptance merely to finish.
 
@@ -28,7 +28,7 @@ All workers can update their own task checklist and owned handoff as work comple
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator inspected artifact handlers, materialization, API/client type dispatch, WebMCP renderer, and the real SDEF prototype.
 - [x] Create TASKS/WIP/mac-capabilities/brainstorm.md and TASKS/WIP/mac-capabilities/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ User approved simplified pointer/suite index and serial autonomous implementation.
 - [ ] Review all task WIP documents (worker), including approved `examples/photos-generated/applescript/SKILL.md`, Xcode example, prototype generator/tests, and final shared Question 5 (in archived mac-observer brainstorm after predecessor completion).
-- [ ] Before worker launch: verify clean, committed main including integrated awareness; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
+- [x] Before worker launch: verify clean, committed main including integrated awareness; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator). ~ Parent verified main `5f06306` clean, provisioned/verified four matching trees/plans, launched service worker `55197c2b` after observer completion/archive.
 - [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker).
 - [ ] Confirm agreed scope is manageable. Work through exclusive component slices/gates above, one writer per assigned worktree; integration owner combines committed handoffs without taking over components. Escalate only genuine product/security decisions.
 
