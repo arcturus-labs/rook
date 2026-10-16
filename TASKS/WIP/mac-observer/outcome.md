@@ -84,3 +84,36 @@ Updated PRODUCT/environments.md and ARCHITECTURE/external-observers.md/environme
 Checklist updates accompanied validation, actual QA and docs/findings work; meaningful progress checkpoints sent to parent for mirroring. Final owned-box audit leaves no integration QA/docs/findings requirements unfinished. Section 6 parent review/shared-state sync/final merge/archive/worktree cleanup/integrated-SHA/successor dispatch remain open. Integration QA/docs/evidence commit: `b43edc1263437d4793c9903c2326f886c6ae7ff0`; this follow-up records that SHA, not an accepted main SHA.
 
 Residual caveats: no disruptive actual OS lock/sleep; private screen-lock notification conventions need cross-version caution. Only this Mac/toolchain verified. Cancellation cannot recall an accepted activation. No native capabilities/execution/Automation grant verified. Parent must perform fresh read-only review, accept/integrate/archive awareness, then immediately dispatch mac-capabilities with the accepted SHA and archived capabilities-findings.md. Ending this worker run is not completion of both serial tasks.
+
+## Accepted review P2 — actual managed failure diagnostics
+
+Parent applied `a4374cf` to this clean integration tree: managed allowlist now accepts native `activation/failed`. Integration changed only QA harness/checklist/outcome; no product-source edits. Prior product evidence above remains valid and preserved.
+
+Exact integrated commands:
+
+```sh
+(cd service && npm test && npm run typecheck && npm run build)
+node --check TASKS/WIP/mac-observer/qa-product.mjs
+node TASKS/WIP/mac-observer/qa-product.mjs --managed-outage-only
+```
+
+Results: default **59/59**, no skips/failures, service/scripts typecheck and build pass (`/tmp/rook-integration-evidence/service-p2.log`). Harness syntax and focused actual-product check pass (`/tmp/rook-integration-evidence/product-p2-focused.log`). Same previously recorded macOS/Node/Swift toolchain. No unrelated native/client behavior changed, so their prior validation is retained rather than redone.
+
+The new optional harness mode reuses actual service/helper setup, temporary home/free port, compiled native app-level focus probe, cleanup and focus restoration, but omits unrelated browser/TTL/isolation checks already proved above. Actual home `/var/folders/bg/0268b14n1xd_3lnfz7511hpc0000gn/T/rook-mac-product-nXKmfD`, port **64776**, period 1s. Finder was actually focused and delivered to the real service; stopping the service while helper remained running produced a **new failure count 0 → 1** in the managed retained log. Restart recovered actual current native focus through the real API. Exact three-field/fixed-vocabulary validation of every retained record excludes app names/IDs, metadata, private paths, raw errors/response bodies or arbitrary extras; every existing retained file was ≤65536 bytes. Both `failed` and `success` remained after shutdown.
+
+Privacy-safe retained log, in order:
+
+```jsonl
+{"component":"rook.mac-observer","operation":"runtime","outcome":"started"}
+{"component":"rook.mac-observer","operation":"activation","outcome":"success"}
+{"component":"rook.mac-observer","operation":"activation","outcome":"success"}
+{"component":"rook.mac-observer","operation":"activation","outcome":"failed"}
+{"component":"rook.mac-observer","operation":"activation","outcome":"success"}
+{"component":"rook.mac-observer","operation":"runtime","outcome":"stopped"}
+```
+
+Retained `qa-summary.json` confirms helper stopped, service stopped and prior focus restored. No production home/port/data, private documents or disruptive transitions used.
+
+An initial attempt to rerun the extended **full** product harness (`/tmp/rook-integration-evidence/product-p2.log`, home `rook-mac-product-Lm1GWj`, port 64745) passed Finder/Notes/Calculator native/API/client checks, then correctly failed its unrelated current-only dwell assertion: actual native focus was Notes, not expected Calculator, after 9.5s. Cause of that focus change is unknown; no component misreport or infrastructure setup failure is inferred. Cleanup stopped both owned instances/restored prior focus. The focused diagnostic mode avoids requiring that unrelated dwell again; it does not relabel the failed full rerun as passed or replace prior full-product evidence.
+
+Diagnostic/static checklist substeps were updated immediately as completed and parent notified for mirroring. Final owned-box audit: diagnostic QA now complete; combined P2 item remains open for the independently owned reviewer recheck. Parent review/shared sync/merge/archive/worktree cleanup/accepted-SHA and immediate successor dispatch remain open. No capability discovery implemented or restarted. Findings from prior QA remain unchanged.
