@@ -2,6 +2,8 @@
 
 Scope: service handlers, validation, raw persistence/schema migration, deterministic AppleScript index rendering, activation/list/detail and tests only. No native discovery/client changes or real-product/agent QA. Assigned clean branch `mac-capabilities-service`, base `5f06306870b0b525a81ecc59b8940e08dfbfed6e`; predecessor findings/outcome and final shared Q5 read first. Node v26.4.0.
 
+Implementation/evidence commit: **`112e68ee9b8c32adb26981b487c8f8b415f84fba`**. This follow-up only records that immutable implementation SHA; consume this branch tip to include the SHA annotation.
+
 ## Exact activation JSON for native owner
 
 POST or PUT `/rook/environments/activate` (ordinary activation, no new endpoint):
