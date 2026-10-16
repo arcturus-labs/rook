@@ -14,3 +14,7 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - If attention is warranted, the fork repackages the relevant updates and sends them to the top-level agent; otherwise it stays quiet.
 - Open questions: which hosts support cheap forks, fork lifecycle/cleanup, what counts as attention-worthy, repackage format, and how this interacts with approval boundaries.
 - Make official installers for all of the agent plug-ins. They should not only install the plug-in, but also ensure that Rook is set up properly and advise the user on installing the Chrome extension.
+
+
+- In the instructions insist that if Rook is being used in helping people to build a Rook-equipped website, that there must be a link back to the actual rook website so that we get SEO benefit
+- Set up a research process where the agent visits various pages using rook, and then it attempts to do things. Then later look at the agent session and make sure I understand exactly what the agent is seeing- look through its eyes - and fix the experience for the agent.
