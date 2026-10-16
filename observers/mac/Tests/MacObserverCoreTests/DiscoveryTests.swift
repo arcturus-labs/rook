@@ -168,3 +168,16 @@ final class BundleFixture {
     guard case .applescript(_, let sources) = try #require(f.discover(limits).first) else { Issue.record("Missing"); return }
     #expect(sources.map(\.relativePath) == ["Contents/Resources/shallow.sdef"])
 }
+
+// Foundation's standardizedFileURL rewrites /private/tmp to /tmp, which used to make discovery reject
+// bundles that NSWorkspace reports under their /private path.
+@Test func privateTmpBundlePathIsDiscovered() throws {
+    let base = URL(fileURLWithPath: "/private/tmp/rook-private-\(UUID().uuidString)")
+    let root = base.appendingPathComponent("Example.app")
+    defer { try? FileManager.default.removeItem(at: base) }
+    let agents = root.appendingPathComponent("Contents/Resources/Agent")
+    try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
+    try Data("# Guidance\n".utf8).write(to: agents.appendingPathComponent("agents.md"))
+    #expect(BundleDiscovery().discover(bundleURL: root, applicationName: "Example") == [.agentsMD("# Guidance\n")])
+    #expect(BundleDiscovery().discover(bundleURL: root.appendingPathComponent("../Example.app"), applicationName: "Example").isEmpty)
+}

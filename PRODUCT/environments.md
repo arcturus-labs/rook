@@ -27,8 +27,23 @@ Startup, focus changes and periodic refresh sample actual current focus only.
 Sleep, lock and inactive sessions suppress reporting; wake/unlock sample again.
 Failed reports are dropped, not replayed. Leaving/quitting an app or stopping the
 helper sends no deactivation; service TTL/GC owns expiry. No login startup or
-native UI is installed. Native capability discovery is future work; app presence
-does not claim AppleScript availability or grant execution permission.
+native UI is installed.
+
+After presence, the helper reads the focused app's own bundle, read-only, and
+reports what its publisher shipped: `Contents/Resources/Agent/agents.md`
+(guidance, shown unchanged), `Contents/Resources/Agent/skills/<name>/SKILL.md`
+with supporting text files (ordinary skills), and one generated `applescript`
+skill indexing every `.sdef` in the bundle (including nested apps) by path with
+its declared suite names and descriptions. The generated skill points agents at
+the original SDEF files for commands, classes and parameters and carries a short
+note on foreground focus; it copies no dictionary content. A publisher skill
+named `applescript` is kept in preference to the generated one. Each artifact
+succeeds or fails alone; invalid ones never hide the others or app presence.
+Nothing is probed beyond the bundle (no native `llms.txt`, App Intents, legacy
+`.scriptSuite` or `.scpt`). Reported paths and metadata are untrusted reference
+data; they do not grant execution, and Automation permission belongs to the
+agent's host. Saved artifacts persist like others and are never cleared by
+absence; paths can go stale after an app update or removal.
 
 ## Attachments
 

@@ -89,7 +89,9 @@ private final class BundleReader {
     var entries = 0
     var bytes = 0
     init?(root: URL, limits: DiscoveryLimits, cancelled: @escaping @Sendable () -> Bool) {
-        guard root.isFileURL, root.path == root.standardizedFileURL.path,
+        // Lexical check only: standardizedFileURL would rewrite /private/tmp and reject valid bundle paths.
+        guard root.isFileURL, root.path.hasPrefix("/"),
+              root.path.dropFirst().split(separator: "/", omittingEmptySubsequences: false).allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }),
               let parent = realpath(root.deletingLastPathComponent().path, nil) else { return nil }
         defer { free(parent) }
         let parts = (String(cString: parent) + "/" + root.lastPathComponent).split(separator: "/").map(String.init)

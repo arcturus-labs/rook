@@ -44,7 +44,7 @@ Responses include `x-request-id` for log correlation. Activation returns 204; in
 | Argument | Meaning |
 | --- | --- |
 | `environment_id` | Required string; type-prefixed identity such as `mac:<identifier>` or `web:<URL>`. |
-| `capabilities` | Optional structured capabilities: `skill` with `files`, `llms_txt` with `text`, or one `webmcp` bundle with `tools`. Other types are rejected. |
+| `capabilities` | Optional structured capabilities: `skill` with `files`, `llms_txt` with `text`, `agents_md` with `text`, one `webmcp` bundle with `tools`, or one `applescript` index with `application_name` and `sources`. Other types are rejected. |
 | `reminders` | Optional long string of environment-specific instructions, similar to AGENTS.md. |
 | `metadata` | Optional arbitrary environment information. |
 
@@ -65,6 +65,13 @@ Agents and the Rook client use this endpoint directly.
 
 `get_environment(environment_id)` returns any saved environment's full capabilities, reminders, and metadata, active or inactive. Capabilities carry their stored artifact `name` plus materialized `path` (skill `files`, llms.txt `text`, or raw WebMCP `tools` included); reminders are an array of `{name, personal, text, path}`. The Rook client uses it for environment details; agents primarily read exposed capability and reminder files.
 
+### Native capabilities: `agents_md` and `applescript`
+
+- `agents_md`: exact well-formed Unicode text, at most 256 KiB UTF-8, no NUL; materialized unchanged as `agents.md`. List entries carry `{type, name: "agents.md", path}`; detail adds `text`.
+- `applescript`: raw `{application_name, sources}` where each source has absolute `path`, `relative_path`, `component`, `suites` (`name`, optional `description`) and `includes`; at most 100 sources and 512 KiB serialized. SQLite stores only these facts. Materialization renders a deterministic `applescript/SKILL.md` (`name: applescript`) listing source paths and declared suites, directing the agent to the SDEF files and carrying a short foreground-focus primer; no dictionary copies, commands or classes. Only `SKILL.md` exists in the tree. List entries carry the generated `header`; detail returns the raw sources, not generated text. An empty `sources` list hides the capability and removes the tree. Paths are historical pointers and untrusted reference data.
+- A generated `applescript` that would collide with an authored skill of that name (including a retained one) rejects the whole request before persistence.
+- Schema v4 widens the artifacts type CHECK through the same transactional rebuild as v3; older binaries cannot open it. The SPA host serves client direct routes `environments/<id>/agents.md` and `/applescript`.
+
 ### WebMCP bundle validation and materialization
 
 Supply `{ "type": "webmcp", "tools": [...] }` as one capability. Each tool has a nonempty exact `name` and string `description`; `inputSchema` is optional. Boolean schemas are supported. Complete definitions, including serializable descriptive fields such as annotations and outputSchema, are retained. Execute callbacks and window handles are not accepted (`execute` and `window` fields are rejected).
@@ -84,7 +91,7 @@ SQLite stores the raw bundle only. Materialization renders a deterministic singl
 - Activation records `last_activation_requested_at` and `activation_session_count` on the environment row, atomically, only after persistence and materialization succeed. The counter increments only when the ID was absent from the in-memory active set; refreshes update the timestamp alone. Failed activations write no bookkeeping.
 - Garbage collection runs every `ENVIRONMENT_GC_RUN_PERIOD_SECONDS`, looks up persisted timestamps for active IDs through the repository layer (no in-memory timestamp map, no per-environment timers, no lazy removal on reads), and removes IDs whose elapsed time strictly exceeds `ENVIRONMENT_ACTIVATION_TTL_SECONDS`. Removal clears presence only; saved environments, artifacts, and materialized files remain. Reactivation before a run refreshes the session; after removal it starts a new session.
 - Restart retains database and files; the active set always starts empty. Persisted timestamps never restore presence.
-- New databases use schema v3. Existing v2 databases upgrade transactionally by rebuilding only the artifacts table to add `webmcp` to its type CHECK; exact raw rows, public/personal identities, primary/foreign keys, JSON checks and environment lifecycle bookkeeping are preserved. Version advances only on successful commit; upgrade failure rolls back. This narrow v2→v3 upgrade is not general migration support. Schema v1 and unknown versions remain rejected. Only v1 adoption requires the pre-existing explicit reset procedure: stop Rook, back up then remove `rook.sqlite` (+ `-wal`/`-shm`), and reload observers/seeds. Never reset a v2 database to add WebMCP. Startup never deletes database files.
+- New databases use schema v4 (see native capabilities above). Existing v2 and v3 databases upgrade transactionally by rebuilding only the artifacts table to add `webmcp` to its type CHECK; exact raw rows, public/personal identities, primary/foreign keys, JSON checks and environment lifecycle bookkeeping are preserved. Version advances only on successful commit; upgrade failure rolls back. This narrow v2→v3 upgrade is not general migration support. Schema v1 and unknown versions remain rejected. Only v1 adoption requires the pre-existing explicit reset procedure: stop Rook, back up then remove `rook.sqlite` (+ `-wal`/`-shm`), and reload observers/seeds. Never reset a v2 database to add WebMCP. Startup never deletes database files.
 - SQLite is the source of truth; files are generated copies. Activation succeeds only after persistence and materialization succeed. Materialization failure retains saved data for retry and does not newly advertise an incomplete environment.
 - Activation does not approve incoming capabilities or authorize their execution.
 
