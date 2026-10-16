@@ -13,10 +13,10 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator inspected current lifecycle/configuration/client and Old Rook identity/filtering for reference, without copying its implementation.
 - [x] Create TASKS/WIP/mac-observer/brainstorm.md and TASKS/WIP/mac-observer/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ User concluded planning and authorized serial execution.
-- [ ] Review all TASKS/WIP/mac-observer documents (worker), plus mac-capabilities plan for handoff context only.
+- [x] Review all TASKS/WIP/mac-observer documents (worker), plus mac-capabilities plan for handoff context only. ~ Launcher worker read brainstorm/todos/dispatch/runtime handoff and capability todos before implementation; repair handoff and integration defect reviewed on follow-up.
 - [ ] Before worker launch: verify clean, committed main; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
-- [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker).
-- [ ] Confirm agreed scope is manageable; escalate only genuine product/security blockers, resolve reversible implementation details directly.
+- [x] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker). ~ Launcher verified clean mac-observer-lifecycle at d827920, then 8750fa4 and 9b0f8e8 on follow-ups; no main/integration writes or worktree creation.
+- [x] Confirm agreed scope is manageable; escalate only genuine product/security blockers, resolve reversible implementation details directly. ~ Launcher kept native/capability/product QA out of scope; supervisor approved additive observer settings key/resolver before implementation.
 
 ### 1. TDD: foreground identity and eligibility
 
@@ -30,15 +30,15 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 
 - [ ] First write failing transport/clock/lifecycle tests for immediate eligible activation, startup observation, current-focused-only periodic refresh, rapid switches, outage/drop, quit, wake, lock, and unlock. Prove stale async work cannot invent or refresh a formerly focused app.
 - [ ] POST ordinary `{environment_id, metadata}` to the configured loopback `/rook/environments/activate`; capabilities are not required and are not discovered in this task.
-- [ ] Use the shared configuration precedence for ROOK_HOME/ROOK_PORT/LOG_LEVEL rather than a conflicting Swift YAML/env parser. Observer period uses `OBSERVER_REACTIVATE_PERIOD_SECONDS`, default 60 seconds; validate positive bounded seconds and share lifecycle names/semantics with Chrome, without copying Chrome's alarm-only 30-second minimum. Choose/document the smallest safe settings-resolution boundary and test it.
+- [x] Use the shared configuration precedence for ROOK_HOME/ROOK_PORT/LOG_LEVEL rather than a conflicting Swift YAML/env parser. Observer period uses `OBSERVER_REACTIVATE_PERIOD_SECONDS`, default 60 seconds; validate positive bounded seconds and share lifecycle names/semantics with Chrome, without copying Chrome's alarm-only 30-second minimum. Choose/document the smallest safe settings-resolution boundary and test it. ~ service/config.ts observerConfiguration reuses one shared settings snapshot; precedence/bounds/unknown-key/service-regression tests pass. Runtime receives resolved env only; scripts/README.md documents 1–2147483 seconds.
 - [ ] Honor startup/wake re-observation, no reporting while locked/asleep, service-owned TTL/GC expiry, and no deactivation, retained presence sets, retry queue, or actions. Failed reports are dropped; the next current observation can recover.
 - [ ] Keep useful content-free native diagnostics and bounded requests. Do not log metadata, private paths/content, or raw parser/HTTP failure payloads.
 
 ### 3. TDD: script-managed lifecycle
 
-- [ ] Add failing tests for explicit observer start/status/stop, idempotence, stale ownership, wrong checkout/home, and isolated configurations before implementing scripts.
-- [ ] Add a thin root `.sh` command and supporting code under `scripts/lib/` if needed; update `scripts/README.md`. Start/stop only the selected owned helper, never kill processes merely by name/port; avoid changing production service startup semantics incidentally.
-- [ ] Test build/bootstrap and configuration propagation; do not require a human permission grant for foreground identity.
+- [x] Add failing tests for explicit observer start/status/stop, idempotence, stale ownership, wrong checkout/home, and isolated configurations before implementing scripts. ~ Initial missing-export/launcher reds documented in lifecycle-handoff.md; owned lifecycle test covers all listed cases. Slow-log stop regression red reproduced timeout; fix 4cca4f9 now passes alongside all four focused tests.
+- [x] Add a thin root `.sh` command and supporting code under `scripts/lib/` if needed; update `scripts/README.md`. Start/stop only the selected owned helper, never kill processes merely by name/port; avoid changing production service startup semantics incidentally. ~ af74221 adds scripts/mac-observer.sh and lib ownership/supervisor helpers; 4cca4f9 repairs shutdown log starvation. UUID/path/start-time checks and wrong-config/home/checkout/orphan tests pass; no name/port kills or service-launcher changes.
+- [x] Test build/bootstrap and configuration propagation; do not require a human permission grant for foreground identity. ~ Actual Swift release build/start/stop and env propagation fixture pass without permission interaction. Added missing-dependency bootstrap characterization: copied real shell plus isolated npm/tsx shims prove npm ci runs in selected checkout once, then dispatches from any cwd. No permission grant required or bypassed.
 - [ ] Update `observers/mac/` setup/build/test instructions plus terse PRODUCT/ and ARCHITECTURE/ documentation. Clearly label capabilities as the next task, not already implemented.
 
 ### 4. Automated validation and independent real-product QA
@@ -66,3 +66,22 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 ## Dispatch gate resolution
 
 User explicitly authorized separately committing the pre-existing backlog edits; commit `81856b4` preserves them. Main is clean before task provisioning. Record actual base SHA/run identities on the dispatch board after successful launch. Runtime and launcher are distinct serial ownership seams; integration/QA combines their committed handoffs without taking over component implementation. Parent owns main merge/archive and successor provisioning.
+
+
+## Launcher checklist audit (component worktree)
+
+This audit is authorized only in the lifecycle worktree. Original launcher dispatch explicitly prohibited shared checklist edits and assigned shared progress to the parent; the component supplied committed evidence but therefore left this checklist unchanged. Parent reconciliation did not occur. This explains the missing checkmarks, not completion of the overall task. The parent now explicitly authorized this copy's launcher audit and owns reconciling it into the shared integration/main checklist.
+
+Completed launcher-owned items above: worker document review, assigned-worktree verification, scope/decision handling; §2 shared configuration item; §3 failing lifecycle tests, owned launcher/scripts index, build/bootstrap/config propagation. **Stop is checked only after fix 4cca4f9 and passing focused/default/serialized validation**, not on the original failing integration result. Latest evidence: lifecycle-handoff.md, checklist audit section; focused 4/4, default 59/59, serialized 59/59, typecheck/build passed.
+
+Remaining items (left open deliberately):
+
+- Dispatch prerequisite “verify clean committed main/provision/launch”: parent-owned; launcher verified only its assigned worktree, not main provisioning history.
+- All §1 native implementation/policy tests and §2 native reporting/lifecycle/diagnostics items other than shared configuration: native-owner evidence exists in runtime-handoff.md, but checking those is outside this launcher audit. Launcher fixed-category retained logging is implemented/tested; request bounds and OS lifecycle remain native/integration review responsibilities.
+- §3 documentation aggregate: scripts/README.md is complete for this seam, runtime README belongs to native owner, and PRODUCT/ARCHITECTURE updates remain parent/integration-owned. Do not check the aggregate until those updates are verified.
+- §4 red/green/tests/outcome aggregate: component red/green, native tests/build and service/script checks are recorded in lifecycle-handoff.md; task-wide outcome.md and integration acceptance remain parent-owned and incomplete here.
+- §4 isolated real service/client/focus/TTL/outage/lock-wake/product checks: parent/integration-owned, not performed by launcher. Actual isolated helper lifecycle and owned stop isolation pass; they do not establish service/client/focus QA. Thus the mixed stop/retained-evidence item remains open for integration resources, although all launcher-owned helpers were stopped and evidence paths retained.
+- §5 capabilities-findings and no-capability-scope aggregate: launcher implemented no discovery and supplied useful config/ownership/log findings in lifecycle-handoff.md; parent must assemble task-wide capabilities-findings.md and verify all components stayed in scope.
+- §6 main synchronization/integration, task-wide outcome/SHA/product QA, main bookkeeping, merge/archive/cleanup and integrated-awareness successor handoff: parent-owned. Launcher implementation, shutdown fix and handoffs are committed; this worktree must not be deleted or merged by the component. Reminder delivered: dispatch mac-capabilities immediately after accepted awareness integration; integrated SHA/final findings path are not yet known here.
+
+No launcher-only implementation/test item remains incomplete after the repair and bootstrap coverage. Remaining acceptance blockers are independent review, integration rerun/product QA, shared durable documentation/outcome/findings reconciliation, and parent integration/bookkeeping. The separate historical esbuild/SIGKILL incident is not attributed to this repair. Other-owner boxes remain open even when their component handoffs contain evidence, to avoid impersonating their acceptance review.

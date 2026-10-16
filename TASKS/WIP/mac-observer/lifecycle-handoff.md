@@ -155,3 +155,28 @@ scripts/mac-observer.sh status
 ### Remaining boundary
 
 An arbitrarily hung filesystem call is still outside this supervisor's hard-real-time guarantees; this repair removes the demonstrated hundreds-of-sync-writes-per-callback amplification. No watchdog or forced kill was introduced. Parent should integrate both follow-up commits and repeat default/serialized service checks and paused product QA. The separate original esbuild/SIGKILL event is not explained or masked by this fix. Existing awareness/capabilities scope, ownership, privacy and integration-review gates remain unchanged.
+
+## Checklist reconciliation follow-up
+
+The missing checkmarks resulted from the original exclusive-write contract: launcher workers were explicitly prohibited from editing the shared todos/card, and parent owned shared progress reconciliation. I supplied the component handoff rather than modifying shared task state. Parent reconciliation did not happen; the parent has now explicitly authorized an audit of `todos.md` **only in this lifecycle worktree**. No integration/main checklist was edited.
+
+Checked exactly seven previously open items in `todos.md`:
+
+1. Worker review of observer documents plus capability plan.
+2. Assigned-worktree/branch verification before edits.
+3. Manageable scope and decision escalation.
+4. §2 shared configuration precedence/observer-period boundary and tests.
+5. §3 failing owned lifecycle tests (including repaired stop).
+6. §3 thin owned launcher/supporting code/scripts index and isolated ownership.
+7. §3 build/bootstrap/configuration propagation without a permission grant.
+
+For item 7, the audit found bootstrap had previously been source-inspected with real `npm ci`/build evidence but its missing-dependency shell branch had not been directly exercised. Added a characterization test, **without changing production code**, which copies the actual launcher into an isolated temporary checkout and supplies npm/tsx shims: proves missing dependencies trigger `npm ci` from that checkout's `service/`, dispatch runs from any cwd, and a second invocation does not reinstall. Initial test-harness printf/path-alias assertions were corrected; they are not product regressions or TDD implementation evidence.
+
+Latest audit validation (same Node/macOS toolchain):
+
+- `cd service && node_modules/.bin/tsx --test tests/mac-observer-script.test.ts`: **4/4 passed**, slow-log stop ~0.63s; `/tmp/rook-lifecycle-checklist-focused.log`.
+- `cd service && npm test`: **59/59 passed**, zero skips/failures; `/tmp/rook-lifecycle-checklist-full-default.log`.
+- `cd service && node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts`: **59/59 passed**, zero skips/failures; `/tmp/rook-lifecycle-checklist-full-serial.log`.
+- `cd service && npm run typecheck && npm run build`: both passed; `/tmp/rook-lifecycle-checklist-static.log`.
+
+No launcher-only implementation/test item remains open. Mixed/other-owner items remain unchecked: main provisioning; native §1/§2 except shared config; aggregate native/PRODUCT/ARCHITECTURE docs; task-wide outcome/red-green acceptance; all real-service/client/focus/TTL/outage/OS QA and integration resource cleanup; task-wide findings/no-discovery verification; main sync/bookkeeping/merge/archive/worktree cleanup/integrated SHA and successor dispatch. `todos.md` identifies each remaining item's partial launcher evidence, owner and blocker. Actual stop is checked only after fix `4cca4f9bb5d2c87041889ad538db20d883483493` and successful focused/default/serialized checks. Parent must merge/reconcile this audit and obtain independent review/product QA before accepting the whole awareness task.

@@ -184,3 +184,31 @@ setInterval(() => {}, 1000);
   assert.match(result.stdout, /Stopped/);
   assert.equal(existsSync(join(home, 'run/mac-observer.json')), false);
 });
+
+test('Mac launcher bootstraps missing dependencies from its own checkout before dispatch', async t => {
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'rook-mac-bootstrap-')));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  mkdirSync(join(temp, 'scripts'));
+  mkdirSync(join(temp, 'service'));
+  mkdirSync(join(temp, 'bin'));
+  const launcher = join(temp, 'scripts/mac-observer.sh');
+  writeFileSync(launcher, readFileSync(join(projectRoot, 'scripts/mac-observer.sh')), { mode: 0o700 });
+  const npm = join(temp, 'bin/npm');
+  writeFileSync(npm, `#!/bin/sh
+set -eu
+[ "$PWD" = '${temp}/service' ] && [ "$*" = ci ]
+echo installed >> '${temp}/installs'
+mkdir -p node_modules/.bin
+cat > node_modules/.bin/tsx <<'SHIM'
+#!/bin/sh
+printf '%s\\n' "$PWD" "$@"
+SHIM
+chmod 700 node_modules/.bin/tsx
+`, { mode: 0o700 });
+  const options = { cwd: tmpdir(), env: { ...process.env, PATH: `${join(temp, 'bin')}:${process.env.PATH}` } };
+  const first = await exec(launcher, ['status'], options);
+  assert.deepEqual(first.stdout.trim().split('\n'), [realpathSync(temp), 'scripts/lib/mac-observer.ts', 'status']);
+  const second = await exec(launcher, ['stop'], options);
+  assert.deepEqual(second.stdout.trim().split('\n'), [realpathSync(temp), 'scripts/lib/mac-observer.ts', 'stop']);
+  assert.equal(readFileSync(join(temp, 'installs'), 'utf8'), 'installed\n');
+});
