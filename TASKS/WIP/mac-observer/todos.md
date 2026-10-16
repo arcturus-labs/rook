@@ -13,9 +13,9 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 
 - [x] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/. ~ Orchestrator inspected current lifecycle/configuration/client and Old Rook identity/filtering for reference, without copying its implementation.
 - [x] Create TASKS/WIP/mac-observer/brainstorm.md and TASKS/WIP/mac-observer/todos.md, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ User concluded planning and authorized serial execution.
-- [ ] Review all TASKS/WIP/mac-observer documents (worker), plus mac-capabilities plan for handoff context only.
+- [x] Review all TASKS/WIP/mac-observer documents (worker), plus mac-capabilities plan for handoff context only. ~ Integration read all current WIP documents and successor checklist.
 - [ ] Before worker launch: verify clean, committed main; create matching branch/worktree; verify planning documents in it; launch worker there (orchestrator).
-- [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker).
+- [x] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or implement from main (worker). ~ Integration confirmed clean mac-observer at 429cb73 in assigned worktree.
 - [ ] Confirm agreed scope is manageable; escalate only genuine product/security blockers, resolve reversible implementation details directly.
 
 ### 1. TDD: foreground identity and eligibility
@@ -42,6 +42,8 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 - [ ] Update `observers/mac/` setup/build/test instructions plus terse PRODUCT/ and ARCHITECTURE/ documentation. Clearly label capabilities as the next task, not already implemented.
 
 ### 4. Automated validation and independent real-product QA
+
+Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/build, service typecheck/build passed. Default service suite failed 55/57; approved serialized retry failed 56/57 on owned launcher stop. Actual product QA paused for component repair; see [launcher defect](launcher-defect.md) and [outcome](outcome.md). No real focus/browser/service proof claimed.
 
 - [ ] For every behavior change show red → green → refactor evidence. Run native tests/build and affected script/service tests; run Node >=24 service tests/typecheck/build if changed. Keep exact commands/results in outcome.md.
 - [ ] Start a real isolated service with temporary ROOK_HOME and a free nonproduction port; never seed/use normal ~/.rook or port 7665. Run the actual helper, not just a fake HTTP client.
