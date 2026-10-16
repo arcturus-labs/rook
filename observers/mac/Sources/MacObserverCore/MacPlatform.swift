@@ -19,7 +19,7 @@ func isActiveSession(_ session: [String: Any]?) -> Bool {
     public func currentApplication() -> ApplicationSnapshot? {
         guard let app = NSWorkspace.shared.frontmostApplication, !app.isTerminated else { return nil }
         return ApplicationSnapshot(bundleID: app.bundleIdentifier, displayName: app.localizedName,
-                                   isRegular: app.activationPolicy == .regular)
+                                   isRegular: app.activationPolicy == .regular, bundleURL: app.bundleURL)
     }
 }
 

@@ -24,7 +24,10 @@ def smoke(redirect=False):
         def do_POST(self):
             data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             assert self.path == "/rook/environments/activate"
-            assert set(data) == {"environment_id", "metadata"}
+            assert set(data) in ({"environment_id", "metadata"}, {"environment_id", "metadata", "capabilities"})
+            assert int(self.headers["Content-Length"]) <= 1048576
+            for capability in data.get("capabilities", []):
+                assert capability["type"] in ("agents_md", "skill", "applescript")
             assert data["environment_id"].startswith("mac:")
             assert set(data["metadata"]) <= {"title"}
             reports.append(data)

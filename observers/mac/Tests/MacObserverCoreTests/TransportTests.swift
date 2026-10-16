@@ -30,6 +30,22 @@ private final class StubProtocol: URLProtocol, @unchecked Sendable {
 }
 
 @Suite(.serialized) struct TransportTests {
+    @MainActor @Test func capabilityRequestsOverPresenceLimitAndWholeBodyRejection() async {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let transport = HTTPActivationTransport(port: 17665, configuration: config)
+        for (text, expected) in [(String(repeating: "a", count: 262144), ReportOutcome.success), (String(repeating: "\\", count: 524288), .failed)] {
+            StubProtocol.state.configure(status: 204)
+            let activation = Activation(environmentID: "mac:org.example.App", metadata: [:], capabilities: [.agentsMD(text)])
+            let outcome = await withCheckedContinuation { continuation in
+                _ = transport.send(activation) { continuation.resume(returning: $0) }
+            }
+            #expect(outcome == expected)
+            StubProtocol.state.lock.withLock {
+                #expect((StubProtocol.state.request != nil) == (expected == .success))
+            }
+        }
+    }
     @MainActor @Test func requestShapeAndBoundedOutcomes() async throws {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
