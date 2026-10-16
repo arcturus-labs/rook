@@ -74,7 +74,7 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 
 - [ ] Sync current main, resolve conflicts, and repeat relevant validation in the task worktree. ~ Parent owns sync/merge; integration repeated checks at parent-integrated cf935f3. Final shared-state sync remains parent-owned.
 - [ ] Commit awareness implementation and evidence separately from capability work; record commit SHA, TDD evidence, product QA, reproducible commands, and caveats in outcome.md.
-  - [x] Component awareness commits and integration QA/docs/evidence kept separate from capabilities; final integration run recorded in outcome.md. Parent acceptance/final integrated SHA remains open.
+  - [x] Component awareness commits and integration QA/docs/evidence (`b43edc1`) kept separate from capabilities; final integration run and SHA recorded in outcome.md. Parent acceptance/final integrated SHA remains open.
 - [ ] Record outcome/evidence and task state visibly in main through the agreed bookkeeping handoff; keep implementation writes inside the worktree. Parent may copy/checkpoint task bookkeeping; do not race writes to the same files.
 - [ ] Merge locally when ready; no remote push/publication. Archive card/planning/outcome/findings together under `TASKS/COMPLETE/mac-observer/` and fix moved links. Keep `TASKS/WIP/mac-capabilities/` intact.
 - [ ] Clean up the owned worktree/branch only after clean-state, merged-ancestry, and process-ownership verification.
