@@ -70,6 +70,13 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 - [x] Write `TASKS/WIP/mac-observer/capabilities-findings.md` even if it says no additional useful findings. Capture relevant bundle URL/ID behavior, nested-app ownership, configuration/transport seams, permission observations, test fixture/QA helpers, and any source-path/scan concerns useful to mac-capabilities; distinguish evidence from speculation.
 - [x] Do not implement capability discovery while collecting findings; keep the observer commit independently useful. ~ Findings distinguish actual presence QA from unprobed bundle/SDEF/permissions; integration diff contains only QA/task/docs.
 
+### Accepted review P2: managed failure diagnostics
+
+- [x] Regression proves native-shaped `activation/failed` records were dropped before fix. ~ `/tmp/rook-lifecycle-p2-red.log`.
+- [x] Correct allowlist to `failed`; focused tests 4/4 retain only fixed fields, exclude private extras and retain bounds. ~ `/tmp/rook-lifecycle-p2-focused-green.log`.
+- [x] Component full service 59/59, typecheck/build and committed handoff; parent integrated as `a4374cf`. ~ `7fc50f9`, lifecycle-handoff.md.
+- [ ] Integrated actual managed outage-log verification and targeted independent reviewer recheck. ~ QA `08fbbfc7-6bf3-493c-91b9-6c0b8a1f8e3e`, reviewer `6e32923c-1dd9-4699-8231-2b6af9c0145a`, both gpt-6.1-sol medium.
+
 ### 6. Completion and serial handoff
 
 - [ ] Fresh independent read-only review of integrated tip `a1194b1`; parent dispositions and revalidates accepted fixes before local merge. ~ Review complete, OK with notes; accepted P2 managed failure-log retention fix in progress. Targeted fix validation/re-review pending; see review.md.
