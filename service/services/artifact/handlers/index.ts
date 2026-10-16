@@ -7,8 +7,11 @@ import { webMcpHandler } from './webmcp.js';
 import { reminderHandler } from './reminder.js';
 import { metadataHandler } from './metadata.js';
 
+import { agentsMdHandler } from './agents-md.js';
+import { appleScriptHandler } from './applescript.js';
+
 export const artifactHandlers: Record<ArtifactType, ArtifactHandler> = {
-  skill: skillHandler, llms_txt: llmsTxtHandler, webmcp: webMcpHandler,
+  agents_md: agentsMdHandler, applescript: appleScriptHandler, skill: skillHandler, llms_txt: llmsTxtHandler, webmcp: webMcpHandler,
   reminder: reminderHandler, metadata: metadataHandler,
 };
 
