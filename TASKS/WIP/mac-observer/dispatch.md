@@ -19,4 +19,8 @@ All children use native Pi async execution, fresh context, explicit cwd, no nest
 
 ## State
 
-Provisioning pending. Record base SHA and actual run identity here after successful launch. Parent records state on the official card and uses native completion to review/integrate/provision the successor. No capabilities worker is running during awareness work.
+2026-10-16: Started native runtime worker via async workflow `e1abd847-0d88-42bc-914d-22d5d02b38bd`, child key `mac-observer-runtime`, native `worker` / `claude-bridge/claude-opus-5`, fresh context. Mission: `ece570f1-8c40-42d8-916b-36cee8ff0f5a`.
+
+Verified the three already-provisioned, unused worktrees above are clean on their matching branches at committed main base `567652c8b43fd73c2f3fe4c0e1d2afa03d63d2f9`, with both approved planning documents present. No active fleet/runner was found before launch; no existing worker workspace was overwritten. Runtime is the only launched writer; launcher and integration trees remain idle. Parent owns shared bookkeeping; runtime writes only its assigned tree and handoff.
+
+Next trigger: native runtime completion/attention notification. Parent accepts runtime handoff, advances owned launcher, then integration/product QA and fresh review; after accepted observer integration/archive, immediately provision and launch mac-capabilities. No capabilities worker is running during awareness work.
