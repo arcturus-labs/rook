@@ -59,9 +59,9 @@ All workers can update their own task checklist and owned handoff as work comple
 
 ### 4. TDD: existing web-client presentation
 
-- [ ] Write failing client/API/rendering tests for the new capability types before implementing rows/details. Reuse current chip, skill-header, plaintext/file accordion patterns; keep publisher guidance and generated AppleScript distinct from authored skills.
-- [ ] Render `agents.md` faithfully and show the generated AppleScript skill/header/path in list/detail. Extend exhaustive unions, routing, diagnostics, and degraded/unknown payload handling as needed, preserving existing capability views.
-- [ ] Reuse established layout with no new UI concept or human mockup approval gate; capture browser output/screenshots for automated visual review. Test semantic role/name selectors, plaintext safety, polling/outage/recovery, and unchanged no-capability environments.
+- [x] Write failing client/API/rendering tests for the new capability types before implementing rows/details. Reuse current chip, skill-header, plaintext/file accordion patterns; keep publisher guidance and generated AppleScript distinct from authored skills.
+- [x] Render `agents.md` faithfully and show the generated AppleScript skill/header/path in list/detail. Extend exhaustive unions, routing, diagnostics, and degraded/unknown payload handling as needed, preserving existing capability views.
+- [x] Reuse established layout with no new UI concept or human mockup approval gate; capture browser output/screenshots for automated visual review. Test semantic role/name selectors, plaintext safety, polling/outage/recovery, and unchanged no-capability environments.
 
 ### 5. Automated checks and independent end-to-end evidence
 
@@ -95,3 +95,10 @@ Start only after mac-observer is working, independently committed/integrated, it
 - Section 5 validation is mixed-owner and remains unchecked: service checks completed above; no native/client/actual product/agent QA claimed. Existing llms_txt/skill/WebMCP/launcher tests remain green. Collision guard intentionally applies only to new AppleScript collisions; existing WebMCP naming policy is unchanged.
 - Final service owned-box audit: all five section 3 boxes and three section 2 raw/render/include boxes supported by handlers/renderer/tests and committed handoff. No native discovery/client/integration/real-agent acceptance boxes checked. Exact JSON/limit/error/response/naming/materialization contracts recorded in `service-handoff.md`. Final diff whitespace check passed; independent parent review remains required.
 - Service implementation/evidence committed at `112e68ee9b8c32adb26981b487c8f8b415f84fba`; follow-up records its SHA only. Parent must independently review before integration; consumers can start from committed raw contract after parent integrates it.
+
+## Client evidence (exclusive slice)
+
+- Verified clean assigned `mac-capabilities-client` at `4e5c976`, Node v26.4.0; read predecessor/planning/examples/API contract and existing views/tests/docs. `cd client && npm ci` passed (`/tmp/mac-cap-client-ci.log`). Service dependencies/build prepared solely to run isolated client contract tests.
+- Section 4 TDD red: `source /tmp/mac-cap-client-env; cd client; npx playwright test tests/mac-capabilities.spec.ts --reporter=line`: 4/4 failed before implementation (`/tmp/mac-cap-client-red.log`), unsupported chips/routes. Fixture service activation/API shape passed before its missing-page failure. Temporary home/port recorded in that private env file; no native discovery claimed.
+- Section 4 green: `App.tsx`/`api.ts` add distinct `agents.md`/`applescript` chips, list generated-header/path accordion, `agents.md` plaintext page (byte-faithful `pre.doc`), AppleScript detail page from raw `sources` facts (no files/header), degraded rendering of malformed/unknown payloads. `cd client && npm run typecheck` and `npm run build` passed. Isolated `scripts/qa.sh` (home `/tmp/rook-client-qa-Nfup0S`, free port): 20/21 pass including existing client/revision/webmcp suites and four native tests (fixture routes, malformed degradation, outage/recovery/empty, real service activation->list/detail). Screenshots `/tmp/mac-cap-client-*.png`.
+- Client known failure: `native direct links and reloads use the real service SPA fallback` returns 404 for `/rook/client/environments/<id>/agents.md` and `/applescript` because the service SPA allowlist lacks them (service-owned, not edited here). Parent integrates the service fix, then rerun full `scripts/qa.sh`. Section 5 and client-handoff acceptance items remain unchecked (mixed-owner).

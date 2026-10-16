@@ -4,8 +4,12 @@ export type LlmsCapability = { type: 'llms_txt'; name: string; path: string; tex
 // tools stays unknown at the boundary: the server may add descriptive fields, and malformed
 // entries must render as degraded rows rather than crash the view.
 export type WebMcpCapability = { type: 'webmcp'; name: string; path: string; header?: string; tools?: unknown };
-export type Capability = SkillCapability | LlmsCapability | WebMcpCapability;
-export type EnvironmentList = Record<string, { type: 'skill' | 'llms_txt' | 'webmcp'; name: string; path: string; header?: string }[]>;
+export type AgentsMdCapability = { type: 'agents_md'; name: string; path: string; text: string };
+// Like WebMCP, generated text/header exists only in list/filesystem, not detail.
+// Keep source facts unknown at the boundary so malformed entries can degrade safely.
+export type AppleScriptCapability = { type: 'applescript'; name: string; path: string; application_name?: string; sources?: unknown };
+export type Capability = SkillCapability | LlmsCapability | WebMcpCapability | AgentsMdCapability | AppleScriptCapability;
+export type EnvironmentList = Record<string, { type: Capability['type']; name: string; path: string; header?: string }[]>;
 export interface EnvironmentDetail {
   environment_id: string;
   capabilities: Capability[];
