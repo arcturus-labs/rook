@@ -48,8 +48,21 @@ test('Mac owned launcher builds, propagates configuration, isolates identity, re
   const swift = join(bin, 'swift');
   writeFileSync(swift, `#!/bin/sh\necho build >> '${temp}/builds'\ncase "$*" in *--show-bin-path*) echo '${temp}';; esac\n`); chmodSync(swift, 0o700);
   const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, ROOK_HOME: home, ROOK_PORT: '17665', LOG_LEVEL: 'debug', OBSERVER_REACTIVATE_PERIOD_SECONDS: '2' };
-  const run = (command: string, overrides = {}) => exec(join(projectRoot, 'scripts/mac-observer.sh'), [command], { env: { ...env, ...overrides }, timeout: 45000 });
-  t.after(async () => { await run('stop').catch(() => {}); rmSync(temp, { recursive: true, force: true }); });
+  const run = async (command: string, overrides: Record<string, string> = {}) => {
+    try { return await exec(join(projectRoot, 'scripts/mac-observer.sh'), [command], { env: { ...env, ...overrides }, timeout: 45000 }); }
+    catch (error) {
+      if (error instanceof Error) error.message += `\nFixture command: ${command}; selected home: ${overrides.ROOK_HOME ?? home}`;
+      throw error;
+    }
+  };
+  t.after(async () => {
+    // Retain ownership evidence if shutdown fails; never delete control records
+    // while a test-owned process might still be alive.
+    await run('stop');
+    const other = join(temp, 'other');
+    if (existsSync(join(other, 'run/mac-observer.json'))) await run('stop', { ROOK_HOME: other, ROOK_PORT: '17666' });
+    rmSync(temp, { recursive: true, force: true });
+  });
   assert.match((await run('status')).stdout, /not running/);
   await run('build');
   assert.match((await run('start')).stdout, /Started/);
@@ -100,4 +113,102 @@ test('Mac owned launcher builds, propagates configuration, isolates identity, re
   await new Promise(r => setTimeout(r, 200));
   await run('stop');
   assert.equal(existsSync(recordPath), false);
+});
+
+test('Mac supervisor handles stop while a diagnostic burst reaches a slow log sink', { timeout: 60000, skip: process.platform !== 'darwin' }, async t => {
+  const { spawn } = await import('node:child_process');
+  const { randomUUID } = await import('node:crypto');
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'rook-mac-slow-log-')));
+  const home = join(temp, 'home');
+  mkdirSync(join(home, 'run'), { recursive: true });
+  const trigger = join(temp, 'trigger');
+  const entered = join(temp, 'entered');
+  const ready = join(temp, 'ready');
+  const preload = join(temp, 'slow-log.cjs');
+  const executable = join(temp, 'rook-mac-observer');
+  // Inject latency only into the supervisor's retained-log writes. This models
+  // a slow filesystem deterministically, without loading the machine or relying
+  // on the integration suite's intermittent scheduling conditions.
+  writeFileSync(preload, `const fs = require('node:fs');
+const original = fs.appendFileSync;
+fs.appendFileSync = function(path, ...args) {
+  const result = original.call(this, path, ...args);
+  if (path === ${JSON.stringify(join(home, 'logs/mac-observer.log'))}) {
+    fs.writeFileSync(${JSON.stringify(entered)}, 'entered');
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+  }
+  return result;
+};
+require('node:module').syncBuiltinESMExports();
+`);
+  writeFileSync(executable, `#!/usr/bin/env node
+const fs = require('node:fs');
+process.on('SIGTERM', () => process.exit(0));
+fs.writeFileSync(${JSON.stringify(ready)}, 'ready');
+const timer = setInterval(() => {
+  if (!fs.existsSync(${JSON.stringify(trigger)})) return;
+  clearInterval(timer);
+  process.stderr.write('{"component":"rook.mac-observer","operation":"activation","outcome":"success"}\\n'.repeat(1000));
+}, 5);
+setInterval(() => {}, 1000);
+`);
+  chmodSync(executable, 0o700);
+  const identity = { root: realpathSync(projectRoot), home, port: 17665, logLevel: 'debug', period: 2 };
+  const record = { ...identity, pid: process.pid, started: '', token: randomUUID(), executable };
+  const env = { ...process.env, ROOK_HOME: home, ROOK_PORT: '17665', LOG_LEVEL: 'debug', OBSERVER_REACTIVATE_PERIOD_SECONDS: '2' };
+  const supervisor = spawn(process.execPath, ['--require', preload, '--import', join(projectRoot, 'service/node_modules/tsx/dist/loader.mjs'), join(projectRoot, 'scripts/lib/mac-observer-runner.ts'), `--rook-mac=${record.token}`], {
+    env: { ...env, ROOK_MAC_INSTANCE: JSON.stringify(record) }, stdio: 'ignore', detached: true,
+  });
+  supervisor.unref();
+  const stop = () => exec(join(projectRoot, 'scripts/mac-observer.sh'), ['stop'], { env, timeout: 30000 });
+  t.after(async () => {
+    // A failed stop must retain its private ownership evidence for diagnosis.
+    await stop();
+    rmSync(temp, { recursive: true, force: true });
+  });
+  const waitFor = async (path: string) => {
+    for (let i = 0; i < 200 && !existsSync(path); i++) await new Promise(r => setTimeout(r, 25));
+    assert.ok(existsSync(path), `fixture did not become ready: ${path}`);
+  };
+  await waitFor(ready);
+  await waitFor(join(home, 'run/mac-observer.json'));
+  // The helper can publish ready just before the supervisor publishes child PID.
+  for (let i = 0; i < 200; i++) {
+    if (JSON.parse(readFileSync(join(home, 'run/mac-observer.json'), 'utf8')).childPid) break;
+    await new Promise(r => setTimeout(r, 25));
+  }
+  assert.ok(JSON.parse(readFileSync(join(home, 'run/mac-observer.json'), 'utf8')).childPid);
+  writeFileSync(trigger, 'go');
+  await waitFor(entered);
+  const result = await stop();
+  assert.match(result.stdout, /Stopped/);
+  assert.equal(existsSync(join(home, 'run/mac-observer.json')), false);
+});
+
+test('Mac launcher bootstraps missing dependencies from its own checkout before dispatch', async t => {
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'rook-mac-bootstrap-')));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  mkdirSync(join(temp, 'scripts'));
+  mkdirSync(join(temp, 'service'));
+  mkdirSync(join(temp, 'bin'));
+  const launcher = join(temp, 'scripts/mac-observer.sh');
+  writeFileSync(launcher, readFileSync(join(projectRoot, 'scripts/mac-observer.sh')), { mode: 0o700 });
+  const npm = join(temp, 'bin/npm');
+  writeFileSync(npm, `#!/bin/sh
+set -eu
+[ "$PWD" = '${temp}/service' ] && [ "$*" = ci ]
+echo installed >> '${temp}/installs'
+mkdir -p node_modules/.bin
+cat > node_modules/.bin/tsx <<'SHIM'
+#!/bin/sh
+printf '%s\\n' "$PWD" "$@"
+SHIM
+chmod 700 node_modules/.bin/tsx
+`, { mode: 0o700 });
+  const options = { cwd: tmpdir(), env: { ...process.env, PATH: `${join(temp, 'bin')}:${process.env.PATH}` } };
+  const first = await exec(launcher, ['status'], options);
+  assert.deepEqual(first.stdout.trim().split('\n'), [realpathSync(temp), 'scripts/lib/mac-observer.ts', 'status']);
+  const second = await exec(launcher, ['stop'], options);
+  assert.deepEqual(second.stdout.trim().split('\n'), [realpathSync(temp), 'scripts/lib/mac-observer.ts', 'stop']);
+  assert.equal(readFileSync(join(temp, 'installs'), 'utf8'), 'installed\n');
 });

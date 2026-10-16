@@ -106,3 +106,100 @@ Lifecycle fixture coverage: real detached supervisor/signals/process checks with
 - Keep identical effective settings when stopping. Restore prior configuration before stopping a helper if settings were changed; mismatched settings deliberately fail closed.
 - Capabilities can reuse this resolved environment/build/ownership/log contract without another Swift settings parser. Native discovery content/path diagnostics must not be added to the retained fixed-category log vocabulary. Any future presence/capability payload work belongs to the native/service capability seams, not this supervisor.
 - Parent should incorporate relevant findings into `capabilities-findings.md`, complete awareness integration/QA/review, then dispatch mac-capabilities immediately as authorized. Shared docs/task progress and archival remain parent-owned.
+
+## Integration follow-up: diagnostic-burst shutdown starvation
+
+**Fix SHA: `4cca4f9bb5d2c87041889ad538db20d883483493`.** This section supersedes the initial validation counts above. A subsequent handoff-only commit contains this section; cherry-pick the fix and handoff commits into integration after its QA writer stops.
+
+### Report and ownership
+
+Parent revived this component after independent integration's serialized suite passed 56/57 and the owned launcher test failed `stop` with `Mac observer did not stop; ownership retained` (~23s). Read-only inputs: `/tmp/rook-integration-evidence/service-serial.log` and integration `TASKS/WIP/mac-observer/launcher-defect.md`. Verified this assigned branch initially clean at `8750fa4e1bf8db5c60d2c547d71968810381c8d2`. No integration/main/native source edits, no signals to integration QA processes, no nested agents or worktree creation.
+
+Five initial focused runs and one serialized full suite in this component worktree passed without the fix. The old test swallowed cleanup errors and deleted temporary ownership records even when stop failed; therefore neither integration evidence nor those passing retries establishes the exact historical failing stop. Do not claim a specific original stop step, recovered process snapshot, or proven cause for the separate integration npm-ci/esbuild SIGKILL.
+
+### Proven mechanism and smallest repair
+
+The supervisor previously performed `exists/stat/append` synchronously **for each diagnostic line**, inside the pipe data callback. A pipe read containing hundreds of lines could monopolize the Node event loop for many seconds on a slow log sink, preventing its SIGTERM handler from forwarding shutdown to the helper. Its retained byte bound did not bound this per-read I/O amplification.
+
+Added a deterministic regression: start the actual detached supervisor with an isolated helper; inject a 25ms append latency only for that fixture's retained log via a Node preload; trigger a single burst of 1000 valid diagnostics; call the unchanged real launcher `stop`. This uses temporary owned processes/files, not machine-wide load or QA-tree resources. Before repair it reproduces the same timeout message in **23.4s**, including the retrying cleanup. The record is preserved if cleanup cannot verify shutdown. After the event loop eventually resumed, the original red fixture was positively identified by its own record checkout and recovered through this worktree's launcher; no fixture helper was left running.
+
+Repair: reconstruct/validate each diagnostic exactly as before, accumulate **one bounded batch per pipe read**, and append/rotate batches rather than individual lines. Every batch is at most 64KiB, ordering is preserved, retained files remain three times 64KiB, malformed/oversized output remains dropped, and no arbitrary payload is persisted. No timeout extension, weakened identity check, skipped assertion or native change. The regression now completes in **~0.74s**. This proves and fixes a mechanism consistent with the historical integration symptom; deleted original evidence prevents stronger historical attribution. Independent integration rerun remains required.
+
+Also improved the existing lifecycle fixture's failure messages to identify command/home. Cleanup now stops both selected fixture homes and removes temporary files **only after successful cleanup**, retaining private control evidence rather than hiding live processes on a failure.
+
+### Exact follow-up validation and evidence
+
+```sh
+# Run from service/ on Node 26.4.0, same macOS/Swift toolchain as above.
+node_modules/.bin/tsx --test --test-name-pattern='slow log sink' tests/mac-observer-script.test.ts
+node_modules/.bin/tsx --test tests/mac-observer-script.test.ts
+npm test
+node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts
+npm run typecheck
+npm run build
+# From checkout root, same isolated env for each command:
+scripts/mac-observer.sh start
+scripts/mac-observer.sh status
+scripts/mac-observer.sh stop
+scripts/mac-observer.sh status
+```
+
+- Red regression before fix: `/tmp/rook-lifecycle-followup-red-slow-log.log`, expected failed stop, 23.4s. An initial test-harness attempt lacked the launcher's `run` directory and failed readiness; that harness setup was corrected before collecting the timeout reproduction.
+- Focused green: `/tmp/rook-lifecycle-followup-green-slow-log.log`, **3/3 passed**, ~6.1s total; slow-log regression ~0.74s.
+- Default full `npm test`: `/tmp/rook-lifecycle-followup-full-default.log`, **58/58 passed**, 0 skipped/failed, ~7.8s.
+- Exact serialized integration command in this component worktree: `/tmp/rook-lifecycle-followup-full-serial.log`, **58/58 passed**, 0 skipped/failed, ~22s.
+- Typecheck/build: `/tmp/rook-lifecycle-followup-static.log`, both passed, service and scripts checked.
+- Actual release helper lifecycle: `/tmp/rook-lifecycle-followup-real.log`, all four commands passed; isolated retained home `/tmp/rook-mac-lifecycle-followup-real.Rw7feT`, nonproduction port **64312**, no service listener required. Only fixed started/stopped diagnostics retained; helper stopped. This is lifecycle validation, not app/service/client product QA.
+- `git diff --check`: passed before fix commit. No native source changes or additional native behavior claims.
+
+### Remaining boundary
+
+An arbitrarily hung filesystem call is still outside this supervisor's hard-real-time guarantees; this repair removes the demonstrated hundreds-of-sync-writes-per-callback amplification. No watchdog or forced kill was introduced. Parent should integrate both follow-up commits and repeat default/serialized service checks and paused product QA. The separate original esbuild/SIGKILL event is not explained or masked by this fix. Existing awareness/capabilities scope, ownership, privacy and integration-review gates remain unchanged.
+
+## Checklist reconciliation follow-up
+
+The missing checkmarks resulted from the original exclusive-write contract: launcher workers were explicitly prohibited from editing the shared todos/card, and parent owned shared progress reconciliation. I supplied the component handoff rather than modifying shared task state. Parent reconciliation did not happen; the parent has now explicitly authorized an audit of `todos.md` **only in this lifecycle worktree**. No integration/main checklist was edited.
+
+Checked exactly seven previously open items in `todos.md`:
+
+1. Worker review of observer documents plus capability plan.
+2. Assigned-worktree/branch verification before edits.
+3. Manageable scope and decision escalation.
+4. §2 shared configuration precedence/observer-period boundary and tests.
+5. §3 failing owned lifecycle tests (including repaired stop).
+6. §3 thin owned launcher/supporting code/scripts index and isolated ownership.
+7. §3 build/bootstrap/configuration propagation without a permission grant.
+
+For item 7, the audit found bootstrap had previously been source-inspected with real `npm ci`/build evidence but its missing-dependency shell branch had not been directly exercised. Added a characterization test, **without changing production code**, which copies the actual launcher into an isolated temporary checkout and supplies npm/tsx shims: proves missing dependencies trigger `npm ci` from that checkout's `service/`, dispatch runs from any cwd, and a second invocation does not reinstall. Initial test-harness printf/path-alias assertions were corrected; they are not product regressions or TDD implementation evidence.
+
+Latest audit validation (same Node/macOS toolchain):
+
+- `cd service && node_modules/.bin/tsx --test tests/mac-observer-script.test.ts`: **4/4 passed**, slow-log stop ~0.63s; `/tmp/rook-lifecycle-checklist-focused.log`.
+- `cd service && npm test`: **59/59 passed**, zero skips/failures; `/tmp/rook-lifecycle-checklist-full-default.log`.
+- `cd service && node_modules/.bin/tsx --test --test-concurrency=1 tests/*.test.ts`: **59/59 passed**, zero skips/failures; `/tmp/rook-lifecycle-checklist-full-serial.log`.
+- `cd service && npm run typecheck && npm run build`: both passed; `/tmp/rook-lifecycle-checklist-static.log`.
+
+No launcher-only implementation/test item remains open. Mixed/other-owner items remain unchecked: main provisioning; native §1/§2 except shared config; aggregate native/PRODUCT/ARCHITECTURE docs; task-wide outcome/red-green acceptance; all real-service/client/focus/TTL/outage/OS QA and integration resource cleanup; task-wide findings/no-discovery verification; main sync/bookkeeping/merge/archive/worktree cleanup/integrated SHA and successor dispatch. `todos.md` identifies each remaining item's partial launcher evidence, owner and blocker. Actual stop is checked only after fix `4cca4f9bb5d2c87041889ad538db20d883483493` and successful focused/default/serialized checks. Parent must merge/reconcile this audit and obtain independent review/product QA before accepting the whole awareness task.
+
+### Continuous checklist maintenance clarification
+
+User clarified that any further authorized implementation/validation completion must update this worktree's checkbox/evidence in the same work interval and generate meaningful progress/checklist checkpoints for parent mirroring. Recorded that rule immediately in todos.md; final audit remains an additional gate. No implementation was restarted, no new requirement completed or checkbox changed, and the current 9 checked / 24 open state remains unchanged. Parent still owns main-visible mirroring and integration acceptance.
+
+## Candid root cause of missing checkbox updates
+
+I was not confused about what the launcher should implement or about what a checked box means. I treated the task's exclusive file ownership as a prohibition on writing `todos.md`. That interpretation was deliberate, not a missing-tool or inability-to-edit problem.
+
+The exact competing instructions were:
+
+- The task checklist said: “Update checkboxes with actual evidence, not intentions.” This communicates the task-wide tracking expectation.
+- My original component assignment said: “Exclusive writes: launcher .sh entry under scripts/, supporting scripts/lib code, scripts/README.md, relevant config/service/script tests if needed, TASKS/WIP/mac-observer/lifecycle-handoff.md.” `todos.md` was not in that list.
+- The same assignment said: “No ... shared-card edits” and “Parent owns shared progress and main integration.” The exclusive-write list was the decisive restriction; I did not need to assume that “shared-card” alone included every planning file.
+- The dispatch document separated component ownership and parent shared status/docs. The repair follow-up again limited me to the launcher/config seam and requested a lifecycle-handoff update, without adding checklist write authority.
+
+I therefore prioritized the narrower component assignment over the broader checklist instruction and left local/shared checkboxes untouched. The instructions were clear individually but competed at the worker handoff boundary: task-wide continuous tracking was expected, while the component was told not to write its tracking file. I did not treat that as authorization to silently widen the exclusive file scope. Only the later instruction explicitly authorizing `todos.md` in **this** worktree removed that restriction.
+
+There was also an omission on my side, distinct from the lack of write authorization. I supplied commits, test results and a general “parent owns shared progress” note, but did not provide an item-by-item checklist delta during implementation or explicitly call out at handoff that the checks were still open because I could not edit them. My completion summaries could therefore be read as fully reconciled component completion even though the parent still needed to apply the tracking updates. I should have sent actionable, evidence-backed checklist checkpoints for parent mirroring without writing outside scope; those messages did not require additional file authorization. The parent has reported that its reconciliation was also missed, but my unstructured handoff made that omission easier. It would be inaccurate to explain everything as unclear instructions or everything as simple forgetfulness.
+
+After explicit local checklist authorization, I audited the seven launcher-owned/prerequisite items, found and filled the direct bootstrap-branch coverage gap, checked only evidence-backed completions, and kept all 24 mixed/other-owner items open. Subsequent queued clarifications arrived after implementation/validation had completed; documenting them did not complete additional requirements, so no new boxes were invented or changed.
+
+Prevention: record the tracking owner/file permission at dispatch; if checklist writes are excluded, send the parent an exact item/evidence delta in the same work interval as completion and flag the remaining mirroring obligation explicitly. If authorized locally, update that local checkbox/evidence immediately and send the same delta for main-visible mirroring. Parent confirms incorporation rather than relying on a generic completion summary. Final audit verifies those running updates; it does not replace them. A real unresolved scope conflict would be escalated, but routine evidence/checklist progress messages do not need a new permission decision.

@@ -9,31 +9,45 @@ const record = JSON.parse(process.env.ROOK_MAC_INSTANCE!) as Instance;
 const path = join(record.home, 'run/mac-observer.json');
 const log = join(record.home, 'logs/mac-observer.log');
 mkdirSync(join(record.home, 'logs'), { recursive: true, mode: 0o700 });
-function diagnostic(line: string) {
+function diagnostic(line: string): string {
   try {
     const item = JSON.parse(line);
-    if (item.component !== 'rook.mac-observer' || !['runtime', 'activation', 'configuration'].includes(item.operation) || !['started', 'stopped', 'success', 'failure', 'invalid'].includes(item.outcome)) return;
-    const safe = JSON.stringify({ component: 'rook.mac-observer', operation: item.operation, outcome: item.outcome }) + '\n';
-    if (existsSync(log) && statSync(log).size + Buffer.byteLength(safe) > 65536) {
+    if (item.component !== 'rook.mac-observer' || !['runtime', 'activation', 'configuration'].includes(item.operation) || !['started', 'stopped', 'success', 'failure', 'invalid'].includes(item.outcome)) return '';
+    return JSON.stringify({ component: 'rook.mac-observer', operation: item.operation, outcome: item.outcome }) + '\n';
+  } catch { return ''; }
+}
+function retain(diagnostics: string) {
+  if (!diagnostics) return;
+  try {
+    if (existsSync(log) && statSync(log).size + Buffer.byteLength(diagnostics) > 65536) {
       rmSync(log + '.2', { force: true });
       if (existsSync(log + '.1')) renameSync(log + '.1', log + '.2');
       renameSync(log, log + '.1');
     }
-    appendFileSync(log, safe, { mode: 0o600 });
-  } catch { /* Untrusted output is dropped, never logged as a raw error. */ }
+    appendFileSync(log, diagnostics, { mode: 0o600 });
+  } catch { /* Never log filesystem errors or raw output. */ }
 }
 let buffer = '';
 let discard = false;
 function output(chunk: Buffer) {
+  // A pipe read can contain hundreds of diagnostics. Per-line synchronous I/O
+  // starves the event loop (including SIGTERM) on a slow sink. Batch each read,
+  // keeping every write within the retained-file bound and preserving order.
+  let pending = '';
   for (const byte of chunk) {
     if (byte === 10) {
-      if (!discard) diagnostic(buffer);
+      if (!discard) {
+        const safe = diagnostic(buffer);
+        if (pending.length + safe.length > 65536) { retain(pending); pending = ''; }
+        pending += safe;
+      }
       buffer = ''; discard = false;
     } else if (!discard) {
       if (buffer.length >= 1024) { buffer = ''; discard = true; }
       else buffer += String.fromCharCode(byte);
     }
   }
+  retain(pending);
 }
 saveRecord(path, { ...record, pid: process.pid, started: processInfo(process.pid)!.started });
 const child = spawn(record.executable!, [`--rook-mac-child=${record.token}`], {
