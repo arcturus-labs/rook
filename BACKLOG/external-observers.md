@@ -2,12 +2,7 @@
 
 Quick capture, not the official task system. Deferred ideas and requirements for external observers; see [external-observers-1](../TASKS/KANBAN/external-observers-1.md) and [External observers](../ARCHITECTURE/external-observers.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
 
-- Observers beyond the first: Mac accessibility, application-specific observers, and participating environments that report themselves. The Chrome observer is the reference implementation, and [External observers](../ARCHITECTURE/external-observers.md) records both the shared model and its Chrome-specific realization. A later observer cannot copy that behavior literally, because its platform offers nothing equivalent to tabs, main-frame request records, or a terminating background service worker. It must instead reproduce the behavior by analogy, and the architecture document is where each one records how.
-
-  Carry over: identity is named by the environment and not by the observer, so two observers seeing the same thing agree; the surface the user is on is always an environment whatever it contains; ancestors are activated only where they carry their own artifact; presence is attention-based and reference-counted by environment ID; discovery runs with the user's own access while exclusion stays with the host platform's controls; and reporting is best-effort, dropping observations rather than queueing them.
-
-  Decide per platform: what a surface is and how its hierarchy is enumerated, where published artifacts live and how they are fetched, which signals establish that a surface loaded successfully and is genuinely being attended to, what persists across the observer's own restarts, and how orphaned presence is reconciled.
-- Richer app context and capability discovery formats.
+- Observers beyond Chrome and the planned Mac observer: other platform/application-specific observers and participating environments that report themselves. Use [External observers](../ARCHITECTURE/external-observers.md) for current lifecycle and identity rules, adapting attention signals and discovery to each platform rather than copying Chrome literally. Mac observation, richer native context, and native capability discovery have been promoted to [mac-observer](../TASKS/KANBAN/mac-observer.md); its staged delivery boundaries are being brainstormed.
 - Publish state changes alongside activations/deactivations.
 - Observation/data-sharing access controls and review boundaries.
 - Additional artifact probes beyond `llms.txt`: well-known agent files, A2A agent cards, `AGENTS.md`. Each is a new probe entry on the existing hierarchy traversal.
