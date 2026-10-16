@@ -31,6 +31,12 @@ All workers can update their own task checklist and owned handoff as work comple
 
 Client real-server QA found native detail direct links/reloads 404 because service SPA fallback omits `agents.md`/`applescript` route names. Client retains ownership and does not mask via mocks or edit service. Service owner resumed as `28b88579-2c2d-41d1-82b7-435d777790d9` for narrow allowlist regression/fix/full checks; parent integrates committed fix only after client writer checkpoints/exits, then resumes browser QA. Native discovery continues independently.
 
+## Standing scope decisions (mirror of brainstorm, user-approved 2026-10-16)
+
+- Generated AppleScript SKILL.md includes terse Foreground-and-focus primer (service `078f04d`); keep concise on any renderer change.
+- Focus-sensitive final QA is user-owned (Finder → confirm, Notes → confirm); workers own all non-focus QA and must not claim focus timing evidence gathered while the user is active.
+- Fix or explicitly disposition the `/private`-path discovery defect before acceptance.
+
 ## Checklist
 
 - [x] **Read the Mac observer's capability findings first:** `TASKS/COMPLETE/mac-observer/capabilities-findings.md`, or `TASKS/WIP/mac-observer/capabilities-findings.md` before archival. Read its outcome and integrated SHA too. Use relevant evidence; explicitly note if no findings apply. Missing handoff requires orchestrator reconciliation, not guessing about the predecessor's implementation.
