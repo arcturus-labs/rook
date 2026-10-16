@@ -13,7 +13,7 @@ Implement native Rook integrations for Oh My Pi (OMP) and OpenCode with the exac
 
 Operator waived brainstorming and authorized autonomous planning, implementation, real-agent fixture QA, local merge and cleanup. Third serial task; starts after Codex and Claude Code land and are cleaned up. The two host adapters are separate implementation slices within this requested task and execute sequentially, one writer at a time.
 
-Planning: [brainstorm](../WIP/omp-opencode-plugins-1/brainstorm.md) · [todos](../WIP/omp-opencode-plugins-1/todos.md).
+Planning: [brainstorm](../WIP/2026-10-14-omp-opencode-plugins-1/brainstorm.md) · [todos](../WIP/2026-10-14-omp-opencode-plugins-1/todos.md).
 
 ## Dispatch
 
@@ -23,7 +23,7 @@ Planning: [brainstorm](../WIP/omp-opencode-plugins-1/brainstorm.md) · [todos](.
 
 ## Current state
 
-OMP implementation and actual fixture/resume/compaction/outage proof passed (`d9a2843`). OpenCode v2 implementation/native-loader/type/component checks are committed (`a6a4c65`), but **live acceptance is blocked**: existing Anthropic/OpenAI/Google host credentials failed three bounded attempts before model execution. No credential repair or further sweep authorized; safe details in [OpenCode QA](../WIP/omp-opencode-plugins-1/opencode-qa-evidence.md).
+OMP implementation and actual fixture/resume/compaction/outage proof passed (`d9a2843`). OpenCode v2 implementation/native-loader/type/component checks are committed (`a6a4c65`), but **live acceptance is blocked**: existing Anthropic/OpenAI/Google host credentials failed three bounded attempts before model execution. No credential repair or further sweep authorized; safe details in [OpenCode QA](../WIP/2026-10-14-omp-opencode-plugins-1/opencode-qa-evidence.md).
 
 Parent review's test-isolation fix was committed as `7182a3b`. Both adapters merged locally as `d6c9e93`; parent reran all five-host plugin checks (12 tests) and OpenCode typecheck on main successfully. Worker branch/worktree removed after clean-state/ancestry/process verification; no worker or owned QA resources remain. Implementation integration is complete, **not live acceptance**. Remaining QA requires working authentication in actual OpenCode; OMP proof does not discharge it.
 

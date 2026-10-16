@@ -14,10 +14,10 @@ Review the fresh audit investigation and decide which findings to address, clari
 
 ## Source material
 
-- [Complete audit directory](../COMPLETE/october-14-audit/)
-- [Agent findings and commentary](../COMPLETE/october-14-audit/findings.md) — evidence, proposed follow-ups, validation results, and coverage gaps.
-- [Audit outcome](../COMPLETE/october-14-audit/outcome.md)
-- [Scope](../COMPLETE/october-14-audit/brainstorm.md) · [Execution record](../COMPLETE/october-14-audit/todos.md)
+- [Complete audit directory](../COMPLETE/2026-10-14-october-14-audit/)
+- [Agent findings and commentary](../COMPLETE/2026-10-14-october-14-audit/findings.md) — evidence, proposed follow-ups, validation results, and coverage gaps.
+- [Audit outcome](../COMPLETE/2026-10-14-october-14-audit/outcome.md)
+- [Scope](../COMPLETE/2026-10-14-october-14-audit/brainstorm.md) · [Execution record](../COMPLETE/2026-10-14-october-14-audit/todos.md)
 
 ## Findings to investigate
 
