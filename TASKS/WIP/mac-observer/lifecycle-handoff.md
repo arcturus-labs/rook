@@ -184,3 +184,22 @@ No launcher-only implementation/test item remains open. Mixed/other-owner items 
 ### Continuous checklist maintenance clarification
 
 User clarified that any further authorized implementation/validation completion must update this worktree's checkbox/evidence in the same work interval and generate meaningful progress/checklist checkpoints for parent mirroring. Recorded that rule immediately in todos.md; final audit remains an additional gate. No implementation was restarted, no new requirement completed or checkbox changed, and the current 9 checked / 24 open state remains unchanged. Parent still owns main-visible mirroring and integration acceptance.
+
+## Candid root cause of missing checkbox updates
+
+I was not confused about what the launcher should implement or about what a checked box means. I treated the task's exclusive file ownership as a prohibition on writing `todos.md`. That interpretation was deliberate, not a missing-tool or inability-to-edit problem.
+
+The exact competing instructions were:
+
+- The task checklist said: “Update checkboxes with actual evidence, not intentions.” This communicates the task-wide tracking expectation.
+- My original component assignment said: “Exclusive writes: launcher .sh entry under scripts/, supporting scripts/lib code, scripts/README.md, relevant config/service/script tests if needed, TASKS/WIP/mac-observer/lifecycle-handoff.md.” `todos.md` was not in that list.
+- The same assignment said: “No ... shared-card edits” and “Parent owns shared progress and main integration.” The exclusive-write list was the decisive restriction; I did not need to assume that “shared-card” alone included every planning file.
+- The dispatch document separated component ownership and parent shared status/docs. The repair follow-up again limited me to the launcher/config seam and requested a lifecycle-handoff update, without adding checklist write authority.
+
+I therefore prioritized the narrower component assignment over the broader checklist instruction and left local/shared checkboxes untouched. The instructions were clear individually but competed at the worker handoff boundary: task-wide continuous tracking was expected, while the component was told not to write its tracking file. I did not treat that as authorization to silently widen the exclusive file scope. Only the later instruction explicitly authorizing `todos.md` in **this** worktree removed that restriction.
+
+There was also an omission on my side, distinct from the lack of write authorization. I supplied commits, test results and a general “parent owns shared progress” note, but did not provide an item-by-item checklist delta during implementation or explicitly call out at handoff that the checks were still open because I could not edit them. My completion summaries could therefore be read as fully reconciled component completion even though the parent still needed to apply the tracking updates. I should have sent actionable, evidence-backed checklist checkpoints for parent mirroring without writing outside scope; those messages did not require additional file authorization. The parent has reported that its reconciliation was also missed, but my unstructured handoff made that omission easier. It would be inaccurate to explain everything as unclear instructions or everything as simple forgetfulness.
+
+After explicit local checklist authorization, I audited the seven launcher-owned/prerequisite items, found and filled the direct bootstrap-branch coverage gap, checked only evidence-backed completions, and kept all 24 mixed/other-owner items open. Subsequent queued clarifications arrived after implementation/validation had completed; documenting them did not complete additional requirements, so no new boxes were invented or changed.
+
+Prevention: record the tracking owner/file permission at dispatch; if checklist writes are excluded, send the parent an exact item/evidence delta in the same work interval as completion and flag the remaining mirroring obligation explicitly. If authorized locally, update that local checkbox/evidence immediately and send the same delta for main-visible mirroring. Parent confirms incorporation rather than relying on a generic completion summary. Final audit verifies those running updates; it does not replace them. A real unresolved scope conflict would be escalated, but routine evidence/checklist progress messages do not need a new permission decision.
