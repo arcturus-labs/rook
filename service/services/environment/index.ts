@@ -22,7 +22,10 @@ export class Environments {
     // A failed re-activation must not hide the last-good env: only clear
     // active presence on failure when this call did not start from active.
     const wasActive = this.active.has(id);
-    this.files.validate(id, artifacts);
+    // Check retained artifacts too: generated skills must never overwrite authored ones.
+    const incomingKeys = new Set(artifacts.map(a => JSON.stringify([a.type, a.name, a.personal])));
+    const retained = (this.saved.get(id) ?? []).filter(a => !incomingKeys.has(JSON.stringify([a.type, a.name, a.personal])));
+    this.files.validate(id, [...retained, ...artifacts]);
     this.saved.save(id, artifacts, mode, artifact => this.files.validate(id, [artifact]), log);
     try { this.files.materialize(id, this.saved.get(id)!, log); }
     catch (error) { if (!wasActive) this.active.delete(id); throw error; }

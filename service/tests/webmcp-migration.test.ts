@@ -17,14 +17,14 @@ function version2(home: string) {
   return db;
 }
 
-test('v2→v3 migration preserves exact rows, bookkeeping, primary keys, checks and foreign keys', t => {
+test('v2→v4 migration preserves exact rows, bookkeeping, primary keys, checks and foreign keys', t => {
   const home = mkdtempSync(join(tmpdir(), 'rook-migration-')); t.after(() => rmSync(home, { recursive: true, force: true }));
   const old = version2(home);
   const environments = old.prepare('SELECT * FROM environments ORDER BY environment_id').all();
   const artifacts = old.prepare('SELECT * FROM artifacts ORDER BY type,personal').all();
   old.close();
   const db = openDatabase(home); t.after(() => db.close());
-  assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 3);
+  assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 4);
   assert.deepEqual(db.prepare('SELECT * FROM environments ORDER BY environment_id').all(), environments);
   assert.deepEqual(db.prepare('SELECT * FROM artifacts ORDER BY type,personal').all(), artifacts);
   const insert = db.prepare('INSERT INTO artifacts VALUES(?,?,?,?,?)');
@@ -42,7 +42,7 @@ test('failed v2 migration rolls back schema/version and leaves existing data int
   const home = mkdtempSync(join(tmpdir(), 'rook-migration-fail-')); t.after(() => rmSync(home, { recursive: true, force: true }));
   const old = version2(home);
   // SQLite authorizer-style failure is unnecessary: an occupied migration table name forces DDL failure.
-  old.exec('CREATE TABLE artifacts_v3(blocker TEXT)');
+  old.exec('CREATE TABLE artifacts_v4(blocker TEXT)');
   const rows = old.prepare('SELECT * FROM artifacts ORDER BY type,personal').all();
   old.close();
   assert.throws(() => openDatabase(home));
@@ -53,7 +53,7 @@ test('failed v2 migration rolls back schema/version and leaves existing data int
 });
 
 test('v1 and unknown versions still reject without resetting stored data', t => {
-  for (const version of [1, 4, 999]) {
+  for (const version of [1, 5, 999]) {
     const home = mkdtempSync(join(tmpdir(), 'rook-migration-reject-')); t.after(() => rmSync(home, { recursive: true, force: true }));
     const old = new DatabaseSync(join(home, 'rook.sqlite'));
     old.exec(`CREATE TABLE sentinel(value TEXT); INSERT INTO sentinel VALUES('keep'); PRAGMA user_version=${version};`); old.close();
@@ -74,5 +74,18 @@ test('copy-time migration failure rolls back created tables as well as schema ve
   assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 2);
   assert.equal(db.prepare('SELECT count(*) n FROM artifacts').get()!.n, 8);
   assert.equal(db.prepare('SELECT content_json FROM artifacts LIMIT 1').get()!.content_json, 'corrupt');
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name='artifacts_v3'").get(), undefined);
+  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name='artifacts_v4'").get(), undefined);
+});
+
+test('v3→v4 migration retains raw WebMCP rows and permits both new native types', t => {
+  const home = mkdtempSync(join(tmpdir(), 'rook-native-migration-')); t.after(() => rmSync(home, { recursive: true, force: true }));
+  const old = version2(home);
+  old.exec("ALTER TABLE artifacts RENAME TO old_artifacts; CREATE TABLE artifacts(environment_id TEXT NOT NULL REFERENCES environments(environment_id),type TEXT NOT NULL CHECK(type IN ('skill','llms_txt','webmcp','reminder','metadata')),name TEXT NOT NULL,personal INTEGER NOT NULL CHECK(personal IN (0,1)),content_json TEXT NOT NULL CHECK(json_valid(content_json)),PRIMARY KEY(environment_id,type,name,personal)); INSERT INTO artifacts SELECT * FROM old_artifacts; DROP TABLE old_artifacts; PRAGMA user_version=3;");
+  old.prepare('INSERT INTO artifacts VALUES(?,?,?,?,?)').run('web:a', 'webmcp', 'webmcp', 1, '{"type":"webmcp","tools":[]}');
+  const rows = old.prepare('SELECT * FROM artifacts ORDER BY type,personal').all(); old.close();
+  const db = openDatabase(home); t.after(() => db.close());
+  assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 4);
+  assert.deepEqual(db.prepare('SELECT * FROM artifacts ORDER BY type,personal').all(), rows);
+  for (const type of ['agents_md', 'applescript']) db.prepare('INSERT INTO artifacts VALUES(?,?,?,?,?)').run('web:a', type, type, 0, '{}');
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
 });

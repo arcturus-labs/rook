@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
-export type ArtifactType = 'skill' | 'llms_txt' | 'webmcp' | 'reminder' | 'metadata';
+export type ArtifactType = 'agents_md' | 'applescript' | 'skill' | 'llms_txt' | 'webmcp' | 'reminder' | 'metadata';
 export interface Artifact { type: ArtifactType; name: string; personal: boolean; content: unknown }
 
 export class ArtifactRepository {

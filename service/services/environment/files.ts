@@ -52,7 +52,14 @@ export class MaterializedFiles {
   }
   validate(id: string, artifacts: Artifact[]) {
     environmentId(id);
+    const paths = new Map<string, Artifact>();
     for (const artifact of artifacts) {
+      if (artifact.type !== 'metadata') {
+        const target = this.path(id, artifact).normalize('NFC').toLowerCase();
+        const previous = paths.get(target);
+        if (previous && (previous.type === 'applescript' || artifact.type === 'applescript')) throw new InputError('Colliding artifact paths');
+        paths.set(target, artifact);
+      }
       const rendered = this.render(id, artifact);
       if (rendered.kind === 'none') continue;
       relativeFile(artifact.name);
@@ -70,7 +77,7 @@ export class MaterializedFiles {
       for (const artifact of artifacts) {
         const target = this.path(id, artifact);
         if (artifactHandlers[artifact.type].isEmpty?.(artifact.content)) {
-          // A snapshot with no tools clears the earlier skill instead of leaving stale files.
+          // An empty snapshot clears the earlier generated skill instead of leaving stale files.
           assertSafePath(this.home, target);
           rmSync(target, { recursive: true, force: true });
           continue;

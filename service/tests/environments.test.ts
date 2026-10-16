@@ -19,7 +19,7 @@ test('activate persists metadata through HTTP, business services and real SQLite
     const db = new DatabaseSync(join(home, 'rook.sqlite'), { readOnly: true });
     assert.equal(db.prepare('SELECT count(*) AS n FROM environments').get()!.n, 1);
     assert.equal(db.prepare('SELECT content_json FROM artifacts WHERE type=? AND personal=0').get('metadata')!.content_json, '{"title":"Example"}');
-    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 3);
+    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 4);
     db.close();
   } finally { await app.close(); removeTestHome(home); }
 });
