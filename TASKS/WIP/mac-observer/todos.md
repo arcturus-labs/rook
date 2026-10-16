@@ -75,7 +75,9 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 - [x] Regression proves native-shaped `activation/failed` records were dropped before fix. ~ `/tmp/rook-lifecycle-p2-red.log`.
 - [x] Correct allowlist to `failed`; focused tests 4/4 retain only fixed fields, exclude private extras and retain bounds. ~ `/tmp/rook-lifecycle-p2-focused-green.log`.
 - [x] Component full service 59/59, typecheck/build and committed handoff; parent integrated as `a4374cf`. ~ `7fc50f9`, lifecycle-handoff.md.
-- [ ] Integrated actual managed outage-log verification and targeted independent reviewer recheck. ~ QA `08fbbfc7-6bf3-493c-91b9-6c0b8a1f8e3e`, reviewer `6e32923c-1dd9-4699-8231-2b6af9c0145a`, both gpt-6.1-sol medium.
+- [ ] Integrated actual managed outage-log verification and targeted independent reviewer recheck.
+  - [x] Targeted independent reviewer recheck: no issues, Merge verdict OK; see review-follow-up.md. ~ `6e32923c-1dd9-4699-8231-2b6af9c0145a`.
+  - [ ] Actual managed outage-log verification: QA `08fbbfc7-6bf3-493c-91b9-6c0b8a1f8e3e` running, gpt-6.1-sol medium.
 
 ### 6. Completion and serial handoff
 
