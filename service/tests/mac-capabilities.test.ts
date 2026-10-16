@@ -115,6 +115,9 @@ test('source metadata cannot inject Markdown, fences, HTML or generated frontmat
   assert.match(text, /&lt;img&gt;/);
   assert.match(text, /not.*running/);
   assert.match(text, /Automation/);
+  assert.match(text, /## Foreground and focus/);
+  assert.match(text, /tell application "Finder"/);
+  assert.match(text, /frontmost to true/);
 });
 
 test('empty index hides/removes generated capability; omission retains unavailable source references', async t => {
