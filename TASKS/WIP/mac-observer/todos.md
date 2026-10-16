@@ -13,7 +13,7 @@ Brainstorming is complete. The user authorized autonomous TDD implementation, au
 
 Checked native boxes below mean implemented/component-tested, **not real-product acceptance**. Red-stage chronology is component-owner evidence in [runtime-handoff.md](runtime-handoff.md); integration independently reran the 10 native tests/release build/HTTP smoke ([launcher-defect.md](launcher-defect.md)). Configuration evidence also includes [lifecycle-handoff.md](lifecycle-handoff.md) and the independently passing configuration test in the serialized service run. Launcher section 3 is left for its exclusive owner's audit; its lifecycle acceptance remains blocked regardless of earlier component greens.
 
-This run ended at a blocker; the task is not complete. Maintain this checklist during remaining work and audit every owned box against evidence before each final handoff, including the successor task. Do not check mixed requirements merely because their implementation or one substep exists.
+This run ended at a blocker; the task is not complete. Update this checklist as each item completes, with evidence in the same work interval; do not defer updates to a final audit. Keep incomplete parent items open and record completed substeps where appropriate. Send meaningful checklist/progress checkpoints so the parent can promptly mirror progress into main-visible todos. Audit every owned box against evidence before each final handoff as an additional check, including the successor task. Do not check mixed requirements merely because their implementation or one substep exists.
 
 ## Checklist
 
