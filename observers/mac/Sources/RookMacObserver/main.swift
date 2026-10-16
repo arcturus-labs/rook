@@ -21,7 +21,8 @@ let app = NSApplication.shared
 app.setActivationPolicy(.prohibited)
 let observer = Observer(workspace: MacWorkspaceSource(), transport: HTTPActivationTransport(port: configuration.port),
                         clock: RunLoopRefreshClock(), period: configuration.period,
-                        policy: ObservationPolicy(ownBundleID: Bundle.main.bundleIdentifier)) { outcome in
+                        policy: ObservationPolicy(ownBundleID: Bundle.main.bundleIdentifier),
+                        discovery: BundleCapabilityDiscovery()) { outcome in
     diagnostic("activation", outcome.rawValue, level: outcome == .success ? "debug" : "warn", configured: configuration.logLevel)
 }
 let events = WorkspaceEvents(observer: observer)

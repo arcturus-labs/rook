@@ -4,21 +4,28 @@ public struct ApplicationSnapshot: Sendable {
     public let bundleID: String?
     public let displayName: String?
     public let isRegular: Bool
+    public let bundleURL: URL?
 
-    public init(bundleID: String?, displayName: String?, isRegular: Bool) {
+    public init(bundleID: String?, displayName: String?, isRegular: Bool, bundleURL: URL? = nil) {
         self.bundleID = bundleID
         self.displayName = displayName
         self.isRegular = isRegular
+        self.bundleURL = bundleURL
     }
 }
 
 public struct Activation: Encodable, Equatable, Sendable {
     public let environmentID: String
     public let metadata: [String: String]
+    public let capabilities: [Capability]?
+
+    public init(environmentID: String, metadata: [String: String], capabilities: [Capability]? = nil) {
+        self.environmentID = environmentID; self.metadata = metadata; self.capabilities = capabilities
+    }
 
     enum CodingKeys: String, CodingKey {
         case environmentID = "environment_id"
-        case metadata
+        case metadata, capabilities
     }
 }
 
@@ -77,6 +84,19 @@ public enum ReportOutcome: String, Sendable { case success, failed }
     func start(every interval: TimeInterval, action: @escaping @MainActor () -> Void) -> Cancellation
 }
 
+/// Read-only discovery of the observed app's own bundle. Completion arrives on the main actor.
+public protocol CapabilityDiscovering: Sendable {
+    func discover(bundleURL: URL, applicationName: String, cancelled: @escaping @Sendable () -> Bool,
+                  completion: @escaping @MainActor ([Capability]) -> Void)
+}
+
+private final class CancellationFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool { lock.withLock { value } }
+    func set() { lock.withLock { value = true } }
+}
+
 @MainActor public final class Observer {
     private let workspace: any WorkspaceSource
     private let transport: any ActivationTransport
@@ -86,6 +106,9 @@ public enum ReportOutcome: String, Sendable { case success, failed }
     private let diagnostic: (ReportOutcome) -> Void
     private var timer: Cancellation?
     private var report: Cancellation?
+    private var capabilityReport: Cancellation?
+    private var discoveryFlag: CancellationFlag?
+    private let discovery: (any CapabilityDiscovering)?
     private var generation: UInt64 = 0
     private var running = false
     private var locked = false
@@ -93,12 +116,14 @@ public enum ReportOutcome: String, Sendable { case success, failed }
 
     public init(workspace: any WorkspaceSource, transport: any ActivationTransport, clock: any RefreshClock,
                 period: TimeInterval, policy: ObservationPolicy = ObservationPolicy(),
+                discovery: (any CapabilityDiscovering)? = nil,
                 diagnostic: @escaping (ReportOutcome) -> Void = { _ in }) {
         self.workspace = workspace
         self.transport = transport
         self.clock = clock
         self.period = period
         self.policy = policy
+        self.discovery = discovery
         self.diagnostic = diagnostic
     }
 
@@ -120,6 +145,10 @@ public enum ReportOutcome: String, Sendable { case success, failed }
         generation &+= 1
         report?.cancel()
         report = nil
+        capabilityReport?.cancel()
+        capabilityReport = nil
+        discoveryFlag?.set()
+        discoveryFlag = nil
     }
 
     public func setLocked(_ value: Bool) {
@@ -142,6 +171,29 @@ public enum ReportOutcome: String, Sendable { case success, failed }
             guard let self, self.running, self.generation == revision,
                   !self.locked, !self.sleeping, self.workspace.sessionIsActive else { return }
             self.diagnostic(outcome)
+        }
+        discoverCapabilities(for: app, base: activation, revision: revision)
+    }
+
+    // Presence above is already in flight; discovery can only add a follow-up for the same current focus.
+    private func discoverCapabilities(for app: ApplicationSnapshot, base: Activation, revision: UInt64) {
+        guard let discovery, let url = app.bundleURL, url.isFileURL else { return }
+        let flag = CancellationFlag()
+        discoveryFlag = flag
+        let name = base.metadata["title"] ?? url.deletingPathExtension().lastPathComponent
+        discovery.discover(bundleURL: url, applicationName: name, cancelled: { flag.isSet }) { [weak self] capabilities in
+            guard let self, self.running, self.generation == revision, !flag.isSet, !self.locked, !self.sleeping,
+                  self.workspace.sessionIsActive, let current = self.workspace.currentApplication(),
+                  self.policy.activation(for: current)?.environmentID == base.environmentID,
+                  current.bundleURL?.standardizedFileURL == url.standardizedFileURL else { return }
+            let accepted = ActivationEncoding.fitting(capabilities, base: base)
+            guard !accepted.isEmpty else { return }
+            self.capabilityReport = self.transport.send(
+                Activation(environmentID: base.environmentID, metadata: base.metadata, capabilities: accepted)) { [weak self] outcome in
+                guard let self, self.running, self.generation == revision, !self.locked, !self.sleeping,
+                      self.workspace.sessionIsActive else { return }
+                self.diagnostic(outcome)
+            }
         }
     }
 }
