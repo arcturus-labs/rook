@@ -75,17 +75,19 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 - [x] Regression proves native-shaped `activation/failed` records were dropped before fix. ~ `/tmp/rook-lifecycle-p2-red.log`.
 - [x] Correct allowlist to `failed`; focused tests 4/4 retain only fixed fields, exclude private extras and retain bounds. ~ `/tmp/rook-lifecycle-p2-focused-green.log`.
 - [x] Component full service 59/59, typecheck/build and committed handoff. ~ `7fc50f9`, lifecycle-handoff.md.
-- [ ] Integrated actual managed outage-log verification and targeted independent reviewer recheck.
+- [x] Integrated actual managed outage-log verification and targeted independent reviewer recheck.
   - [x] Integrated default service tests 59/59 and typecheck/build passed at `a4374cf`; `/tmp/rook-integration-evidence/service-p2.log`.
   - [x] Actual managed outage log retained fixed `activation/failed` with no extra fields/private content. ~ `node TASKS/WIP/mac-observer/qa-product.mjs --managed-outage-only` passed at `a4374cf`, home `rook-mac-product-nXKmfD`, port 64776; `/tmp/rook-integration-evidence/product-p2-focused.log`. New failure count during outage, exact three-field/fixed-vocabulary records, ≤64KiB files, recovery success retained after stop; helper/service stopped and prior focus restored.
-  - [ ] Targeted independent reviewer recheck (parent/reviewer owned).
+  - [x] Targeted independent reviewer recheck: no issues, Merge verdict OK; review-follow-up.md, run `6e32923c`.
 
 ### 6. Completion and serial handoff
+
+- [x] Fresh independent review and accepted-fix recheck complete. ~ review.md and review-follow-up.md; only P2 fixed and actual outage logging independently verified. Full rerun focus drift caveat retained in outcome; prior successful full product QA plus focused fix QA accepted.
 
 - [ ] Sync current main, resolve conflicts, and repeat relevant validation in the task worktree. ~ Parent owns sync/merge; integration repeated checks at parent-integrated cf935f3. Final shared-state sync remains parent-owned.
 - [ ] Commit awareness implementation and evidence separately from capability work; record commit SHA, TDD evidence, product QA, reproducible commands, and caveats in outcome.md.
   - [x] Component awareness commits and integration QA/docs/evidence (`b43edc1`) kept separate from capabilities; final integration run and SHA recorded in outcome.md. Parent acceptance/final integrated SHA remains open.
-- [ ] Record outcome/evidence and task state visibly in main through the agreed bookkeeping handoff; keep implementation writes inside the worktree. Parent may copy/checkpoint task bookkeeping; do not race writes to the same files.
+- [x] Record outcome/evidence and task state visibly in main through the agreed bookkeeping handoff; keep implementation writes inside the worktree. Parent may copy/checkpoint task bookkeeping; do not race writes to the same files. ~ Parent reconciled latest QA evidence/checkmarks and independent review artifacts after writers exited.
 - [ ] Merge locally when ready; no remote push/publication. Archive card/planning/outcome/findings together under `TASKS/COMPLETE/mac-observer/` and fix moved links. Keep `TASKS/WIP/mac-capabilities/` intact.
 - [ ] Clean up the owned worktree/branch only after clean-state, merged-ancestry, and process-ownership verification.
 - [ ] **Remind the orchestrator to kick off mac-capabilities as soon as this observer task is done.** Report the integrated awareness SHA and exact findings path (normally `TASKS/COMPLETE/mac-observer/capabilities-findings.md`). Orchestrator must verify clean committed main, provision `.worktrees/mac-capabilities` from that integrated main, and launch the next task without waiting for human QA/approval.
