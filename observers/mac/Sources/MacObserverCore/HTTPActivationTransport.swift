@@ -18,7 +18,7 @@ import Foundation
     }
 
     public func send(_ activation: Activation, completion: @escaping @MainActor (ReportOutcome) -> Void) -> Cancellation {
-        guard let body = try? JSONEncoder().encode(activation), body.count <= 4096 else {
+        guard let body = ActivationEncoding.body(activation) else {
             completion(.failed)
             return Cancellation {}
         }

@@ -1,7 +1,8 @@
 # Mac observer runtime
 
 Per-user, app-level Swift helper. Uses NSWorkspace, not Accessibility. No native UI,
-login startup, windows, documents, capability discovery, actions or deactivation.
+login startup, windows, documents, actions or deactivation. Read-only capability
+discovery of the observed app's own bundle is described below.
 The repository-owned launcher resolves shared settings; this executable does not
 read `.env`, YAML or `ROOK_HOME`.
 
@@ -45,7 +46,7 @@ default port/home for QA. `ROOK_HOME` has no runtime effect.
 - Current regular foreground app becomes `mac:<CFBundleIdentifier>` (case
   preserved), with `metadata.title` containing only its localized app name.
   Missing/invalid/overlong bundle IDs are skipped; missing/unsafe/oversized names
-  omit the title. No bundle/document path, process ID or window title is sent.
+  omit the title. No document path, process ID or window title is sent; capability pointers are bundle-local SDEF paths.
 - Ignore accessory/background apps, known login/lock/system surfaces, the helper's
   bundle ID, and the internal Rook namespaces `com.rookkeeper.Rook`,
   `com.arcturus-labs.rook`, `com.arcturuslabs.rook`, `com.rook`, `ai.rook`
@@ -65,13 +66,56 @@ default port/home for QA. `ROOK_HOME` has no runtime effect.
   Requests already received by the service cannot be recalled. Cancellation is
   best effort at that boundary, not rollback or server-side focus validation.
 - POST `{environment_id, metadata}` to
-  `http://127.0.0.1:<ROOK_PORT>/rook/environments/activate`. No capabilities field.
+  `http://127.0.0.1:<ROOK_PORT>/rook/environments/activate`. This presence report
+  always goes first and never contains capabilities; discovery follows separately.
   Failures drop immediately; only a new current observation recovers. Expiry and
   GC belong to the service, including after helper quit/crash.
-- Requests have a 5-second request/resource deadline and 4 KiB body limit.
+- Requests have a 5-second request/resource deadline and a 1 MiB whole-body limit
+  (escaping and all artifacts counted; the 4 KiB presence cap no longer applies).
   Responses are discarded, capped at 64 KiB. Redirects are refused; no cookies,
   cache, credential store or configured proxy is used. At most one current request
   is retained. Each new focus/period can start a fresh request, not a retry.
+
+## Capability discovery
+
+After sending presence, the observer reads the **actual `NSRunningApplication.bundleURL`**
+of the sampled foreground app on a utility queue (never the main actor, never a full
+app scan). Results are reported in a second ordinary activation for the same
+`mac:<bundleId>`, and only if the current foreground app, bundle URL, session, lock
+and sleep state, and observation generation still match. Any new observation,
+lock, sleep or stop cancels the in-flight scan; late results are discarded. Nothing
+is cached, retried, replayed or cleared; the next focus/period tick rediscovers.
+
+Discovered, without modifying the bundle or executing anything:
+
+- `Contents/Resources/Agent/agents.md` → `agents_md` (byte-faithful UTF-8 text).
+- `Contents/Resources/Agent/skills/<name>/SKILL.md` plus supporting text files →
+  `skill`. Frontmatter `name` must equal the directory and obey the service name
+  grammar (parsed with pinned Yams 6.1.0, MIT, after a libyaml event preflight that
+  rejects aliases and nesting over 32). Invalid skills are skipped individually.
+- Every `*.sdef` (case-insensitive) in the bundle, including nested apps →
+  one `applescript` capability with per-file path, relative path, owning component
+  (`Contents/Apps/X.app` or the root app name), directly declared suite
+  names/descriptions and XInclude `href` strings only. No commands/classes, no
+  dictionary bodies, no include resolution, no entity expansion (any entity
+  declaration rejects the file), no network, no subprocess, no script execution,
+  no `.scpt`/legacy `.scriptSuite` handling, no App Intents/MCP/llms.txt.
+- A publisher skill named `applescript` suppresses the generated capability so
+  publisher content is never overwritten. Each artifact fails alone; siblings and
+  base presence are unaffected.
+
+Bounds: 20,000 directory entries, depth 32, 16 MiB total read, 3 s wall clock,
+100 sources, 32 skills, 128 files per skill, 256 KiB per text file, 512 KiB per
+skill, 4 MiB per SDEF, ≤512 KiB serialized AppleScript capability. Traversal is
+descriptor-relative with `O_NOFOLLOW` on every component; symlinks, non-regular
+files, bad UTF-8, NUL/control characters, case/Unicode path collisions and unsafe
+names are rejected. Capabilities that would push the whole request over 1 MiB are
+omitted deterministically (never truncated). This is best-effort against a
+same-user mutator, not a sandbox. Pointers and metadata are untrusted reference
+data, not authorization; the agent host owns Automation permission.
+
+Read-only proof against installed apps: `ROOK_REAL_BUNDLE_PROBE=1 swift test --package-path observers/mac --filter realBundleProbe`
+(Finder: 1 SDEF, 9 suites; Notes: 1 SDEF, 1 suite, 1 include, on the tested Mac).
 
 ## Diagnostics
 
@@ -83,6 +127,5 @@ messages are logged. Caller must bound/rotate retained stderr logs.
 
 `MacObserverCore` exposes workspace/clock/transport seams for deterministic native
 tests. The platform adapter samples NSWorkspace rather than trusting app objects
-from possibly stale notification payloads. Future capability work should obtain
-bundle URLs inside a separate bounded discovery seam and revalidate current focus
-before any eventual report; this runtime intentionally discovers nothing.
+from possibly stale notification payloads. Discovery is a separate
+`CapabilityDiscovering` seam that revalidates current focus before any report.
