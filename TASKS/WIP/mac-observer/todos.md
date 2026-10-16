@@ -84,8 +84,8 @@ Integration checkpoint: native 10 tests/release/HTTP smoke, client ci/typecheck/
 
 - [x] Fresh independent review and accepted-fix recheck complete. ~ review.md and review-follow-up.md; only P2 fixed and actual outage logging independently verified. Full rerun focus drift caveat retained in outcome; prior successful full product QA plus focused fix QA accepted.
 
-- [ ] Sync current main, resolve conflicts, and repeat relevant validation in the task worktree. ~ Parent owns sync/merge; integration repeated checks at parent-integrated cf935f3. Final shared-state sync remains parent-owned.
-- [ ] Commit awareness implementation and evidence separately from capability work; record commit SHA, TDD evidence, product QA, reproducible commands, and caveats in outcome.md.
+- [x] Sync current main, resolve conflicts, and repeat relevant validation in the task worktree. ~ Synced main `963373a` at `9c97d36`; resolved bookkeeping-only checklist conflict preserving reconciled evidence. Post-sync npm test 59/59, typecheck/build passed; `/tmp/rook-observer-final-sync-{test,typecheck,build}.log`.
+- [x] Commit awareness implementation and evidence separately from capability work; record commit SHA, TDD evidence, product QA, reproducible commands, and caveats in outcome.md. ~ Awareness integrated candidate `9c97d36`, reviewed product fix `a4374cf`, QA follow-up `5c8731c`; no capability work included.
   - [x] Component awareness commits and integration QA/docs/evidence (`b43edc1`) kept separate from capabilities; final integration run and SHA recorded in outcome.md. Parent acceptance/final integrated SHA remains open.
 - [x] Record outcome/evidence and task state visibly in main through the agreed bookkeeping handoff; keep implementation writes inside the worktree. Parent may copy/checkpoint task bookkeeping; do not race writes to the same files. ~ Parent reconciled latest QA evidence/checkmarks and independent review artifacts after writers exited.
 - [ ] Merge locally when ready; no remote push/publication. Archive card/planning/outcome/findings together under `TASKS/COMPLETE/mac-observer/` and fix moved links. Keep `TASKS/WIP/mac-capabilities/` intact.
