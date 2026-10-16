@@ -19,7 +19,9 @@ All children use native Pi async execution, fresh context, explicit cwd, no nest
 
 ## State
 
-2026-10-16: Started native runtime worker via async workflow `e1abd847-0d88-42bc-914d-22d5d02b38bd`, child key `mac-observer-runtime`, native `worker` / `claude-bridge/claude-opus-5`, fresh context. Mission: `ece570f1-8c40-42d8-916b-36cee8ff0f5a`.
+2026-10-16: Original Opus workflow `e1abd847-0d88-42bc-914d-22d5d02b38bd` stopped at user request; terminal stopped state and clean unchanged runtime worktree verified before replacement. Restarted native runtime via async workflow `7215faa0-1d4e-4e2b-bcda-f3e6bc94ac90`, child key `mac-observer-runtime-restart`, native `worker` / `openai-codex/gpt-6.1-sol:medium`, fresh context. Mission: `ece570f1-8c40-42d8-916b-36cee8ff0f5a`.
+
+User model policy for this serial work: all subagents use `openai-codex/gpt-6.1-sol:medium`; on timeout or rate limit, restart through native async execution with `claude-bridge/claude-sonnet-5-5:medium`, preserving partial work and verifying prior ownership has ended. No automatic fallback for unrelated failures.
 
 Verified the three already-provisioned, unused worktrees above are clean on their matching branches at committed main base `567652c8b43fd73c2f3fe4c0e1d2afa03d63d2f9`, with both approved planning documents present. No active fleet/runner was found before launch; no existing worker workspace was overwritten. Runtime is the only launched writer; launcher and integration trees remain idle. Parent owns shared bookkeeping; runtime writes only its assigned tree and handoff.
 
