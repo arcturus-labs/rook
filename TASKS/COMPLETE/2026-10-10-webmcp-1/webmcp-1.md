@@ -16,7 +16,7 @@ status_history:
 
 ## Desired outcome
 
-A real Chrome page exposes tools that Rook discovers as one environment capability bundle, materializes as an agent skill, and lets a real Pi agent invoke through the user's live page session. Complete before [Demo — 1](../../KANBAN/demo-1.md).
+A real Chrome page exposes tools that Rook discovers as one environment capability bundle, materializes as an agent skill, and lets a real Pi agent invoke through the user's live page session. Complete before [Demo — 1](../../KANBAN/youtube-demo.md).
 
 ## Agreed scope
 

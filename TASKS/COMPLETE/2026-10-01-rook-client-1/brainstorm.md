@@ -7,7 +7,7 @@ Status: brainstorming complete; execution plan authorized. Implementation not ye
 
 ## Starting point
 
-[Environment service — 1](../../KANBAN/environment-service-1.md) is complete: local Fastify API with activate/deactivate/list/detail, SQLite artifacts, materialized files, restart-safe persistence. [Demo — 1](../../KANBAN/demo-1.md) needs the client to show the active website and its capabilities.
+[Environment service — 1](../../KANBAN/environment-service-1.md) is complete: local Fastify API with activate/deactivate/list/detail, SQLite artifacts, materialized files, restart-safe persistence. [Demo — 1](../../KANBAN/youtube-demo.md) needs the client to show the active website and its capabilities.
 
 [Rook client architecture](../../../ARCHITECTURE/rook-client.md): list environments, show details, no chat, no separate source of truth. Approvals, ordering, search, and rich inspection are future work.
 

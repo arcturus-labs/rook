@@ -74,4 +74,4 @@ Use standard platform logging from the start (Chrome extension diagnostics; macO
 ## Related work
 
 - [Environment service — 1](environment-service-1.md)
-- [Demo — 1](demo-1.md) will select the minimum external observation needed; this does not require implementing every observer or platform.
+- [YouTube demo](../../KANBAN/youtube-demo.md) will select the minimum external observation needed; this does not require implementing every observer or platform.

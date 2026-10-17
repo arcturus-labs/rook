@@ -42,4 +42,4 @@ Completed 2026-10-06 with user approval at both gates (first pass + revised UI).
 
 - [Environment service — 1](environment-service-1.md)
 - [Artifact service — 1](artifact-service-1.md)
-- [Demo — 1](demo-1.md) will choose the smallest sufficient feedback/permission surface, not require a complete standalone application.
+- [YouTube demo](../../KANBAN/youtube-demo.md) will choose the smallest sufficient feedback/permission surface, not require a complete standalone application.

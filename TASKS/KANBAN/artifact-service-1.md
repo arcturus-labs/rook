@@ -44,4 +44,4 @@ Use the backend's shared Pino logger, not a separate logging system. Cover artif
 
 - [Environment service — 1](../COMPLETE/2026-10-01-environment-service-1/environment-service-1.md)
 - [Rook client — 1](../COMPLETE/2026-10-01-rook-client-1/rook-client-1.md)
-- [Demo — 1](demo-1.md) can draw on the component MVP; demo selection does not block component planning.
+- [YouTube demo](youtube-demo.md) can draw on the component MVP; demo selection does not block component planning.

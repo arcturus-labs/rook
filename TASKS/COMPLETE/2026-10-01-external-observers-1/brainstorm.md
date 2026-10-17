@@ -21,7 +21,7 @@ Task card requirements:
 - Logging: standard platform logging (Chrome extension diagnostics) covering lifecycle, observations sent, API results, and errors. Document where to inspect logs. Never log page content, capabilities/reminders, arbitrary metadata, secrets, or sensitive URLs. Failures must be diagnosable without ad hoc logging.
 - Carry deferred work into [external-observers-future](../../KANBAN/external-observers-future.md).
 
-Demo contribution ([demo-1](../../KANBAN/demo-1.md)):
+Demo contribution ([youtube-demo](../../KANBAN/youtube-demo.md)):
 
 1. Visit a website with an `llms.txt` in Chrome.
 2. The extension discovers it and sends an activation to the local environment service.
@@ -69,7 +69,7 @@ Answer inline. Ask if a question is unclear or the options are not the real choi
 9. **Logging and privacy for the extension.** There is no log file in a Chrome extension, so my recommendation is structured one-line diagnostics in the service worker console, an optional small in-memory or `chrome.storage` ring buffer you can inspect while debugging, and request correlation with the service via returned request IDs. Never log page text, capability or reminder contents, or metadata; strip query strings and fragments before logging any URL, since those can carry tokens. Is that sufficient, and do you want a visible in-extension way to view recent diagnostics, or is the console enough?
    **Answer:** I think that's sufficient for now.
 
-10. **How we verify it without fooling ourselves.** I recommend a local fixture site served by a small script that publishes a known `llms.txt`, automated Playwright tests that launch Chromium with the unpacked extension and assert that visiting the fixture activates the environment and that the service then lists and materializes it, plus a manual walkthrough on a real public site with an `llms.txt`. Playwright can load MV3 extensions with a persistent browser context; I will confirm the exact mechanics before dispatch and mark the task blocked if extension automation proves unreliable rather than substituting tests for product QA. Separately, [demo-1](../../KANBAN/demo-1.md) still needs a chosen real website plus a concrete question its `llms.txt` answers; do you already have a site in mind, or should I propose candidates?
+10. **How we verify it without fooling ourselves.** I recommend a local fixture site served by a small script that publishes a known `llms.txt`, automated Playwright tests that launch Chromium with the unpacked extension and assert that visiting the fixture activates the environment and that the service then lists and materializes it, plus a manual walkthrough on a real public site with an `llms.txt`. Playwright can load MV3 extensions with a persistent browser context; I will confirm the exact mechanics before dispatch and mark the task blocked if extension automation proves unreliable rather than substituting tests for product QA. Separately, [demo-1](../../KANBAN/youtube-demo.md) still needs a chosen real website plus a concrete question its `llms.txt` answers; do you already have a site in mind, or should I propose candidates?
     **Answer:** Sure, I guess it sounds good, as long as the site fixture is self-contained and does not appear in our production code endpoints anywhere. We can use this same fixture in the future for other forms of artifacts.
 
 ## Round 2 — Follow-ups on open answers

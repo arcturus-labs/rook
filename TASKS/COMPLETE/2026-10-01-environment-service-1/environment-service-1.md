@@ -51,4 +51,4 @@ Use Fastify's built-in Pino structured logging from the start. Cover startup/shu
 - [Artifact service — 1](artifact-service-1.md)
 - [Pi plugin — 1](../../KANBAN/pi-plugin-1.md)
 - [Rook client — 1](rook-client-1.md)
-- [Demo — 1](demo-1.md)
+- [YouTube demo](../../KANBAN/youtube-demo.md)
