@@ -55,9 +55,9 @@ Requirements and rationale: [brainstorm.md](./brainstorm.md) (decisions 1–10 a
 - [x] `cd client && npm ci && npm run typecheck && npm run build`; run `scripts/qa.sh`. Plugin and Chrome observer package tests/builds for everything touched. ~ Client typecheck/build clean; `scripts/qa.sh` 22/22 Playwright tests pass. Chrome observer typecheck clean and 115/117 tests pass; plugin tests pass for claude-code, codex and pi. See the pre-existing failures note below.
 - [x] Independent product QA ~ Done by hand against an isolated home and port 17667 (never `~/.rook`/7665); evidence in [outcome.md](./outcome.md). Original item: Independent product QA (isolated `ROOK_HOME="$PWD/.rook-demo-<task>"` and a nonproduction port; never production): seed; activate an artifact-less environment and confirm it lists with no capabilities by default and `has_artifacts=true` hides it; confirm most-recent-first order after reactivating an older one; use a tiny `active_within_seconds` (and a short `ENVIRONMENT_ACTIVATION_TTL_SECONDS` via env) to see an environment drop out of the list yet remain readable via detail and callable; restart the service within the window and confirm it is still listed; confirm no GC log entries and no `environment.expire`; check logs stay redacted.
 - [x] Sync current main, resolve conflicts, and repeat relevant validation. ~ Main remains at branch base 87fe802; no incoming changes or conflicts. Full validation rerun by finisher.
-- [ ] Record outcome and evidence in main; update shared task state/artifacts.
-- [ ] Merge locally when ready.
-- [ ] Clean up worktree.
+- [x] Record outcome and evidence in main; update shared task state/artifacts. ~ Outcome and finisher evidence archived in COMPLETE; no KANBAN card or WIP directory remains.
+- [x] Merge locally when ready. ~ Local merge d3b08a58cb92b236e7d0c7728baa374046b6fa61; main clean immediately after merge; no remote operations.
+- [x] Clean up worktree. ~ Confirmed branch tip in main history, then removed worktree and deleted branch.
 
 ## Original worker validation limitations (resolved during finishing)
 
