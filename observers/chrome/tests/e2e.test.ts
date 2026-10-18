@@ -23,17 +23,18 @@ test('unpacked MV3 observer activates the focused hierarchy in the real service'
     const extension = fileURLToPath(new URL('../', import.meta.url));
     browser = await chromium.launchPersistentContext(profile, { headless: true, channel: 'chromium', args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`] });
     const worker = browser.serviceWorkers()[0] ?? await browser.waitForEvent('serviceworker');
-    const list = async () => (await (await fetch(address + '/rook/environments')).json()) as Record<string, unknown>;
+    // Recently active environments come back as an array, most recently activated first.
+    const list = async () => ((await (await fetch(address + '/rook/environments')).json()) as { environment_id: string }[]).map(row => row.environment_id);
     await worker.evaluate(async port => chrome.storage.local.set({ servicePort: port }), port);
     assert.equal(await worker.evaluate(origin => chrome.permissions.contains({ origins: [origin + '/*'] }), site.base), true, 'fixture site access granted');
     const first = await browser.newPage();
     const pageUrl = site.base + '/project/no-file/doc';
     await first.goto(pageUrl);
     const expected = [webId(site.base), webId(site.base + '/project/no-file'), webId(pageUrl)];
-    await assertEventually(async () => { const activeList = await list(); return expected.every(id => id in activeList); });
+    await assertEventually(async () => { const activeList = await list(); return expected.every(id => activeList.includes(id)); });
     const active = await list();
-    assert.deepEqual(Object.keys(active).sort(), expected.sort());
-    assert.ok(!(webId(site.base + '/project') in active));
+    assert.deepEqual([...active].sort(), expected.sort());
+    assert.ok(!active.includes(webId(site.base + '/project')));
     const detail = async (id: string) => (await (await fetch(address + '/rook/environments/detail?environment_id=' + encodeURIComponent(id))).json()) as
       { capabilities: { type: string; name: string; text?: string; path: string; files?: Record<string, string> }[]; metadata: { url: string; title: string } };
     const root = await detail(expected[0]!);
@@ -74,19 +75,19 @@ test('unpacked MV3 observer activates the focused hierarchy in the real service'
     const missing = await browser.newPage();
     await missing.goto(site.base + '/project/no-file/missing');
     await new Promise(resolve => setTimeout(resolve, 300));
-    assert.ok(!(webId(site.base + '/project/no-file/missing') in await list()), '404 must not activate');
+    assert.ok(!(await list()).includes(webId(site.base + '/project/no-file/missing')), '404 must not activate');
     await missing.close();
     for (const path of ['/project/no-file/notes.txt', '/project/no-file/file.pdf']) {
       const document = await browser.newPage();
       await document.goto(site.base + path);
-      await assertEventually(async () => webId(site.base + path) in await list());
+      await assertEventually(async () => (await list()).includes(webId(site.base + path)));
       await document.close();
     }
     const spa = await browser.newPage();
     await spa.goto(pageUrl);
-    await assertEventually(async () => webId(pageUrl) in await list());
+    await assertEventually(async () => (await list()).includes(webId(pageUrl)));
     await spa.evaluate(() => history.pushState({}, '', '/project/no-file/spa'));
-    await assertEventually(async () => webId(site.base + '/project/no-file/spa') in await list());
+    await assertEventually(async () => (await list()).includes(webId(site.base + '/project/no-file/spa')));
     await spa.close();
     await service.close();
     const offline = await browser.newPage();
@@ -103,12 +104,12 @@ test('unpacked MV3 observer activates the focused hierarchy in the real service'
       (document.querySelector('input[name="servicePort"]') as HTMLInputElement).value = String(port);
       document.querySelector('#settings')!.dispatchEvent(new Event('submit', { cancelable: true }));
     }, port);
-    assert.match(await options.locator('[role="status"]').innerText(), /saved/i);
+    await assertEventually(async () => /saved/i.test(await options.locator('[role="status"]').innerText()));
     service = buildApp({ home });
     await service.listen({ host: '127.0.0.1', port });
     await offline.bringToFront();
     await offline.reload();
-    await assertEventually(async () => webId(pageUrl) in await list());
+    await assertEventually(async () => (await list()).includes(webId(pageUrl)));
   } finally {
     await browser?.close();
     await service.close();

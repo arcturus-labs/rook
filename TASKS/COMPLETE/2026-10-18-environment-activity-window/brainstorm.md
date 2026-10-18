@@ -1,9 +1,9 @@
 # Brainstorm: Environment activity window
 
-Official task: `TASKS/KANBAN/environment-activity-window.md`
-Planning directory: `TASKS/WIP/2026-10-18-environment-activity-window/`
+Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory)
+Archive directory: `TASKS/COMPLETE/2026-10-18-environment-activity-window/`
 Execution plan: [todos.md](./todos.md)
-Status: planning
+Status: complete
 
 ## Initial user details
 

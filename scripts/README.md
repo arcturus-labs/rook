@@ -28,9 +28,9 @@ scripts/run.sh && scripts/stub-site.sh
 scripts/stub-site.sh stop && scripts/run.sh stop
 ```
 
-Use distinct homes **and** ports for concurrent worktrees. Same variables must be supplied to start, seed, and stop. Stop/start after source changes; reuse intentionally keeps the existing running build. Restart empties the active set; seed again to reactivate examples (saved data survives).
+Use distinct homes **and** ports for concurrent worktrees. Same variables must be supplied to start, seed, and stop. Stop/start after source changes; reuse intentionally keeps the existing running build. Restart keeps every environment activated within the activity window (`ENVIRONMENT_ACTIVATION_TTL_SECONDS`, 1800s by default); start with `ENVIRONMENT_ACTIVATION_TTL_SECONDS=1` to see the list empty while saved data stays readable, and reseed to reactivate the examples.
 
-Adopting the lifecycle schema (v2): stop the service, then delete only that home's `rook.sqlite`, `rook.sqlite-wal`, and `rook.sqlite-shm` if present — this deletes saved database artifacts, so preserve anything important first. Reload the observer (rebuild, then `chrome://extensions` reload) and reseed. Startup never deletes databases; a v1 database fails with reset guidance. After changing observer sources, rebuild and reload the extension; after changing extension options, the next alarm/startup picks them up.
+Adopting schema v5: stop the service, then delete only that home's `rook.sqlite`, `rook.sqlite-wal`, and `rook.sqlite-shm` if present — this deletes saved database artifacts, so preserve anything important first. Reload the observer (rebuild, then `chrome://extensions` reload) and reseed. There is no migration: startup refuses any earlier schema with reset guidance and never deletes databases itself. After changing observer sources, rebuild and reload the extension; after changing extension options, the next alarm/startup picks them up.
 
 Logs: `ROOK_HOME/logs/service.log` (rotating Pino); `logs/launcher.log` (startup failures only for managed runs). Browser DevTools Console: `rook.client` operation/outcome/status/requestId; correlate `grep '<requestId>' "$ROOK_HOME/logs/service.log"`. Native browser network diagnostics may also appear. Application polling logs record only first failure and recovery, never payloads or URLs.
 

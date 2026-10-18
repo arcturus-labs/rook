@@ -19,12 +19,12 @@ try {
   await worker.evaluate(async port => chrome.storage.local.set({ servicePort: port }), port);
   const page = await browser.newPage();
   const first = fixture + '/project/no-file/doc';
-  const list = async () => (await (await fetch(`http://127.0.0.1:${port}/rook/environments`)).json()) as Record<string, unknown>;
+  const list = async () => ((await (await fetch(`http://127.0.0.1:${port}/rook/environments`)).json()) as { environment_id: string }[]).map(row => row.environment_id);
   await page.goto(first);
-  await eventually(async () => webId(first) in await list());
+  await eventually(async () => (await list()).includes(webId(first)));
   const active = await list();
-  assert.ok([webId(first), webId(fixture), webId(fixture) + '/project/no-file'].every(id => id in active));
-  assert.ok(!(webId(fixture) + '/project' in active));
+  assert.ok([webId(first), webId(fixture), webId(fixture) + '/project/no-file'].every(id => active.includes(id)));
+  assert.ok(!active.includes(webId(fixture) + '/project'));
   // Published single-file skills attach to the level that published them, with
   // the served document verified against its index digest before activation.
   const detail = async (id: string) => (await (await fetch(`http://127.0.0.1:${port}/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json()) as
@@ -80,7 +80,7 @@ try {
   await writeFile(join(evidence, 'diagnostics.jsonl'), diagnostics.join('\n') + '\n');
   assert.ok(diagnostics.some(line => line.includes('"operation":"activate"') && line.includes('"requestId"')));
   assert.ok(!diagnostics.some(line => /Nested fixture page|Root fixture capability|Project fixture capability|references\/guide|scripts\/check|assets\/notes|tar-skill|zip-skill/.test(line)));
-  console.log(JSON.stringify({ fixture, activeIds: Object.keys(await list()), evidence, diagnosticEvents: diagnostics.length }));
+  console.log(JSON.stringify({ fixture, activeIds: await list(), evidence, diagnosticEvents: diagnostics.length }));
 } finally { await browser.close(); }
 async function eventually(check: () => Promise<boolean>) {
   for (let i = 0; i < 120; i++) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 100)); }

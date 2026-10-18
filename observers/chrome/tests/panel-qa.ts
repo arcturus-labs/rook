@@ -31,7 +31,7 @@ const profile = await mkdtemp(join(tmpdir(), 'rook-panel-profile-'));
 const evidence = join(home, 'panel-evidence');
 await mkdir(evidence, { recursive: true });
 const extension = fileURLToPath(new URL('../', import.meta.url));
-const list = async () => (await (await fetch(`http://127.0.0.1:${port}/rook/environments`)).json()) as Record<string, unknown>;
+const list = async () => ((await (await fetch(`http://127.0.0.1:${port}/rook/environments`)).json()) as { environment_id: string }[]).map(row => row.environment_id);
 
 async function eventually(check: () => Promise<boolean>, label: string) {
   for (let i = 0; i < 120; i++) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 100)); }
@@ -102,7 +102,7 @@ try {
 
   // Observation reaches the service with the panel open.
   const first = await reportHierarchy(worker, site.base + '/project/no-file/doc');
-  await eventually(async () => first.leaf in await list(), 'observation reaches the service with the panel open');
+  await eventually(async () => (await list()).includes(first.leaf), 'observation reaches the service with the panel open');
 
   // Narrow widths stay legible: emulate a 360px panel and check for horizontal overflow.
   await panel.setViewportSize({ width: 360, height: 700 });
@@ -167,12 +167,12 @@ try {
   const second = await reportHierarchy(worker, site.base + '/project/no-file/other');
   await eventually(async () => {
     const active = await list();
-    return second.reported.every(id => id in active);
+    return second.reported.every(id => active.includes(id));
   }, 'panel-open browsing still observes the focused hierarchy');
   await live.close();
 
   await writeFile(join(evidence, 'qa-note.txt'), `panel QA against http://127.0.0.1:${port} with fixture ${site.base}\n`);
-  console.log(JSON.stringify({ panelUrl, evidence, observed: Object.keys(await list()).length }));
+  console.log(JSON.stringify({ panelUrl, evidence, observed: (await list()).length }));
 } finally {
   await browser.close();
   await site.close();

@@ -64,7 +64,7 @@ async function currentSettings(): Promise<Settings> {
 // client itself keeps its own polling/recovery behavior once loaded.
 async function refreshClient(port: number): Promise<boolean> {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/rook/environments?active=true&inactive=false`,
+    const response = await fetch(`http://127.0.0.1:${port}/rook/environments`,
       { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error(`http_${response.status}`);
     return true;

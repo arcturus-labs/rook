@@ -14,7 +14,7 @@ import { environmentRoutes } from './api/environments/index.js';
 import { webMcpRoutes } from './api/webmcp/index.js';
 import { ensureSettings, projectRoot, resolveHome } from './config.js';
 
-export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; environmentGcRunPeriodSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
+export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
 export function buildApp(options: AppOptions) {
   const requestedHome = resolveHome(options.home);
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
@@ -25,7 +25,7 @@ export function buildApp(options: AppOptions) {
   const logging = createLogger(home, options.logLevel ?? 'info', options.stdout ?? false, options.logSize, options.logMaxFiles);
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);
-  const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files);
+  const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files, options.environmentActivationTtlSeconds ?? 1800);
   const webmcp = new WebMcpGateway(environments, logging.logger);
   app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);
@@ -58,18 +58,9 @@ export function buildApp(options: AppOptions) {
     const code = invalid ? 'INVALID_INPUT' : 'INTERNAL_ERROR';
     reply.code(invalid ? (status ?? 400) : 500).send({ error: { code, message: invalid ? 'Invalid request' : 'Operation failed' } });
   });
-  let gcTimer: ReturnType<typeof setInterval> | undefined;
-  app.addHook('onReady', async () => {
-    gcTimer = setInterval(() => {
-      try { environments.collectGarbage(options.environmentActivationTtlSeconds ?? 600, app.log); }
-      catch (err) { app.log.error({ err, operation: 'environment.gc', outcome: 'failure' }, 'Garbage collection failed'); }
-    }, (options.environmentGcRunPeriodSeconds ?? 60) * 1000);
-    gcTimer.unref();
-  });
   app.addHook('onReady', async () => { app.log.info({ operation: 'startup', outcome: 'success' }, 'Service ready'); });
   app.addHook('preClose', async () => { webmcp.shutdown(); });
   app.addHook('onClose', async () => {
-    clearInterval(gcTimer);
     webmcp.shutdown();
     db.close();
     app.log.info({ operation: 'shutdown', outcome: 'success' }, 'Service stopped');

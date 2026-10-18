@@ -9,9 +9,15 @@ export type AgentsMdCapability = { type: 'agents_md'; name: string; path: string
 // Keep source facts unknown at the boundary so malformed entries can degrade safely.
 export type AppleScriptCapability = { type: 'applescript'; name: string; path: string; application_name?: string; sources?: unknown };
 export type Capability = SkillCapability | LlmsCapability | WebMcpCapability | AgentsMdCapability | AppleScriptCapability;
-export type EnvironmentList = Record<string, { type: Capability['type']; name: string; path: string; header?: string }[]>;
+// The service returns recently active environments as an array, most recently activated first.
+export interface EnvironmentSummary {
+  environment_id: string;
+  last_activated_at: number;
+  capabilities: { type: Capability['type']; name: string; path: string; header?: string }[];
+}
 export interface EnvironmentDetail {
   environment_id: string;
+  last_activated_at: number | null;
   capabilities: Capability[];
   reminders: { name: string; personal: boolean; text: string; path: string }[];
   metadata: Record<string, unknown>;
@@ -32,5 +38,5 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
   if (!response.ok) throw new ApiError(response.status, requestId);
   try { return await response.json() as T; } catch { throw new ApiError(response.status, requestId); }
 }
-export const listEnvironments = (signal: AbortSignal) => get<EnvironmentList>('/rook/environments?active=true&inactive=false', signal);
+export const listEnvironments = (signal: AbortSignal) => get<EnvironmentSummary[]>('/rook/environments', signal);
 export const environmentDetail = (id: string, signal: AbortSignal) => get<EnvironmentDetail>(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`, signal);

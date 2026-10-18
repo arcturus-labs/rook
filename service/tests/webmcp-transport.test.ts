@@ -75,7 +75,7 @@ test('deadlines, pending limits, token authentication and heartbeats do not refr
 });
 test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browser-origin boundaries', async () => {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-webmcp-transport-')));
-  const app = buildApp({ home, port: 17665, logLevel: 'info', environmentActivationTtlSeconds: 1, environmentGcRunPeriodSeconds: 1 });
+  const app = buildApp({ home, port: 17665, logLevel: 'info', environmentActivationTtlSeconds: 1 });
   await app.listen({ port: 0, host: '127.0.0.1' });
   const address = app.server.address() as { port: number };
   const base = `http://127.0.0.1:${address.port}/rook/webmcp`;
@@ -108,7 +108,7 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
     assert.equal((await post('/tools', snapshot, 'PUT')).status, 204);
     assert.equal((await post('/tools', { ...snapshot, document_token: 'forged' }, 'PUT')).status, 409);
     const db = new DatabaseSync(join(home, 'rook.sqlite'));
-    const state = () => db.prepare('SELECT last_activation_requested_at AS time, activation_session_count AS count FROM environments WHERE environment_id = ?').get(id)!;
+    const state = () => db.prepare('SELECT last_activated_at AS time, activation_session_count AS count FROM environments WHERE environment_id = ?').get(id)!;
     assert.equal(state().time, null);
     async function call(value: string) {
       const pending = post('/call-tool', { environment_id: id, tool_name: 'echo', args: { secret } });
@@ -133,10 +133,16 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
     assert.equal(failed.body.content.retryable, false);
     assert.equal(state().time, first);
     await new Promise(resolve => setTimeout(resolve, 2100));
-    assert.deepEqual(await (await fetch(base.replace('/webmcp', '/environments'))).json(), {});
+    // Outside the activity window the environment is unlisted but still readable and callable,
+    // and a successful call starts a new session.
+    assert.deepEqual(await (await fetch(base.replace('/webmcp', '/environments'))).json(), []);
+    const outside = await (await fetch(`${base.replace('/webmcp', '/environments')}/detail?environment_id=${encodeURIComponent(id)}`)).json();
+    assert.equal(outside.last_activated_at, first);
+    assert.equal(outside.capabilities.length, 1);
     const revived = await call('1');
     assert.equal(revived.status, 200);
     assert.equal(revived.body.isError, false); assert.equal(state().count, 2);
+    assert.deepEqual((await (await fetch(base.replace('/webmcp', '/environments'))).json()).map((row: { environment_id: string }) => row.environment_id), [id]);
     assert.equal((await post('/tools', { ...snapshot, tools: [] }, 'PUT')).status, 204);
     db.close();
     await reader.cancel(); reader = undefined;

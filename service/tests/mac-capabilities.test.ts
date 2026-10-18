@@ -20,11 +20,13 @@ function fixture(t: TestContext, logLevel: 'silent' | 'info' = 'silent') {
   t.after(async () => { await app.close(); removeTestHome(home); });
   const send = (capabilities?: object[], method: 'POST' | 'PUT' = 'POST') => app.inject({ method, url: '/rook/environments/activate', payload: { environment_id: id, ...(capabilities ? { capabilities } : {}) } });
   const detail = async () => (await app.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json();
-  return { home, app, send, detail };
+  const listed = async () => ((await app.inject('/rook/environments')).json() as { environment_id: string; capabilities: any[] }[]);
+  const listedCapabilities = async () => (await listed()).find(row => row.environment_id === id)?.capabilities;
+  return { home, app, send, detail, listed, listedCapabilities };
 }
 
 test('native types persist raw facts, faithful guidance, list headers and deterministic single-file index', async t => {
-  const { home, app, send, detail } = fixture(t);
+  const { home, send, detail, listedCapabilities } = fixture(t);
   const nested = { ...source('/Applications/Editor.app/Contents/Apps/Helper.app/Contents/Resources/H.sdef'), relative_path: 'Contents/Apps/Helper.app/Contents/Resources/H.sdef', component: 'Contents/Apps/Helper.app', suites: [] };
   const payload = raw([source(), nested]);
   assert.equal((await send([guidance(), payload, skill('authored'), { type: 'llms_txt', text: 'legacy' }, { type: 'webmcp', tools: [{ name: 'x', description: '' }] }])).statusCode, 204);
@@ -50,7 +52,7 @@ test('native types persist raw facts, faithful guidance, list headers and determ
   assert.match(rendered, /CocoaStandard.sdef/);
   assert.ok(rendered.indexOf(nested.relative_path) < rendered.indexOf(source().relative_path));
   assert.doesNotMatch(rendered, /curl|osascript|Selected commands|dictionary.sdef/);
-  const listing = (await app.inject('/rook/environments')).json()[id];
+  const listing = (await listedCapabilities())!;
   assert.match(listing.find((c: any) => c.type === 'applescript').header, /name: applescript/);
   assert.equal(listing.find((c: any) => c.type === 'applescript').sources, undefined);
   assert.equal(listing.find((c: any) => c.type === 'agents_md').text, undefined);
@@ -61,7 +63,7 @@ test('native types persist raw facts, faithful guidance, list headers and determ
 });
 
 test('ordinary replacement/omission/private-public and restart contracts hold for native types', async t => {
-  const { home, app, send, detail } = fixture(t);
+  const { home, app, send, detail, listed } = fixture(t);
   assert.equal((await send([guidance(), raw(), skill('authored')])).statusCode, 204);
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
   const insert = db.prepare('INSERT INTO artifacts VALUES(?,?,?,?,?)');
@@ -73,12 +75,15 @@ test('ordinary replacement/omission/private-public and restart contracts hold fo
     assert.ok((await detail()).capabilities.some((c: any) => c.text === 'Personal guidance' && c.path.includes('/personal/')));
   }
   const before = await detail();
+  // Reactivation moves the activity timestamp; saved artifacts must be identical.
+  const sameArtifacts = (actual: Record<string, unknown>) => assert.deepEqual({ ...actual, last_activated_at: 0 }, { ...before, last_activated_at: 0 });
   await send(); await send([]);
-  assert.deepEqual(await detail(), before);
+  sameArtifacts(await detail());
   await app.close();
   const restart = buildApp({ home, port: 27665, logLevel: 'silent' }); t.after(() => restart.close());
-  assert.deepEqual((await restart.inject('/rook/environments')).json(), {});
-  assert.deepEqual((await restart.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json(), before);
+  // Presence comes from the persisted activation time, so a restart inside the window keeps it.
+  assert.deepEqual(((await restart.inject('/rook/environments')).json() as { environment_id: string }[]).map(row => row.environment_id), [id]);
+  sameArtifacts((await restart.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json());
   assert.equal((await restart.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id } })).statusCode, 204);
 });
 
@@ -108,7 +113,7 @@ test('strict native validation, UTF-8 bounds, references and body limit fail ato
 });
 
 test('detail returns raw .sdef contents read at request time; unsafe or unavailable files are omitted', async t => {
-  const { home, app, send, detail } = fixture(t);
+  const { home, send, detail, listedCapabilities } = fixture(t);
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'rook-sdef-'))); t.after(() => rmSync(dir, { recursive: true, force: true }));
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\r\n<dictionary title="Editor">\n\t<suite name="Editor Suite" description="caf\u00e9 &amp; <b>raw</b>"/>\n</dictionary>\n';
   writeFileSync(join(dir, 'Good.sdef'), xml);
@@ -127,7 +132,7 @@ test('detail returns raw .sdef contents read at request time; unsafe or unavaila
   // Contents are read on demand: never stored in SQLite, never in the list.
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
   assert.doesNotMatch(String(db.prepare("SELECT content_json FROM artifacts WHERE type='applescript'").get()!.content_json), /dictionary title|<b>raw<|contents/);
-  assert.equal((await app.inject('/rook/environments')).json()[id].find((c: any) => c.type === 'applescript').sources, undefined);
+  assert.equal((await listedCapabilities())!.find((c: any) => c.type === 'applescript').sources, undefined);
   writeFileSync(join(dir, 'Good.sdef'), '<dictionary/>');
   assert.equal((await detail()).capabilities.find((c: any) => c.type === 'applescript').sources[0].contents, '<dictionary/>');
 });
@@ -148,14 +153,14 @@ test('source metadata cannot inject Markdown, fences, HTML or generated frontmat
 });
 
 test('empty index hides/removes generated capability; omission retains unavailable source references', async t => {
-  const { send, detail, app } = fixture(t);
+  const { send, detail, listedCapabilities } = fixture(t);
   await send([raw()]);
   const path = (await detail()).capabilities[0].path;
   await send();
   assert.ok(existsSync(join(path, 'SKILL.md')));
   assert.equal((await send([raw([])], 'PUT')).statusCode, 204);
   assert.deepEqual((await detail()).capabilities, []);
-  assert.deepEqual((await app.inject('/rook/environments')).json()[id], []);
+  assert.deepEqual(await listedCapabilities(), []);
   assert.ok(!existsSync(path));
 });
 

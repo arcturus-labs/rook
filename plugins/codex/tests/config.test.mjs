@@ -20,7 +20,7 @@ test('bundled canonical configuration retains precedence and strict validation',
   assert.equal(configuration({ ROOK_PORT: '17953' }, temp).port, 17953);
   writeFileSync(join(temp, '.env'), `ROOK_HOME=${home}\n`);
   assert.equal(configuration({}, temp).port, 17951);
-  for (const yaml of ['ROOK_PORT: 0', 'LOG_LEVEL: private-invalid', 'UNKNOWN: secret', 'ENVIRONMENT_GC_RUN_PERIOD_SECONDS: 0', 'ENVIRONMENT_ACTIVATION_TTL_SECONDS: 2147484', '[broken']) {
+  for (const yaml of ['ROOK_PORT: 0', 'LOG_LEVEL: private-invalid', 'UNKNOWN: secret', 'ENVIRONMENT_GC_RUN_PERIOD_SECONDS: 60', 'ENVIRONMENT_ACTIVATION_TTL_SECONDS: 0', 'ENVIRONMENT_ACTIVATION_TTL_SECONDS: 2147484', '[broken']) {
    writeFileSync(settings, yaml);
    assert.throws(() => configuration({}, temp)); assert.throws(() => canonical({}, temp));
   }

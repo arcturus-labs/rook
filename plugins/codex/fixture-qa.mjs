@@ -21,8 +21,9 @@ try {
  for (let i = 0; i < 120; i++) {
   const active = await (await fetch(`http://127.0.0.1:${port}/rook/environments`)).json();
   const id = 'web:' + new URL(fixture).host;
-  if (active[id]?.some(item => item.type === 'llms_txt')) {
-   console.log(JSON.stringify({ browser: browser.browser()?.version(), observed: id, capabilityTypes: active[id].map(item => item.type), seeded: false }));
+  const observed = active.find(entry => entry.environment_id === id);
+  if (observed?.capabilities.some(item => item.type === 'llms_txt')) {
+   console.log(JSON.stringify({ browser: browser.browser()?.version(), observed: id, capabilityTypes: observed.capabilities.map(item => item.type), seeded: false }));
    await new Promise(() => {});
   }
   await new Promise(resolve => setTimeout(resolve, 100));

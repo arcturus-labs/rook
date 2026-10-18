@@ -1,7 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import birdUrl from './assets/rook/rook-logo-purple.svg';
-import { ApiError, diagnostic, environmentDetail, listEnvironments, type Capability, type EnvironmentDetail, type EnvironmentList } from './api';
+import { ApiError, diagnostic, environmentDetail, listEnvironments, type Capability, type EnvironmentDetail, type EnvironmentSummary } from './api';
 
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -18,7 +18,7 @@ const environmentPath = (id: string) => `/environments/${encodeURIComponent(id)}
 function useEnvironmentId() { return decodeURIComponent(useLocation().pathname.split('/')[2] ?? ''); }
 
 function EnvironmentListPage() {
-  const [data, setData] = useState<EnvironmentList | null>(null);
+  const [data, setData] = useState<EnvironmentSummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
@@ -51,7 +51,7 @@ function EnvironmentListPage() {
     <nav aria-label="Breadcrumb" className="crumbs"><span className="here">Environments</span></nav>
     {failed && <Banner>Cannot connect to Rook. Retrying automatically.</Banner>}
     {data === null && !failed && <p role="status" className="status">Loading environments…</p>}
-    {data && (Object.keys(data).length === 0 ? <div className="empty">No active environments</div> : <ul className="panel">{Object.entries(data).map(([id, capabilities]) => {
+    {data && (data.length === 0 ? <div className="empty">No recently active environments</div> : <ul className="panel">{data.map(({ environment_id: id, capabilities }) => {
       const skills = capabilities.filter(c => c.type === 'skill').length;
       const texts = capabilities.filter(c => c.type === 'llms_txt').length;
       const bundles = capabilities.filter(c => c.type === 'webmcp').length;

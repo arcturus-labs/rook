@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 const run = (...args: string[]) => execFileSync(resolve('../scripts/run.sh'), args, { env: process.env, timeout: 90000 });
+// Presence is a window over persisted activation times, so restarting alone keeps rows.
+// Restarting with a one-second window leaves every environment behind without deleting data.
+const runWithShortWindow = () => execFileSync(resolve('../scripts/run.sh'), [], { env: { ...process.env, ENVIRONMENT_ACTIVATION_TTL_SECONDS: '1' }, timeout: 90000 });
 const seed = () => execFileSync(resolve('../scripts/seed.sh'), [], { env: process.env, timeout: 20000 });
 
 // Client section-2 regressions: the webmcp bundle must render safely in list/detail
@@ -15,16 +18,14 @@ const tools = [
 ];
 const ordinarySkill = { type: 'skill', name: 'webmcp', path: '/tmp/seed/capabilities/skill-webmcp', files: { 'SKILL.md': '---\nname: webmcp\ndescription: Ordinary collision skill\n---\nOrdinary body.' } };
 const bundleEntry = (extra: Record<string, unknown> = {}) => ({ type: 'webmcp', name: 'webmcp', path: '/tmp/seed/capabilities/bundle/.webmcp', tools, ...extra });
-const listPayload = {
-  [envId]: [
-    { type: 'skill', name: 'webmcp', path: ordinarySkill.path, header: 'name: webmcp' },
-    { type: 'webmcp', name: 'webmcp', path: '/tmp/seed/capabilities/bundle/.webmcp', header: 'name: "webmcp"' },
-  ],
-};
+const listPayload = [{ environment_id: envId, last_activated_at: 1760000000000, capabilities: [
+  { type: 'skill', name: 'webmcp', path: ordinarySkill.path, header: 'name: webmcp' },
+  { type: 'webmcp', name: 'webmcp', path: '/tmp/seed/capabilities/bundle/.webmcp', header: 'name: "webmcp"' },
+] }];
 const detailPayload = { environment_id: envId, capabilities: [ordinarySkill, bundleEntry()], reminders: [], metadata: {} };
 
 test('mocked webmcp bundle renders in list, environment, and tool views without harming the ordinary skill', async ({ page }) => {
-  await page.route('**/rook/environments?*', route => route.fulfill({ json: listPayload }));
+  await page.route('**/rook/environments', route => route.fulfill({ json: listPayload }));
   await page.route('**/rook/environments/detail?*', route => route.fulfill({ json: detailPayload }));
   await page.goto('/rook/client/');
   await expect(page.getByText('webmcp · 1').first()).toBeVisible();
@@ -52,7 +53,7 @@ test('mocked webmcp bundle renders in list, environment, and tool views without 
 test('mocked webmcp edges: empty/missing tools, missing schemas, unnamed and non-object tools, unknown types', async ({ page }) => {
   const edgeId = 'web:webmcp-edge.example.test';
   const edgeUrl = `/rook/client/environments/${encodeURIComponent(edgeId)}`;
-  await page.route('**/rook/environments?*', route => route.fulfill({ json: { [edgeId]: [{ type: 'webmcp', name: 'webmcp', path: '/tmp/edge/.webmcp' }] } }));
+  await page.route('**/rook/environments', route => route.fulfill({ json: [{ environment_id: edgeId, last_activated_at: 1760000000000, capabilities: [{ type: 'webmcp', name: 'webmcp', path: '/tmp/edge/.webmcp' }] }] }));
   await page.route('**/rook/environments/detail?*', route => route.fulfill({ json: {
     environment_id: edgeId,
     capabilities: [
@@ -99,7 +100,7 @@ test('mocked webmcp edges: empty/missing tools, missing schemas, unnamed and non
 
 test('mocked absence of webmcp leaves existing views without webmcp surfaces', async ({ page }) => {
   const plainId = 'web:plain.example.test';
-  await page.route('**/rook/environments?*', route => route.fulfill({ json: { [plainId]: [{ type: 'skill', name: 'notes', path: '/tmp/plain/notes' }] } }));
+  await page.route('**/rook/environments', route => route.fulfill({ json: [{ environment_id: plainId, last_activated_at: 1760000000000, capabilities: [{ type: 'skill', name: 'notes', path: '/tmp/plain/notes' }] }] }));
   await page.route('**/rook/environments/detail?*', route => route.fulfill({ json: {
     environment_id: plainId,
     capabilities: [{ type: 'skill', name: 'notes', path: '/tmp/plain/notes', files: { 'SKILL.md': '---\nname: notes\ndescription: Notes\n---\nBody.' } }],
@@ -139,10 +140,10 @@ test('live webmcp activation renders, survives restart as saved detail, then cle
   await page.goto(`${liveUrl}/skills/webmcp`);
   await page.getByText('SKILL.md', { exact: true }).click();
   await expect(page.getByText('Ordinary body.', { exact: false })).toBeVisible();
-  // Restart empties presence but saved detail still renders the bundle.
-  run('stop'); run();
+  // Outside the activity window nothing is listed, but saved detail still renders the bundle.
+  run('stop'); runWithShortWindow();
   await page.goto('/rook/client/');
-  await expect(page.getByText('No active environments')).toBeVisible({ timeout: 7000 });
+  await expect(page.getByText('No recently active environments')).toBeVisible({ timeout: 7000 });
   await page.goto(`${liveUrl}/webmcp`);
   await expect(page.getByText('find_items', { exact: true })).toBeVisible({ timeout: 15000 });
   await page.getByText('find_items', { exact: true }).click();

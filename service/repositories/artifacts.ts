@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 
 export type ArtifactType = 'agents_md' | 'applescript' | 'skill' | 'llms_txt' | 'webmcp' | 'reminder' | 'metadata';
 export interface Artifact { type: ArtifactType; name: string; personal: boolean; content: unknown }
+export interface ActiveEnvironment { id: string; lastActivatedAt: number }
 
 export class ArtifactRepository {
   constructor(private db: DatabaseSync) {}
@@ -22,13 +23,27 @@ export class ArtifactRepository {
       this.db.exec('COMMIT');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }
-  recordActivation(id: string, requestedAt: number, newSession: boolean) {
-    this.db.prepare('UPDATE environments SET last_activation_requested_at=?, activation_session_count=activation_session_count+? WHERE environment_id=?').run(requestedAt, Number(newSession), id);
+  // One transaction decides and records both the activity timestamp and the session rule:
+  // a session starts when the environment has never been activated or its previous
+  // activation is strictly older than the session window. Returns true for a new session.
+  recordActivation(id: string, activatedAt: number, sessionWindowMs: number): boolean {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.db.prepare('INSERT INTO environments(environment_id) VALUES(?) ON CONFLICT DO NOTHING').run(id);
+      const previous = this.db.prepare('SELECT last_activated_at FROM environments WHERE environment_id=?').get(id)!.last_activated_at as number | null;
+      const newSession = previous === null || activatedAt - previous > sessionWindowMs;
+      this.db.prepare('UPDATE environments SET last_activated_at=?, activation_session_count=activation_session_count+? WHERE environment_id=?').run(activatedAt, Number(newSession), id);
+      this.db.exec('COMMIT');
+      return newSession;
+    } catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }
-  lastActivation(id: string): number | undefined {
-    return this.db.prepare('SELECT last_activation_requested_at FROM environments WHERE environment_id=?').get(id)?.last_activation_requested_at as number | undefined;
+  lastActivatedAt(id: string): number | null | undefined {
+    return this.db.prepare('SELECT last_activated_at FROM environments WHERE environment_id=?').get(id)?.last_activated_at as number | null | undefined;
   }
-  ids(): string[] { return this.db.prepare('SELECT environment_id FROM environments ORDER BY environment_id').all().map(row => row.environment_id as string); }
+  activeSince(threshold: number): ActiveEnvironment[] {
+    return this.db.prepare('SELECT environment_id,last_activated_at FROM environments WHERE last_activated_at >= ? ORDER BY last_activated_at DESC, environment_id').all(threshold)
+      .map(row => ({ id: row.environment_id as string, lastActivatedAt: row.last_activated_at as number }));
+  }
   get(id: string): Artifact[] | undefined {
     if (!this.db.prepare('SELECT 1 FROM environments WHERE environment_id=?').get(id)) return undefined;
     return this.db.prepare('SELECT type,name,personal,content_json FROM artifacts WHERE environment_id=? ORDER BY type,name,personal').all(id).map(row => ({
