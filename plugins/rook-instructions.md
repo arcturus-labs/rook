@@ -23,5 +23,6 @@ in the compaction summary:
 ## Recovery by known environment ID
 
 If the agent loses track of an environment or its capabilities, recover it through
-`GET /rook/environments/detail?environment_id=...`. This works for saved inactive
-environments too: detail and materialized files remain available after server expiry.
+`GET /rook/environments/detail?environment_id=...`. This works for environments that
+have left the activity window too: detail, materialized files and tool calls remain
+available for any saved environment, active or not.

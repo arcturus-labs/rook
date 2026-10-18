@@ -18,11 +18,13 @@ function fixture(t: TestContext) {
   t.after(async () => { await app.close(); removeTestHome(home); });
   const send = (method: 'POST' | 'PUT', payload: object) => app.inject({ method, url: '/rook/environments/activate', payload: { environment_id: id, ...payload } });
   const detail = async () => (await app.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json();
-  return { home, app, send, detail };
+  const listed = async (query = '') => ((await app.inject('/rook/environments' + query)).json() as { environment_id: string; capabilities: any[] }[]);
+  const listedCapabilities = async () => (await listed()).find(row => row.environment_id === id)?.capabilities;
+  return { home, app, send, detail, listed, listedCapabilities };
 }
 
 test('webmcp raw bundle persists while generated files/list/detail use configured origin', async t => {
-  const { home, app, send, detail } = fixture(t);
+  const { home, send, detail, listedCapabilities } = fixture(t);
   const raw = bundle(tool('query'), tool('update'));
   assert.equal((await send('POST', { capabilities: [raw, skill('other')] })).statusCode, 204);
   const result = await detail();
@@ -33,7 +35,7 @@ test('webmcp raw bundle persists while generated files/list/detail use configure
   assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /127\.0\.0\.1:17665\/rook\/webmcp\/call-tool/);
   assert.ok(!existsSync(join(web.path, 'references')));
   assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /### `query`/);
-  const listing = (await app.inject('/rook/environments')).json()[id].find((c: any) => c.type === 'webmcp');
+  const listing = (await listedCapabilities())!.find((c: any) => c.type === 'webmcp');
   assert.equal(listing.path, web.path);
   assert.match(listing.header, /name: "webmcp"/);
   assert.equal(listing.tools, undefined);
@@ -75,7 +77,7 @@ test('PUT merges exact tool names but replaces complete matching definitions; PO
   assert.ok(!existsSync(web.path));
 });
 
-test('public POST/PUT preserve personal artifacts and restart retains raw definitions/files without presence', async t => {
+test('public POST/PUT preserve personal artifacts and restart retains raw definitions, files and presence', async t => {
   const { home, app, send, detail } = fixture(t);
   await send('POST', { capabilities: [bundle(tool('public')), skill('companion')] });
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
@@ -100,7 +102,8 @@ test('public POST/PUT preserve personal artifacts and restart retains raw defini
   await app.close();
   const restarted = buildApp({ home, port: 27665, logLevel: 'silent' });
   t.after(() => restarted.close());
-  assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
+  // Presence survives restart inside the window; saved raw definitions are unchanged.
+  assert.deepEqual(((await restarted.inject('/rook/environments')).json() as { environment_id: string }[]).map(row => row.environment_id), [id]);
   assert.deepEqual((await restarted.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json(), before);
   assert.equal((await restarted.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id } })).statusCode, 204);
   assert.match(readFileSync(join(web[0].path, 'SKILL.md'), 'utf8'), /127\.0\.0\.1:27665/);
@@ -168,7 +171,7 @@ test('merged bundle limits roll back all supplied artifact changes and preserve 
 });
 
 test('generated tree failures retain last-good files and presence bookkeeping, persist raw data for retry', async t => {
-  const { home, app, send, detail } = fixture(t);
+  const { home, send, detail, listedCapabilities } = fixture(t);
   assert.equal((await send('POST', { capabilities: [bundle(tool('a'), tool('b'))] })).statusCode, 204);
   const web = (await detail()).capabilities[0];
   const oldSkill = readFileSync(join(web.path, 'SKILL.md'), 'utf8');
@@ -181,7 +184,7 @@ test('generated tree failures retain last-good files and presence bookkeeping, p
   assert.deepEqual(JSON.parse(db.prepare("SELECT content_json FROM artifacts WHERE type='webmcp'").get()!.content_json as string), bundle(tool('changed')));
   assert.equal(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), oldSkill);
   assert.deepEqual(readdirSync(outside), []);
-  assert.ok((await app.inject('/rook/environments')).json()[id]);
+  assert.ok(await listedCapabilities());
   rmSync(join(web.path, 'unsafe'));
   assert.equal((await send('PUT', {})).statusCode, 204);
   assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
@@ -226,24 +229,26 @@ test('failed generated-tree promotion restores the old complete tree and removes
   assert.equal((await send('PUT', {})).statusCode, 204);
 });
 
-test('failed inactive materialization and failed bookkeeping do not advertise new active presence', async t => {
+test('failed materialization and failed bookkeeping outside the window advertise no presence', async t => {
   const { send, detail, home, app } = fixture(t);
   await send('POST', { capabilities: [bundle(tool('a'))] });
   const web = (await detail()).capabilities[0];
   await app.close();
   const restarted = buildApp({ home, port: 17665, logLevel: 'silent' }); t.after(() => restarted.close());
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
+  // Leave the activity window behind: only a successful activation may restore presence.
+  db.prepare('UPDATE environments SET last_activated_at=NULL').run();
   const before = db.prepare('SELECT * FROM environments').get();
   const outside = mkdtempSync(join(tmpdir(), 'rook-webmcp-fail-')); t.after(() => rmSync(outside, { recursive: true, force: true }));
   symlinkSync(outside, join(web.path, 'unsafe'));
   const activate = () => restarted.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id, capabilities: [bundle(tool('b'))] } });
   assert.equal((await activate()).statusCode, 500);
-  assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
+  assert.deepEqual((await restarted.inject('/rook/environments')).json(), []);
   assert.deepEqual(db.prepare('SELECT * FROM environments').get(), before);
   rmSync(join(web.path, 'unsafe'));
   db.exec("CREATE TRIGGER fail_record BEFORE UPDATE ON environments BEGIN SELECT RAISE(ABORT, 'fail'); END");
   assert.equal((await activate()).statusCode, 500);
-  assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
+  assert.deepEqual((await restarted.inject('/rook/environments')).json(), []);
   assert.deepEqual(db.prepare('SELECT * FROM environments').get(), before);
   db.exec('DROP TRIGGER fail_record');
   assert.equal((await activate()).statusCode, 204);
@@ -265,7 +270,7 @@ test('WebMCP definitions and schema validation details never appear in service l
 });
 
 test('an empty webmcp bundle is not a capability: no chip source, no files, saved empties are hidden', async t => {
-  const { home, app, send, detail } = fixture(t);
+  const { home, app, send, detail, listed, listedCapabilities } = fixture(t);
   const headers = { host: '127.0.0.1:17665' };
   const sync = async (tools: object[]) => {
     const registered = await app.inject({ method: 'POST', url: '/rook/webmcp/register', headers, payload: { environment_id: id } });
@@ -277,12 +282,15 @@ test('an empty webmcp bundle is not a capability: no chip source, no files, save
   assert.ok(existsSync(path));
   await sync([]);
   assert.deepEqual((await detail()).capabilities, []);
-  assert.deepEqual((await app.inject('/rook/environments')).json()[id], []);
-  // Rows saved by older builds hold an empty bundle: they are hidden without migration.
+  assert.deepEqual(await listedCapabilities(), []);
+  // An environment whose only bundle is empty carries no artifacts for the list filter.
+  assert.deepEqual(await listed('?has_artifacts=true'), []);
+  // Rows saved without activation hold an empty bundle: they are hidden without migration.
   const emptyId = 'web:fixture.local/stale';
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
   db.prepare('INSERT INTO environments(environment_id) VALUES(?)').run(emptyId);
   db.prepare('INSERT INTO artifacts(environment_id,type,name,personal,content_json) VALUES(?,?,?,?,?)').run(emptyId, 'webmcp', 'webmcp', 0, JSON.stringify(bundle()));
   db.close();
-  assert.deepEqual((await app.inject('/rook/environments?inactive=true')).json()[emptyId], []);
+  assert.equal((await listed('?active_within_seconds=9007199254740')).some(row => row.environment_id === emptyId), false);
+  assert.deepEqual((await app.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(emptyId)}`)).json().capabilities, []);
 });

@@ -15,11 +15,13 @@ test('activate persists metadata through HTTP, business services and real SQLite
     assert.equal(response.statusCode, 204);
     const detail = await app.inject('/rook/environments/detail?environment_id=web%3Aexample.com');
     assert.equal(detail.statusCode, 200);
-    assert.deepEqual(detail.json(), { environment_id: 'web:example.com', capabilities: [], reminders: [], metadata: { title: 'Example' } });
+    const body = detail.json();
+    assert.equal(typeof body.last_activated_at, 'number');
+    assert.deepEqual({ ...body, last_activated_at: 0 }, { environment_id: 'web:example.com', last_activated_at: 0, capabilities: [], reminders: [], metadata: { title: 'Example' } });
     const db = new DatabaseSync(join(home, 'rook.sqlite'), { readOnly: true });
     assert.equal(db.prepare('SELECT count(*) AS n FROM environments').get()!.n, 1);
     assert.equal(db.prepare('SELECT content_json FROM artifacts WHERE type=? AND personal=0').get('metadata')!.content_json, '{"title":"Example"}');
-    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 4);
+    assert.equal(db.prepare('PRAGMA user_version').get()!.user_version, 5);
     db.close();
   } finally { await app.close(); removeTestHome(home); }
 });
@@ -33,13 +35,16 @@ function fixture(t: TestContext, options = {}) {
   t.after(async () => { await app.close(); removeTestHome(home); });
   const post = (payload: unknown, route = 'activate') => app.inject({ method: 'POST', url: `/rook/environments/${route}`, payload: payload as object });
   const get = (id = 'web:a/b') => app.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`);
-  return { home, app, post, get };
+  const list = async (query = '') => (await app.inject('/rook/environments' + query)).json() as Listed[];
+  return { home, app, post, get, list };
 }
+interface Listed { environment_id: string; last_activated_at: number; capabilities: { type: string; name: string; path: string; header?: string }[] }
+const ids = (rows: Listed[]) => rows.map(row => row.environment_id);
 const header = (name: string) => `name: ${name}\ndescription: Example\ncustom:\n  nested: [one, two]\n`;
 const skill = (name: string, extra: Record<string, string> = {}) => ({ type: 'skill', files: { 'SKILL.md': `---\n${header(name)}---\nInstructions`, ...extra } });
 
 test('upserts A after A+B retain B; empty/omitted values retain and metadata replaces', async t => {
-  const { post, get, app, home } = fixture(t);
+  const { post, get, list, home } = fixture(t);
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old', 'scripts/run.sh': 'touch NEVER_EXECUTED' }), skill('b'), { type: 'llms_txt', text: '# Site' }], reminders: 'Remember', metadata: { title: 'Before' } })).statusCode, 204);
   let detail = (await get()).json();
   assert.equal(detail.capabilities.length, 3);
@@ -48,8 +53,10 @@ test('upserts A after A+B retain B; empty/omitted values retain and metadata rep
   assert.equal(readFileSync(join(a.path, 'old.md'), 'utf8'), 'old');
   assert.equal(existsSync(join(home, 'NEVER_EXECUTED')), false);
   assert.deepEqual(detail.reminders, [{ name: 'AGENTS.md', personal: false, text: 'Remember', path: join(home, 'reminders', 'web%3Aa%2Fb', 'AGENTS.md') }]);
-  const listing = (await app.inject('/rook/environments')).json();
-  assert.deepEqual(listing['web:a/b'].find((c: any) => c.header?.includes('name: a\n')), { type: 'skill', name: 'a', path: a.path, header: header('a') });
+  const [listed] = await list();
+  assert.equal(listed!.environment_id, 'web:a/b');
+  assert.equal(typeof listed!.last_activated_at, 'number');
+  assert.deepEqual(listed!.capabilities.find(c => c.header?.includes('name: a\n')), { type: 'skill', name: 'a', path: a.path, header: header('a') });
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })] })).statusCode, 204);
   assert.equal(existsSync(join(a.path, 'old.md')), false);
   assert.equal(existsSync(join(a.path, 'scripts')), false);
@@ -65,31 +72,62 @@ test('upserts A after A+B retain B; empty/omitted values retain and metadata rep
   assert.equal(detail.reminders[0].text, 'Replaced');
 });
 
-test('all filters, expiry and restart keep saved data/files', async t => {
-  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 1000000 });
-  const { app, home, post, get } = fixture(t, { environmentActivationTtlSeconds: 1, environmentGcRunPeriodSeconds: 1 });
+test('the activity window lists recent activations newest first and filters by artifacts', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000000 });
+  const { home, post, get, list } = fixture(t, { environmentActivationTtlSeconds: 60 });
   assert.equal((await get('missing')).statusCode, 404);
   assert.equal((await post({ environment_id: 'missing' }, 'deactivate')).statusCode, 404);
   await post({ environment_id: 'web:a/b', capabilities: [skill('a')] });
-  t.mock.timers.tick(2000);
+  t.mock.timers.tick(1000);
   await post({ environment_id: 'empty' });
-  const path = (await get()).json().capabilities[0].path;
-  assert.equal((await post({ environment_id: 'web:a/b' }, 'deactivate')).statusCode, 404);
-  for (const [query, ids] of [ ['', ['empty']], ['?active=true&inactive=false', ['empty']], ['?active=false&inactive=true', ['web:a/b']], ['?active=true&inactive=true', ['empty', 'web:a/b']], ['?active=false&inactive=false', []] ] as const) {
-    assert.deepEqual(Object.keys((await app.inject('/rook/environments' + query)).json()).sort(), [...ids]);
-  }
-  assert.equal(existsSync(join(path, 'SKILL.md')), true);
-  assert.equal((await get()).statusCode, 200);
-  await app.close();
-  const restarted = buildApp({ home, logLevel: 'silent' });
-  t.after(() => restarted.close());
-  assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
-  assert.equal(Object.keys((await restarted.inject('/rook/environments?active=false&inactive=true')).json()).length, 2);
-  assert.equal((await restarted.inject('/rook/environments/detail?environment_id=web%3Aa%2Fb')).json().capabilities.length, 1);
-  assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+  // Most recently activated first, and an artifact-less visit is tracked like any other.
+  assert.deepEqual(ids(await list()), ['empty', 'web:a/b']);
+  const [newest, oldest] = await list();
+  assert.deepEqual(newest, { environment_id: 'empty', last_activated_at: 1001000, capabilities: [] });
+  assert.equal(oldest!.last_activated_at, 1000000);
+  assert.equal(oldest!.capabilities.length, 1);
+  // has_artifacts defaults to no filter; true keeps only environments carrying a capability.
+  assert.deepEqual(ids(await list('?has_artifacts=false')), ['empty', 'web:a/b']);
+  assert.deepEqual(ids(await list('?has_artifacts=true')), ['web:a/b']);
+  // The boundary is inclusive: elapsed equal to the window is still active.
+  assert.deepEqual(ids(await list('?active_within_seconds=1')), ['empty', 'web:a/b']);
+  t.mock.timers.tick(1);
+  assert.deepEqual(ids(await list('?active_within_seconds=1')), ['empty']);
+  // Past the default window nothing is listed, while saved detail and files remain.
+  t.mock.timers.tick(60000);
+  assert.deepEqual(await list(), []);
+  const detail = (await get()).json();
+  assert.equal(detail.last_activated_at, 1000000);
+  assert.equal(existsSync(join(detail.capabilities[0].path, 'SKILL.md')), true);
+  assert.deepEqual(ids(await list('?active_within_seconds=86400')), ['empty', 'web:a/b']);
+  // Rows created without activation (WebMCP definition sync) are not activity; detail still answers.
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
-  assert.equal(db.prepare('SELECT activation_session_count AS n FROM environments WHERE environment_id=?').get('web:a/b')!.n, 2);
+  db.prepare('INSERT INTO environments(environment_id) VALUES(?)').run('web:synced');
   db.close();
+  assert.deepEqual(ids(await list('?active_within_seconds=9007199254740')), ['empty', 'web:a/b']);
+  assert.deepEqual((await get('web:synced')).json(), { environment_id: 'web:synced', last_activated_at: null, capabilities: [], reminders: [], metadata: {} });
+});
+
+test('persisted activation times restore presence across restart until the window passes', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000000 });
+  const { app, home, post } = fixture(t, { environmentActivationTtlSeconds: 60 });
+  await post({ environment_id: 'web:a/b', capabilities: [skill('a')] });
+  await app.close();
+  const db = new DatabaseSync(join(home, 'rook.sqlite'));
+  t.after(() => db.close());
+  const sessions = () => db.prepare('SELECT activation_session_count AS n FROM environments WHERE environment_id=?').get('web:a/b')!.n;
+  const restarted = buildApp({ home, logLevel: 'silent', environmentActivationTtlSeconds: 60 });
+  assert.deepEqual(ids((await restarted.inject('/rook/environments')).json()), ['web:a/b']);
+  assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+  assert.equal(sessions(), 1);
+  t.mock.timers.tick(61000);
+  await restarted.close();
+  const later = buildApp({ home, logLevel: 'silent', environmentActivationTtlSeconds: 60 });
+  t.after(() => later.close());
+  assert.deepEqual((await later.inject('/rook/environments')).json(), []);
+  assert.equal((await later.inject('/rook/environments/detail?environment_id=web%3Aa%2Fb')).json().capabilities.length, 1);
+  assert.equal((await later.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+  assert.equal(sessions(), 2);
 });
 
 test('invalid payloads and paths are rejected before saving anything', async t => {
@@ -111,7 +149,14 @@ test('invalid payloads and paths are rejected before saving anything', async t =
     assert.equal(response.json().error.code, 'INVALID_INPUT');
   }
   assert.equal((await get('x')).statusCode, 404);
-  for (const url of ['/rook/environments?active=1', '/rook/environments?inactive=yes', '/rook/environments?active=true&active=false', '/rook/environments/detail', '/rook/environments?unknown=yes']) assert.equal((await app.inject(url)).statusCode, 400, url);
+  for (const url of ['/rook/environments?active=true', '/rook/environments?inactive=true', '/rook/environments?has_artifacts=1', '/rook/environments?has_artifacts=yes',
+    '/rook/environments?has_artifacts=true&has_artifacts=false', '/rook/environments?active_within_seconds=0', '/rook/environments?active_within_seconds=-1',
+    '/rook/environments?active_within_seconds=1.5', '/rook/environments?active_within_seconds=', '/rook/environments?active_within_seconds=secret',
+    '/rook/environments?active_within_seconds=9007199254741', '/rook/environments/detail', '/rook/environments?unknown=yes']) {
+    const response = await app.inject(url);
+    assert.equal(response.statusCode, 400, url);
+    assert.equal(response.json().error.code, 'INVALID_INPUT', url);
+  }
   assert.equal((await post({ environment_id: 'x', metadata: {} }, 'deactivate')).statusCode, 404);
 });
 
@@ -128,11 +173,11 @@ test('reversible IDs do not collide, including on case-insensitive filesystems',
   assert.equal(new Set(paths).size, ids.length);
 });
 
-test('materialization failure preserves SQLite for retry, keeps last-good active env, and rejects symlink escapes', async t => {
-  const { post, get, app, home } = fixture(t);
+test('materialization failure preserves SQLite for retry, keeps last-good presence, and rejects symlink escapes', async t => {
+  const { post, get, list, home } = fixture(t);
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
   t.after(() => db.close());
-  const bookkeeping = () => db.prepare('SELECT last_activation_requested_at, activation_session_count FROM environments').get();
+  const bookkeeping = () => db.prepare('SELECT last_activated_at, activation_session_count FROM environments').get();
   const outside = mkdtempSync(join(tmpdir(), 'rook-outside-'));
   t.after(() => rmSync(outside, { recursive: true, force: true }));
   const target = join(home, 'capabilities', 'web%3Aa%2Fb');
@@ -140,8 +185,8 @@ test('materialization failure preserves SQLite for retry, keeps last-good active
   const payload = { environment_id: 'web:a/b', capabilities: [skill('a')] };
   assert.equal((await post(payload)).statusCode, 500);
   assert.equal((await get()).statusCode, 200);
-  assert.deepEqual({ ...bookkeeping() }, { last_activation_requested_at: null, activation_session_count: 0 });
-  assert.deepEqual((await app.inject('/rook/environments')).json(), {});
+  assert.deepEqual({ ...bookkeeping() }, { last_activated_at: null, activation_session_count: 0 });
+  assert.deepEqual(await list(), []);
   assert.equal(existsSync(join(outside, 'a')), false);
   rmSync(target);
   assert.equal((await post({ environment_id: 'web:a/b' })).statusCode, 204);
@@ -151,7 +196,7 @@ test('materialization failure preserves SQLite for retry, keeps last-good active
   // Re-activation failure of an already-active env keeps last-good presence.
   assert.equal((await post(payload)).statusCode, 500);
   assert.deepEqual(bookkeeping(), beforeFailure);
-  assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['web:a/b']);
+  assert.deepEqual(ids(await list()), ['web:a/b']);
   assert.equal((await get()).statusCode, 200);
   rmSync(join(path, 'escape'));
   assert.equal((await post(payload)).statusCode, 204);
@@ -178,7 +223,7 @@ test('observer writes preserve and separately materialize seeded personal artifa
 import { chmodSync, readdirSync, statSync } from 'node:fs';
 
 test('materialized roots reject owner listings while API paths and lifecycle remain usable', async t => {
-  const { home, app, post, get } = fixture(t);
+  const { home, app, post, get, list } = fixture(t);
   const roots = ['capabilities', 'reminders'].map(name => join(home, name));
   const assertRoots = () => {
     for (const root of roots) {
@@ -190,8 +235,9 @@ test('materialized roots reject owner listings while API paths and lifecycle rem
   assertRoots();
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old' }), { type: 'llms_txt', text: 'Docs' }], reminders: 'Remember' })).statusCode, 204);
   const checkPaths = async () => {
-    const listing = (await app.inject('/rook/environments')).json()['web:a/b'];
-    for (const capability of listing) {
+    const [listed] = await list();
+    assert.equal(listed!.environment_id, 'web:a/b');
+    for (const capability of listed!.capabilities) {
       if (capability.type === 'skill') {
         assert.match(readFileSync(join(capability.path, 'SKILL.md'), 'utf8'), /name: a/);
         assert.equal(statSync(capability.path).mode & 0o777, 0o700);
@@ -203,7 +249,7 @@ test('materialized roots reject owner listings while API paths and lifecycle rem
   };
   await checkPaths();
   assert.equal((await post({ environment_id: 'web:a/b' }, 'deactivate')).statusCode, 404);
-  assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['web:a/b']);
+  assert.deepEqual(ids(await list()), ['web:a/b']);
   assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })], reminders: 'Updated' })).statusCode, 204);
   await checkPaths();
   const path = (await get()).json().capabilities.find((c: any) => c.type === 'skill').path;
@@ -215,7 +261,7 @@ test('materialized roots reject owner listings while API paths and lifecycle rem
   const restarted = buildApp({ home, logLevel: 'silent' });
   try {
     assertRoots();
-    assert.deepEqual((await restarted.inject('/rook/environments')).json(), {});
+    assert.deepEqual(ids((await restarted.inject('/rook/environments')).json()), ['web:a/b']);
     assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
     assert.equal(readFileSync(join(path, 'new.md'), 'utf8'), 'new');
   } finally { await restarted.close(); }
@@ -235,57 +281,36 @@ test('startup rejects symlinked materialization roots without chmodding their ta
   }
 });
 
-test('successful activation bookkeeping is atomic and follows actual membership', async t => {
-  const { home, post, app } = fixture(t);
+test('activation bookkeeping is atomic and starts a new session only outside the window', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000000 });
+  const { home, post, get, list, app } = fixture(t, { environmentActivationTtlSeconds: 60 });
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
   t.after(() => db.close());
-  await post({ environment_id: 'x' });
-  const row = () => db.prepare('SELECT last_activation_requested_at, activation_session_count FROM environments WHERE environment_id=?').get('x')!;
-  assert.equal(row().activation_session_count, 1);
-  assert.equal(typeof row().last_activation_requested_at, 'number');
-  db.prepare('UPDATE environments SET last_activation_requested_at=0').run();
+  const row = () => db.prepare('SELECT last_activated_at, activation_session_count FROM environments WHERE environment_id=?').get('x')!;
   await post({ environment_id: 'x' });
   assert.equal(row().activation_session_count, 1);
-  assert.ok(Number(row().last_activation_requested_at) > 0);
-  const before = row();
+  assert.equal(row().last_activated_at, 1000000);
+  // Elapsed equal to the window continues the session; strictly past it starts a new one.
+  t.mock.timers.tick(60000);
+  await post({ environment_id: 'x' });
+  assert.equal(row().activation_session_count, 1);
+  assert.equal(row().last_activated_at, 1060000);
+  t.mock.timers.tick(60001);
+  await post({ environment_id: 'x' });
+  assert.equal(row().activation_session_count, 2);
+  const before = { ...row() };
   db.exec("CREATE TRIGGER fail_activation BEFORE UPDATE ON environments BEGIN SELECT RAISE(ABORT, 'fail'); END");
   assert.equal((await post({ environment_id: 'x', reminders: 'saved' })).statusCode, 500);
-  assert.deepEqual(row(), before);
+  assert.deepEqual({ ...row() }, before);
+  // A failed bookkeeping write advertises no presence and leaves saved artifacts for retry.
   assert.equal((await post({ environment_id: 'new', reminders: 'retryable' })).statusCode, 500);
-  assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['x']);
-  assert.equal((await app.inject('/rook/environments/detail?environment_id=new')).json().reminders[0].text, 'retryable');
-  // A failed bookkeeping write on a brand-new ID must not advertise presence:
-  // the error propagates and the active set stays unchanged.
+  assert.deepEqual(ids(await list()), ['x']);
+  assert.equal((await get('new')).json().last_activated_at, null);
+  assert.equal((await get('new')).json().reminders[0].text, 'retryable');
   db.exec('DROP TRIGGER fail_activation');
-  db.exec("CREATE TRIGGER fail_record BEFORE UPDATE ON environments WHEN NEW.last_activation_requested_at IS NOT NULL BEGIN SELECT RAISE(ABORT, 'fail'); END");
-  assert.equal((await post({ environment_id: 'fresh', reminders: 'retryable' })).statusCode, 500);
-  assert.deepEqual(Object.keys((await app.inject('/rook/environments')).json()), ['x']);
-  db.exec('DROP TRIGGER fail_record');
-  assert.equal((await post({ environment_id: 'fresh' })).statusCode, 204);
-  assert.ok(Object.keys((await app.inject('/rook/environments')).json()).includes('fresh'));
-});
-
-test('periodic GC uses persisted times, strict TTL, preserves files and stops on close', async t => {
-  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 1000000 });
-  const { home, post, get, app } = fixture(t, { environmentActivationTtlSeconds: 2, environmentGcRunPeriodSeconds: 1 });
-  await post({ environment_id: 'web:a/b', reminders: 'retained' });
-  const db = new DatabaseSync(join(home, 'rook.sqlite'));
-  t.after(() => db.close());
-  const count = () => db.prepare('SELECT activation_session_count AS n FROM environments').get()!.n;
-  t.mock.timers.tick(2000);
-  assert.equal(Object.keys((await app.inject('/rook/environments')).json()).length, 1);
-  await post({ environment_id: 'web:a/b' });
-  assert.equal(count(), 1);
-  // Repository state, not a shadow timestamp map, determines expiry.
-  db.prepare('UPDATE environments SET last_activation_requested_at=0').run();
-  t.mock.timers.tick(1000);
-  assert.deepEqual((await app.inject('/rook/environments')).json(), {});
-  const reminder = (await get()).json().reminders[0];
-  assert.equal(readFileSync(reminder.path, 'utf8'), 'retained');
-  await post({ environment_id: 'web:a/b' });
-  assert.equal(count(), 2);
-  await app.close();
-  assert.doesNotThrow(() => t.mock.timers.tick(10000));
+  assert.equal((await post({ environment_id: 'new' })).statusCode, 204);
+  assert.deepEqual(ids(await list()), ['new', 'x']);
+  assert.equal((await app.inject('/rook/environments/detail?environment_id=x')).json().last_activated_at, row().last_activated_at);
 });
 
 test('deactivation route is absent', async t => {

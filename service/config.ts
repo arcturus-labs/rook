@@ -23,10 +23,8 @@ export function ensureSettings(home: string) {
 # LOG_LEVEL: info
 # Mac observer focused-app refresh seconds (no Chrome alarm floor).
 # OBSERVER_REACTIVATE_PERIOD_SECONDS: 60
-# Seconds since successful activation before eligibility for expiry; saved records/files remain.
-# ENVIRONMENT_ACTIVATION_TTL_SECONDS: 600
-# Seconds between active-set garbage collections; removal occurs only on a run.
-# ENVIRONMENT_GC_RUN_PERIOD_SECONDS: 60
+# Default activity window: an environment is active while its latest activation is no older than this.
+# ENVIRONMENT_ACTIVATION_TTL_SECONDS: 1800
 `, { flag: 'wx', mode: 0o600 });
   } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
 }
@@ -43,7 +41,7 @@ function resolvedSettings(env: NodeJS.ProcessEnv, root: string) {
       const parsed: unknown = parseYaml(readFileSync(settingsPath, 'utf8'));
       if (parsed !== null && (typeof parsed !== 'object' || Array.isArray(parsed))) throw new Error();
       settings = (parsed ?? {}) as Record<string, unknown>;
-      if (Object.keys(settings).some(key => !['ROOK_PORT', 'LOG_LEVEL', 'ENVIRONMENT_ACTIVATION_TTL_SECONDS', 'ENVIRONMENT_GC_RUN_PERIOD_SECONDS', 'OBSERVER_REACTIVATE_PERIOD_SECONDS'].includes(key))) throw new Error();
+      if (Object.keys(settings).some(key => !['ROOK_PORT', 'LOG_LEVEL', 'ENVIRONMENT_ACTIVATION_TTL_SECONDS', 'OBSERVER_REACTIVATE_PERIOD_SECONDS'].includes(key))) throw new Error();
     } catch { throw new Error('Invalid settings.yml'); }
   }
   return { home, fileEnv, settings };
@@ -68,9 +66,8 @@ function configuredValues(env: NodeJS.ProcessEnv, { home, fileEnv, settings }: R
   if (!['string', 'number'].includes(typeof rawPort) || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid ROOK_PORT');
   const logLevel = env.LOG_LEVEL ?? fileEnv.LOG_LEVEL ?? settings.LOG_LEVEL ?? 'info';
   if (typeof logLevel !== 'string' || !['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'].includes(logLevel)) throw new Error('Invalid LOG_LEVEL');
-  // Node timers overflow past 2^31-1 ms (~24.8 days): clamp documented range to
-  // whole seconds that fit, so an absurd TTL/GC period fails fast at startup
-  // instead of firing immediately at runtime.
+  // Keep documented timing settings inside the Node timer range (2^31-1 ms, ~24.8 days)
+  // so an absurd value fails fast at startup instead of behaving oddly at runtime.
   const maxSeconds = Math.floor(2147483647 / 1000);
   const seconds = (key: string, fallback: number) => {
     const raw = env[key] ?? fileEnv[key] ?? settings[key] ?? fallback;
@@ -78,8 +75,5 @@ function configuredValues(env: NodeJS.ProcessEnv, { home, fileEnv, settings }: R
     if (!['string', 'number'].includes(typeof raw) || !Number.isSafeInteger(value) || value <= 0 || value > maxSeconds) throw new Error(`Invalid ${key}`);
     return value;
   };
-  return { home, port, logLevel,
-    environmentActivationTtlSeconds: seconds('ENVIRONMENT_ACTIVATION_TTL_SECONDS', 600),
-    environmentGcRunPeriodSeconds: seconds('ENVIRONMENT_GC_RUN_PERIOD_SECONDS', 60),
-  };
+  return { home, port, logLevel, environmentActivationTtlSeconds: seconds('ENVIRONMENT_ACTIVATION_TTL_SECONDS', 1800) };
 }

@@ -26,8 +26,8 @@ may coexist with Chrome page presence. The existing web client shows both.
 Startup, focus changes and periodic refresh sample actual current focus only.
 Sleep, lock and inactive sessions suppress reporting; wake/unlock sample again.
 Failed reports are dropped, not replayed. Leaving/quitting an app or stopping the
-helper sends no deactivation; service TTL/GC owns expiry. No login startup or
-native UI is installed.
+helper sends no deactivation; the app simply falls outside the service's activity
+window. No login startup or native UI is installed.
 
 After presence, the helper reads the focused app's own bundle, read-only, and
 reports what its publisher shipped: `Contents/Resources/Agent/agents.md`
@@ -61,9 +61,15 @@ Incoming public content never overwrites personal content; the two stay separate
 
 Agents discover environments through the API and read materialized files:
 
-- `GET /rook/environments` lists active environments and their capabilities.
+- `GET /rook/environments` lists recently active environments and their
+  capabilities, most recently activated first. `active_within_seconds` overrides
+  the default window; `has_artifacts=true` narrows the list to environments that
+  have capabilities. By default nothing is filtered out.
 - `GET /rook/environments/detail?environment_id=...` returns any saved
-  environment's full capabilities, reminders, and metadata, active or inactive.
+  environment's full capabilities, reminders, and metadata, whether or not it is
+  currently active.
+- Capabilities never depend on presence: an environment's files stay readable and
+  its tools callable however long ago it was active.
 - **Materialization** means producing agent-readable filesystem files from saved
   artifacts under `ROOK_HOME/{capabilities|reminders}`. It does not change active
   presence.
@@ -71,13 +77,16 @@ Agents discover environments through the API and read materialized files:
 ## Lifecycle
 
 The observer's only lifecycle responsibility is activation: it reports the focused
-surface and its artifact-bearing ancestors. The service owns expiry through
-periodic garbage collection: environments not reported within
-`ENVIRONMENT_ACTIVATION_TTL_SECONDS` leave the in-memory active set while their
-saved details and materialized files remain available. Restart always starts with
-an empty active set. Leaving a page is not abandoning its concepts — conversation
-can continue from saved detail after expiry. There is no deactivation endpoint,
-no agent heartbeat, and detail reads never refresh presence.
+surface and its artifact-bearing ancestors. Being active is not stored state but a
+time window: an environment is active while its latest activation is no older than
+`ENVIRONMENT_ACTIVATION_TTL_SECONDS` (30 minutes by default). Nothing expires or is
+collected; environments outside the window simply stop being listed while their
+saved details and materialized files remain available. Because the window is read
+from the database, a restart keeps whatever is still recent. Every visited surface
+is tracked, including ones with no artifacts. Leaving a page is not abandoning its
+concepts — conversation can continue from saved detail, and capabilities stay
+usable. There is no deactivation endpoint, no agent heartbeat, and detail reads
+never refresh presence.
 
 Compaction guidance for agents (relevant IDs, task relevance, capability
 references, reminders, and known-ID recovery) lives in the shared persistent

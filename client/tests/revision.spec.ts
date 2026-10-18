@@ -77,6 +77,6 @@ test('revision routing: an encoded ID survives the new routes', async ({ page, r
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Environments');
   }
-  // Saved detail/files persist after restart empties presence; cleanup is a restart plus reseed.
+  // Presence survives restart inside the activity window; cleanup is a restart plus reseed.
   run('stop'); run(); seed();
 });

@@ -2,10 +2,10 @@
 
 Quick capture, not the official task system. Deferred ideas and requirements for the environment service; see [environment-service-1](../TASKS/KANBAN/environment-service-1.md) and [Environment service](../ARCHITECTURE/environment-service.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
 
-- Improve the list endpoint - make it more like search and also work with environments that are not active - maybe active isn't the right word and maybe we should never deactivate - just keep adding updates to the database and use that instead of in memory
+- Improve the list endpoint - make it more like search and also work with environments that are not active.
 - Environment display names: every environment ID needs one; source undecided. Working assumption: observer-supplied `display_name` on activate (page title for web, app name for Mac), server fallback to environment ID. Decide update semantics on reactivation and whether deactivate clears it. Coordinate with the client's list/detail presentation.
 - Saved capabilities/reminders/metadata integration, delivered with [artifact-service-1](../TASKS/KANBAN/artifact-service-1.md).
-- Retained inactive environments/history; define scope with persistence work. Working direction: durably persist only environments with attached artifacts; artifact-less activations stay transient.
+- Retention or pruning of environments with no artifacts, deferred deliberately: every visited surface is now a durable row, including artifact-less ones such as individual URLs. Revisit only if row growth becomes a real problem, together with collapsing `web:<URL>` identities to origins.
 - Multiple observer sources.
 - Additional capability types, including MCP server details and WebMCP: the emerging standard letting websites declare agent-callable skills/tools directly on the page. Evaluate representing WebMCP-exposed tools as a capability type alongside skills/llms.txt, and how the observer discovers and reports them.
 - State changes, search, and hook-facing updates.

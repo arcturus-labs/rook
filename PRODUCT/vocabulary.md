@@ -14,7 +14,7 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 **Environment hierarchy** — environments nest. A site, a project inside it, and a document inside that are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment; ancestor levels become environments only when they carry artifacts of their own.
 
-**Activation / expiry** — an environment activates when an observer reports it. Active environments are the set Rook currently considers present; the service expires stale presence while saved environments remain recoverable. There is no deactivation operation.
+**Activation / activity window** — an environment activates when an observer reports it. Active environments are those activated within the service's activity window, a query over the saved activation time rather than stored state; environments outside the window remain saved, readable and usable. There is no deactivation operation and nothing to expire.
 
 ## Artifacts
 
@@ -34,11 +34,11 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 **Observer** — discovers environments and their artifacts and reports them to Rook. Observers discover; they do not decide what the findings mean or what an agent may use. Reporting is best-effort: if Rook is not running, observations are dropped rather than queued.
 
-**Environment service** — maintains the active environments, combines incoming artifacts with saved ones, and makes permitted capabilities available to agents.
+**Environment service** — answers which environments are recently active, combines incoming artifacts with saved ones, and makes permitted capabilities available to agents.
 
 **Artifact service** — stores artifacts by environment, tracks versions of public content and the user's approval decisions, and supplies saved artifacts when an environment activates.
 
-**Rook client** — the browser views showing what Rook currently sees: active environments and their artifacts.
+**Rook client** — the browser views showing what Rook currently sees: recently active environments and their artifacts.
 
 ## Runtime
 

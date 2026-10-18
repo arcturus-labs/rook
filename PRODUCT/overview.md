@@ -40,7 +40,7 @@ digest means the published bytes are intact; it is not approval of what they say
 
 Reminders are notes carried along with an environment: to-dos, memories, standing
 instructions, anything attached as a text file. They persist with the saved
-environment and remain recoverable after active presence expires.
+environment and remain recoverable long after it was last active.
 
 See [vocabulary](vocabulary.md) for the shared terms used here and throughout
 `ARCHITECTURE/`.

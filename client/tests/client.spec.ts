@@ -5,6 +5,9 @@ const id = 'web:docs.example.test';
 const enc = encodeURIComponent(id);
 const envUrl = `/rook/client/environments/${enc}`;
 const run = (...args: string[]) => execFileSync(resolve('../scripts/run.sh'), args, { env: process.env, timeout: 90000 });
+// Presence is a window over persisted activation times, so restarting alone keeps rows.
+// Restarting with a one-second window leaves every environment behind without deleting data.
+const runWithShortWindow = () => execFileSync(resolve('../scripts/run.sh'), [], { env: { ...process.env, ENVIRONMENT_ACTIVATION_TTL_SECONDS: '1' }, timeout: 90000 });
 const seed = () => execFileSync(resolve('../scripts/seed.sh'), [], { env: process.env, timeout: 20000 });
 
 test('list, environment tables, every artifact page, safe accordions and direct links', async ({ page }) => {
@@ -52,8 +55,8 @@ test('list, environment tables, every artifact page, safe accordions and direct 
   await expect(page.getByRole('alert')).toContainText('Skill not found');
 });
 
-test('loading, empty, five-second poll, stable DOM, activation and restart expiry', async ({ page, request }) => {
-  await page.route('**/rook/environments?*', async route => { await new Promise(r => setTimeout(r, 500)); await route.continue(); });
+test('loading, empty, five-second poll, stable DOM, activation and window expiry', async ({ page, request }) => {
+  await page.route('**/rook/environments', async route => { await new Promise(r => setTimeout(r, 500)); await route.continue(); });
   await page.goto('/rook/client/');
   await expect(page.getByRole('status')).toHaveText('Loading environments…');
   const row = page.getByRole('link', { name: new RegExp(id.replace(/[.:/]/g, '.')) }).first();
@@ -65,14 +68,18 @@ test('loading, empty, five-second poll, stable DOM, activation and restart expir
   await expect(row).toBeFocused();
   await request.post('/rook/environments/activate', { data: { environment_id: 'web:poll-example' } });
   await expect(page.getByRole('link', { name: /web:poll-example/ })).toBeVisible({ timeout: 7000 });
-  // No deactivation endpoint: restart empties the active set (expiry contract).
+  // Restart keeps presence inside the window; only leaving the window empties the list.
   run('stop'); run();
+  await expect(page.getByRole('link', { name: /web:poll-example/ })).toBeVisible({ timeout: 7000 });
+  run('stop'); runWithShortWindow();
   await expect(page.getByRole('link', { name: /web:poll-example/ })).toHaveCount(0, { timeout: 7000 });
-  await expect(page.getByText('No active environments')).toBeVisible({ timeout: 7000 });
-  seed();
+  await expect(page.getByText('No recently active environments')).toBeVisible({ timeout: 7000 });
+  // Saved detail outlives the window: there is no deactivation endpoint and nothing is deleted.
+  expect((await request.get(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).ok()).toBeTruthy();
+  run('stop'); run(); seed();
 });
 
-test('real outage retains rows, logs once, recovers after restart with empty active set', async ({ page }) => {
+test('real outage retains rows, logs once, and recovers with presence intact after restart', async ({ page }) => {
   const diagnostics: string[] = [];
   page.on('console', message => { if (message.text().includes('rook.client')) diagnostics.push(message.text()); });
   await page.goto('/rook/client/');
@@ -85,7 +92,7 @@ test('real outage retains rows, logs once, recovers after restart with empty act
     expect(diagnostics.filter(line => line.includes('failure'))).toHaveLength(1);
     run();
     await expect(page.getByRole('alert')).toHaveCount(0, { timeout: 7000 });
-    await expect(page.getByText('No active environments')).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(id.replace(/[.:/]/g, '.')) }).first()).toBeVisible();
     expect(diagnostics.filter(line => line.includes('recovery'))).toHaveLength(1);
   } finally { run(); seed(); }
 });
@@ -103,7 +110,7 @@ test('HTTP diagnostics correlate by request ID and never include payloads or sen
 
 test('slow polling never overlaps and leaving the list cancels further polls', async ({ page }) => {
   let calls = 0;
-  await page.route('**/rook/environments?*', async route => {
+  await page.route('**/rook/environments', async route => {
     calls++;
     await new Promise(r => setTimeout(r, 6500));
     await route.continue().catch(() => {});
@@ -121,7 +128,7 @@ test('initial connection failure recovers; rendering failures are friendly and p
   const diagnostics: string[] = [];
   page.on('console', message => diagnostics.push(message.text()));
   let fail = true;
-  await page.route('**/rook/environments?*', route => fail ? route.abort('failed') : route.continue());
+  await page.route('**/rook/environments', route => fail ? route.abort('failed') : route.continue());
   await page.goto('/rook/client/');
   await expect(page.getByRole('alert')).toContainText('Cannot connect');
   await expect(page.getByRole('status')).toHaveCount(0);
@@ -150,6 +157,6 @@ test('encoded environment IDs stay distinct through navigation and direct links'
       await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('.here')).toHaveText(id);
     }
   }
-  // Saved detail/files persist after restart empties presence; cleanup is a restart plus reseed.
+  // Presence survives restart inside the activity window; cleanup is a restart plus reseed.
   run('stop'); run(); seed();
 });

@@ -20,7 +20,7 @@ export class SavedArtifacts {
     }
   }
   get(id: string) { return this.repository.get(id); }
-  recordActivation(id: string, requestedAt: number, newSession: boolean) { this.repository.recordActivation(id, requestedAt, newSession); }
-  lastActivation(id: string) { return this.repository.lastActivation(id); }
-  ids() { return this.repository.ids(); }
+  recordActivation(id: string, activatedAt: number, sessionWindowMs: number) { return this.repository.recordActivation(id, activatedAt, sessionWindowMs); }
+  lastActivatedAt(id: string) { return this.repository.lastActivatedAt(id); }
+  activeSince(threshold: number) { return this.repository.activeSince(threshold); }
 }

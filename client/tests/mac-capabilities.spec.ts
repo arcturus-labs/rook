@@ -19,10 +19,10 @@ const capabilities = [
   { type: 'applescript', name: 'applescript', path: '/tmp/fixture/applescript', application_name: 'Editor', sources: [{ ...source, contents: sdefXml }] },
 ];
 const detail = { environment_id: id, capabilities, reminders: [], metadata: {} };
-const list = { [id]: capabilities.map(({ type, name, path }) => ({ type, name, path, ...(type === 'applescript' ? { header: 'name: applescript\ndescription: "Generated <b>index</b>"\n' } : {}) })) };
+const list = [{ environment_id: id, last_activated_at: 1760000000000, capabilities: capabilities.map(({ type, name, path }) => ({ type, name, path, ...(type === 'applescript' ? { header: 'name: applescript\ndescription: "Generated <b>index</b>"\n' } : {}) })) }];
 
 test('fixture native API: distinct chips, no list skill row, faithful guidance and raw .sdef contents', async ({ page }) => {
-  await page.route('**/rook/environments?*', route => route.fulfill({ json: list }));
+  await page.route('**/rook/environments', route => route.fulfill({ json: list }));
   await page.route('**/rook/environments/detail?*', route => route.fulfill({ json: detail }));
   await page.goto('/rook/client/');
   await expect(page.getByText('agents.md · 1')).toBeVisible();
@@ -79,7 +79,7 @@ test('fixture native list retains rows through outage, recovers, and preserves e
   let empty = false;
   const diagnostics: string[] = [];
   page.on('console', message => { if (message.text().includes('rook.client')) diagnostics.push(message.text()); });
-  await page.route('**/rook/environments?*', route => failed ? route.fulfill({ status: 503, body: 'PRIVATE_CONTENT' }) : route.fulfill({ json: empty ? { 'mac:empty': [] } : list }));
+  await page.route('**/rook/environments', route => failed ? route.fulfill({ status: 503, body: 'PRIVATE_CONTENT' }) : route.fulfill({ json: empty ? [{ environment_id: 'mac:empty', last_activated_at: 1760000000000, capabilities: [] }] : list }));
   await page.goto('/rook/client/');
   await expect(page.getByText('applescript · 1')).toBeVisible();
   failed = true;
@@ -105,7 +105,7 @@ test('real service contract accepts fixture publisher/native facts and client re
   } });
   expect(response.status()).toBe(204);
   const listResponse = await request.get('/rook/environments');
-  const entries = (await listResponse.json())[id];
+  const entries = (await listResponse.json()).find((entry: { environment_id: string }) => entry.environment_id === id).capabilities;
   expect(entries.find((entry: { type: string }) => entry.type === 'applescript').header).toContain('name: applescript');
   const detailResponse = await request.get(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`);
   const raw = (await detailResponse.json()).capabilities.find((entry: { type: string }) => entry.type === 'applescript');
