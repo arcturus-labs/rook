@@ -4,11 +4,20 @@ You are an agent helping a person set up Rook on their Mac. Read this whole file
 
 Rook is a local system that makes the person's own agent aware of the websites and apps they are using and able to use what those places offer. See the [README](../README.md) for the idea. This file is only the setup.
 
-Set `REPO` to the absolute path of this checkout (the folder that contains `scripts/` and `docs/`) and use it everywhere below:
+## Step 0: Make sure the code is on this machine
 
-```sh
-REPO=/absolute/path/to/rook
-```
+Rook runs from a local copy of its repository, and everything below (the server, the helper, the extension, the plugins, the login items) points at that copy. Do not assume it exists. `REPO` means the absolute path of the folder that contains `scripts/` and `docs/`; use it everywhere below.
+
+- **If you are reading this file from inside a checkout** (the person pointed you at `docs/rook-setup.md` in a folder on this machine), set `REPO` to that folder and confirm: `test -f "$REPO/scripts/run.sh" && echo ok`.
+- **Otherwise the code is not here yet** (for example you were given this file from the web, or the person has never downloaded Rook). Tell them so, and ask where to keep it. Suggest a stable place such as `~/rook` or their usual projects folder. Explain that it has to stay there: the plugins and login items point at that exact path, and moving it later breaks them. Then clone it (you need `git`; `xcode-select --install` provides it if it is missing):
+
+  ```sh
+  REPO=/absolute/path/to/rook          # where the person chose
+  git clone https://github.com/arcturus-labs/rook.git "$REPO"
+  ```
+
+  This needs no account. If the clone is refused (a private fork, or the person prefers SSH), use `git clone git@github.com:arcturus-labs/rook.git "$REPO"` or `gh repo clone arcturus-labs/rook "$REPO"` with their agreement. Afterward, continue from `$REPO/docs/rook-setup.md`, which matches the code you just downloaded.
+- To update later: `git -C "$REPO" pull`, then rebuild and reload what changed (each section below says how; a restarted server picks up new code).
 
 ## Step 1: Understand the pieces
 
@@ -52,6 +61,7 @@ Offer to proceed with the recommended setup and ask whether they want any change
 Run these and report what is missing. Fix what you can with the person's agreement.
 
 ```sh
+git --version
 node -v                                   # must be v24 or newer
 npm -v
 swift --version && xcode-select -p       # needed to build the Mac helper (Xcode command line tools)
