@@ -12,3 +12,8 @@ Quick capture, not the official task system. Drop rough ideas here without inter
 - Figure out how to use headless mac VM or something to take photos so that the agent isn't always interrupting me - search online rather than reinventing
 - Figure out a better template for converting MCP servers (including WebMCP) into skills
 - Add QA skill that sends QA to other machine or to GitHub action (probably needs lots of secrets)
+- WebMCP depends upon tools being dynamically registered (and deregistered?) and the capabilities associated with a site need to account for this
+  - Read this https://github.com/webmachinelearning/webmcp
+  - Is there a hook or something to notify us when a change has happened?
+  - How do we dynamically modify that skill. The rest of the service assumes capabilities are not dynamic
+- See if https://ai-catalog.io/#get-started this is another good standard to investigate for agent resource discovery ARD.
