@@ -10,7 +10,7 @@ Today every product ships its own assistant. You didn't choose it, you can't see
 
 B.Y.O.A. inverts that. The agent with your notes, your email and your project context comes with you, and each environment lets it in on your terms:
 
-- **Your agent, your prompts.** An environment never writes messages into your agent. A third party writing "user" messages is a prompt injection waiting to happen. Instead, your agent reaches in through narrow, structured, tool-shaped requests, so the third party sees only what crosses those requests.
+- **Your agent, your context.** Your personal AI assistant already knows your personal wiki of notes, is connected to your projects, and has the context of the project you're working on right now. An agent embedded in a web page has none of that. With B.Y.O.A., that context stays with the agent you brought, and the environment never writes messages into it (a third party writing "user" messages is a prompt injection waiting to happen). Your agent reaches in through narrow, structured, tool-shaped requests, so the third party sees only what crosses those requests.
 - **Aimed at what you're looking at.** The agent can ask about, and act on, the page or app on your screen right now, not a canned, static integration.
 
 ## Participatory user experience
