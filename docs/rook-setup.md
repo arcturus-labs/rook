@@ -151,10 +151,11 @@ You cannot do this reliably from the shell: Chrome only loads unpacked extension
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the folder printed above. In the file dialog, press `Cmd+Shift+G` and paste the path. Make sure it is the folder that directly contains `manifest.json`.
 5. Confirm "Rook" appears and is enabled. Chrome may show a notice about developer-mode extensions when it starts: they should dismiss it, not disable Rook.
-6. Open the extension's **Details → Extension options** and confirm **Rook service port** is `7665` (change it only if they use another port).
-7. Under **Details → Site access**, choose **On all sites**. Rook needs this to look for capability files; Chrome's per-site controls still apply.
-8. Enable WebMCP for testing: open `chrome://flags/#enable-webmcp-testing`, set **WebMCP for testing** to **Enabled**, then **Relaunch** Chrome. This is needed for the demo in Step 9.
-9. Check it: ask them to open any website, then run `curl -s http://127.0.0.1:7665/rook/environments | grep -o '"environment_id":"web:[^"]*"'`. The site should be listed. Clicking Rook's toolbar icon also opens a side panel showing the same list.
+6. **Pin it to the toolbar** so it is one click away. Click the puzzle-piece **Extensions** button at the right end of Chrome's toolbar, then click the **pin** icon next to Rook. Its icon now stays in the toolbar. Clicking it opens a side panel beside the page showing which environments Rook currently sees, which is also the easiest way for the person to check that Rook is working.
+7. Open the extension's **Details → Extension options** and confirm **Rook service port** is `7665` (change it only if they use another port).
+8. Under **Details → Site access**, choose **On all sites**. Rook needs this to look for capability files; Chrome's per-site controls still apply.
+9. Enable WebMCP for testing: open `chrome://flags/#enable-webmcp-testing`, set **WebMCP for testing** to **Enabled**, then **Relaunch** Chrome. This is needed for the demo in Step 9.
+10. Check it: ask them to open any website, then run `curl -s http://127.0.0.1:7665/rook/environments | grep -o '"environment_id":"web:[^"]*"'`. The site should be listed. The pinned Rook icon's side panel shows the same list.
 
 After any later change to the extension's source, rebuild and click **Reload** on its card, then reload open tabs.
 
@@ -191,7 +192,7 @@ scripts/check-chrome-webmcp.sh --live     # does a live call through the page wo
 
 Common causes: the server is not running; the extension is not loaded or not allowed on all sites; the WebMCP flag is not enabled and Chrome was not relaunched; the Chrome "Access other apps and services on this device" permission was not allowed for the page; the pizza tab is a duplicate or sleeping tab (keep one tab open and awake, then refresh); or the agent was not started fresh with the plugin. [observers/chrome/SETUP.md](../observers/chrome/SETUP.md) has the full diagnostic list.
 
-When it works, remind them: the same setup also covers any Mac app they focus (try Finder or Notes) and any website that publishes agent skills, `llms.txt`, or WebMCP tools. The browser view at `http://127.0.0.1:7665/rook/client/` shows what Rook currently sees.
+When it works, remind them: the same setup also covers any Mac app they focus (try Finder or Notes) and any website that publishes agent skills, `llms.txt`, or WebMCP tools. The pinned Rook icon in Chrome's toolbar, and the browser view at `http://127.0.0.1:7665/rook/client/`, show what Rook currently sees.
 
 ## Reference
 
