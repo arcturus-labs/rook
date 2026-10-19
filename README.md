@@ -1,45 +1,51 @@
 # Rook
 
-Local environment service and read-only environment explorer. Node >=24 required.
+**Bring your own agent into every environment.**
 
-```sh
-scripts/run.sh
-open http://127.0.0.1:7665/rook/client/
-scripts/run.sh stop
-```
+Rook makes the agent you already use (Claude Code, Codex, Pi, or whatever you prefer) aware of where you are and capable of what you're doing there. Open a website or switch to a Mac app, and your agent can see it, use what it offers, and work on it alongside you.
 
-This uses the defaults: `~/.rook` and port `7665`. Tests and demos should use an isolated home and a nonproduction port instead.
+## B.Y.O.A. (Bring Your Own Agent)
 
-## Database upgrades
+Today every product ships its own assistant. You didn't choose it, you can't see its tools or instructions, it knows nothing about the rest of your work, and helping it means pasting your context into someone else's chat box.
 
-The service uses SQLite schema v3. Existing v2 databases upgrade transactionally to add raw WebMCP bundles, preserving all saved artifacts, personal content and lifecycle bookkeeping; do not reset v2 data. Failed upgrades roll back. Schema v1 and unknown versions remain unsupported; startup never deletes database files. See [storage compatibility](ARCHITECTURE/environment-service.md#behavior) before changing an existing home.
+B.Y.O.A. inverts that. The agent with your notes, your email and your project context comes with you, and each environment lets it in on your terms:
 
-WebMCP bundle ingestion, generated skills and POST/PUT updates are implemented in the backend. Browser discovery, tool invocation and client WebMCP views remain future work.
+- **Your agent, your prompts.** An environment never writes messages into your agent. A third party writing "user" messages is a prompt injection waiting to happen. Instead, your agent reaches in through narrow, structured, tool-shaped requests, so the third party sees only what crosses those requests.
+- **Aimed at what you're looking at.** The agent can ask about, and act on, the page or app on your screen right now, not a canned, static integration.
 
-## Chrome observer
+## Participatory user experience
 
-The Chrome extension reports the websites you visit to the service, along with any `llms.txt` capabilities it finds. Build it, then load it unpacked:
+Working with an agent should feel like pair programming, not tossing a task over a wall. Rook is built for a **participatory user experience**: you can see what the agent is doing and what it knows, you can show it what to do on the same surface you're both looking at, and the agent stays aware of what you're doing. You and your agent work *together*, with visibility in both directions.
 
-```sh
-cd observers/chrome
-npm ci
-npm run build
-```
+## Environments
 
-1. Open `chrome://extensions` and turn on **Developer mode** (top right).
-2. Choose **Load unpacked** and select the `observers/chrome/` directory — the one containing `manifest.json`.
-3. Open **Details → Extension options** and set **Rook service port** to match the service you are running. The default, `7665`, matches the production default above; a demo on another port needs that port here instead.
-4. Start the service if it is not already running, then browse. Visited pages appear at <http://127.0.0.1:7665/rook/client/>.
+An **environment** is any surface you're actually working in. Rook focuses on **websites** and **native Mac applications** today. The idea is broader: mobile applications, physical locations and real-life events are environments too. Environments nest (a site, a project inside it, a document inside that), and each is named by what it is, such as `web:example.com/docs` or `mac:com.apple.finder`.
 
-After changing extension source, run `npm run build` again and click **Reload** on the extension card; an already-open tab needs a reload before it is observed.
+Two ideas make an environment useful to an agent:
 
-The extension requests access to all sites, because an `llms.txt` can live at any origin and any path depth. Chrome's own per-site **This can read and change site data** control governs where it looks, and denied sites are skipped silently. It reads no page text or selections.
+- **Environment-aware.** An agent can go to any environment, understand its state, and be aware as it changes. Today Rook tells your agent which environments you've recently been in and what's attached to each. Live state-change updates are the next piece.
+- **Environment-capable.** An agent can step into any environment and instantly gain the capabilities associated with it, so it can help you navigate it. Today that means a site's published agent skills and `llms.txt`, the WebMCP tools a page exposes, a Mac app's own guidance and scripting dictionaries, and your own reminders attached to the place.
 
-See the [Chrome observer README](observers/chrome/README.md) for options, diagnostics, the local test fixture, and the full behavior description.
+## How it works
 
-[Scripts](scripts/README.md) · [Product](PRODUCT/README.md) · [Architecture](ARCHITECTURE/README.md)
+Three pieces, all local to your machine:
 
-Checks: `cd service && npm ci && npm test && npm run typecheck && npm run build`;
-`cd client && npm ci && npm run typecheck && npm run build`.
-Browser QA: `cd client && npx playwright install chromium`, then root `scripts/qa.sh`.
-Use isolated homes and nonproduction ports for all tests/demos. Production defaults are `~/.rook`, port `7665`.
+1. **Observers** notice where you are: a Chrome extension for websites and a Mac helper for native apps. They report the environment and look for capabilities.
+2. **The Rook server** keeps what the observers find and makes it available to agents.
+3. **An agent plugin** tells your agent that Rook exists: go ask which environments I'm in and what they can do.
+
+That's all there is. In [this short demo](https://www.youtube.com/shorts/tzJv7qJYC_4), an agent the user already works with makes a pizza on a page the user has open, using the tools that page publishes through WebMCP. The talk behind the idea is [B.Y.O.A. – Bring Your Own Agent](https://www.youtube.com/watch?v=4ISj9sxKDAQ).
+
+## Where it's going
+
+In the future your agent will be a personal AI assistant that's ever present with you: in every website, every application, every place. Rook is about making that as useful as it can be, by giving that one agent your knowledge and your context, and the capabilities of whatever you are standing in front of.
+
+## Setup
+
+Point your agent at [`docs/rook-setup.md`](docs/rook-setup.md). It's written for an agent: it explains the pieces, asks you the few decisions that matter, installs what you choose, and walks you through a demo to prove it works.
+
+> Read `docs/rook-setup.md` in this repository and set up Rook for me.
+
+## Learn more
+
+[Product](PRODUCT/README.md) · [Architecture](ARCHITECTURE/README.md) · [Scripts](scripts/README.md)
