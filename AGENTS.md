@@ -10,6 +10,7 @@ Project-specific instructions for all agents working in this repository. Keep th
 ## Structure and architecture
 
 - `PRODUCT/` and `ARCHITECTURE/` are authoritative, durable documentation of existing and planned behavior/architecture. Keep them terse and direct: no draft disclaimers, MVP framing, or planning questionnaires. Label future behavior without implying it is already implemented. Do not link from them into `TASKS/`; task artifacts are temporary. Tasks may link to product and architecture docs.
+- `docs/rook-setup.md` is the agent-readable setup guide and is part of the product. When a change affects how Rook is installed, started, configured or verified (see [PRODUCT/README.md](PRODUCT/README.md#setup-guide) for the triggers), update it in the same change and check it by following its steps.
 
 ## Task system and harness
 
