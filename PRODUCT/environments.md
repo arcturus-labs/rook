@@ -1,8 +1,15 @@
 # Environments
 
-An environment is a surface the user is actually working in: a website, a native
-application, and eventually a location or event in the real world. Chrome and Mac
-observers are implemented; locations and events remain future behavior.
+An environment is a context the user is actually working in or interacting with:
+a website, a native or mobile application, a physical location, a real-life event,
+or a physical object. Objects such as a consumer EEG headset, 3D printer, espresso
+machine, or car can be environments in their own right, with their own state,
+instructions, and capabilities. The object is the context, not merely its companion
+app: an agent might read a printer's loaded filament and job status or help adjust
+an espresso machine's settings through the interfaces it exposes.
+
+Chrome and Mac observers are implemented; physical objects, locations, events,
+and mobile-app observation remain future behavior.
 
 ## Hierarchy
 

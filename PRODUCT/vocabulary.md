@@ -4,7 +4,7 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 ## Environments
 
-**Environment** — a surface the user is actually working in: a web application (website or page), native application, mobile application, physical location, or real-life event, etc. Environments are what Rook observes, remembers, and makes available to agents.
+**Environment** — a context the user is actually working in or interacting with: a web application (website or page), native application, mobile application, physical location, real-life event, or physical object (such as a consumer EEG headset, 3D printer, or espresso machine). Environments are what Rook observes, remembers, and makes available to agents.
 
 **Environment-aware** — the harness knows when the user enters an environment; state-change awareness is coming soon.
 

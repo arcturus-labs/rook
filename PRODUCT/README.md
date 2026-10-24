@@ -14,7 +14,7 @@ See [overview](overview.md) for what Rook is. See the [setup guide](../docs/rook
 
 ## How observation works
 
-Observers watch the surfaces a user actually works in and report which environments are present. The same model applies to every observer, whatever the platform.
+Observers watch the contexts a user actually works in or interacts with and report which environments are present. Environments include applications and websites, and can also be physical locations, events, or objects such as a consumer EEG headset, 3D printer, or espresso machine. An object can expose its own state, instructions, and capabilities. Chrome and Mac observers are implemented; physical-object, location, and event observation remain future directions. The same model applies to every observer, whatever the platform.
 
 - **Identity is independent of the observer.** An environment is named by what it is, not by what noticed it. Two observers seeing the same thing report the same identity and the same metadata.
 - **Environments are hierarchical.** A web address, a project inside a workspace, and a document inside that project are distinct environments, and artifacts can hang off any level independently. The surface the user is on always becomes an environment, even when nothing is attached to it and whatever kind of document it is. Ancestor levels become environments only when they carry artifacts of their own.
