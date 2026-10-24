@@ -17,3 +17,5 @@ Quick capture, not the official task system. Drop rough ideas here without inter
   - Is there a hook or something to notify us when a change has happened?
   - How do we dynamically modify that skill. The rest of the service assumes capabilities are not dynamic
 - See if https://ai-catalog.io/#get-started this is another good standard to investigate for agent resource discovery ARD.
+- Add indicator on the chrome plugin describing how many recent environments have capabilities attached
+- WebMCP has annotations that describe how dangerous a tool is to run (`readonly`, `consequential`, etc.), the harness needs to notice these and do things like asking for user permissions.

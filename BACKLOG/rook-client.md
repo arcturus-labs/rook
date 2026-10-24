@@ -8,3 +8,4 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 - Show all capabilities, including those not approved for agent use, with their approval status.
 - Present [environment offers](environment-service.md#environment-offers): capabilities and reminders, temporary/permanent acceptance or rejection, and changed items needing renewed approval.
 - Richer capability inspection and approval/rejection workflows; use artifact-service-backed decisions.
+- Look at WebMCP inspector for a nice interface to understand the tools involved
