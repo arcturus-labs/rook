@@ -1,10 +1,6 @@
 # Task execution: Pi plugin — 1
 
-Official task: [pi-plugin-1](../../KANBAN/pi-plugin-1.md)
-Planning: [brainstorm.md](brainstorm.md), final approval section (2026-10-10) supersedes earlier draft decisions.
-Worker: one async `worker`; run identity and exact base recorded in the task card after launch.
-Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin-1`
-Branch: `pi-plugin-1`; base: committed main at provisioning (recorded in dispatch receipt).
+Official task: [pi-plugin-1](../../KANBAN/pi-plugin-1.md) Planning: [brainstorm.md](brainstorm.md), final approval section (2026-10-10) supersedes earlier draft decisions. Worker: one async `worker`; run identity and exact base recorded in the task card after launch. Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin-1` Branch: `pi-plugin-1`; base: committed main at provisioning (recorded in dispatch receipt).
 
 Track actual progress with checkboxes and short evidence notes. Work only in the assigned worktree; parent owns main-checkout bookkeeping and integration. No nested delegation, push, or global settings/skill edits. Report meaningful checkpoints and blockers to the parent. Do not claim unrun QA passed.
 

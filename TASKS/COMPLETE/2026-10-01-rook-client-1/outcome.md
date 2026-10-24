@@ -1,7 +1,6 @@
 # Outcome: Rook client — 1
 
-Branch: `rook-client-1`, merged into main locally (merge commit recorded below; not pushed).
-User approval: granted twice — first pass, then the revised UI (second gate). Both gates recorded in `todos.md`.
+Branch: `rook-client-1`, merged into main locally (merge commit recorded below; not pushed). User approval: granted twice — first pass, then the revised UI (second gate). Both gates recorded in `todos.md`.
 
 ## What was built
 

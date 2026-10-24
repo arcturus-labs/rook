@@ -1,11 +1,6 @@
 # Task execution: Discover WebMCP tools before injecting the connection script
 
-Official task: [webmcp-discovery-before-injection.md](webmcp-discovery-before-injection.md)
-Completed artifacts: `TASKS/COMPLETE/2026-10-14-webmcp-discovery-before-injection/`
-Worker/session: `/root/webmcp_discovery_gate` (Codex collaboration)
-Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-discovery-before-injection`
-Branch: `webmcp-discovery-before-injection`
-Base commit: `243aa035fe54392f9855e1cc2fc48e83087b69c7`
+Official task: [webmcp-discovery-before-injection.md](webmcp-discovery-before-injection.md) Completed artifacts: `TASKS/COMPLETE/2026-10-14-webmcp-discovery-before-injection/` Worker/session: `/root/webmcp_discovery_gate` (Codex collaboration) Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-discovery-before-injection` Branch: `webmcp-discovery-before-injection` Base commit: `243aa035fe54392f9855e1cc2fc48e83087b69c7`
 
 The user approved the scope and explicitly waived further brainstorming. This is the default execution checklist. Do not delegate further.
 

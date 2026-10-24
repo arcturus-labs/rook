@@ -1,9 +1,6 @@
 # Brainstorm: Mac application guidance, skills, and scripting dictionaries
 
-Official task: [mac-capabilities](mac-capabilities.md)
-Planning directory: `TASKS/COMPLETE/2026-10-16-mac-capabilities/`
-Execution plan: [todos.md](./todos.md)
-Status: planning complete; serial implementation authorized after awareness
+Official task: [mac-capabilities](mac-capabilities.md) Planning directory: `TASKS/COMPLETE/2026-10-16-mac-capabilities/` Execution plan: [todos.md](./todos.md) Status: planning complete; serial implementation authorized after awareness
 
 ## Initial user details and shared foundation
 

@@ -1,9 +1,6 @@
 # Task execution: OMP and OpenCode Rook plugins
 
-Official task: TASKS/KANBAN/omp-opencode-plugins-1.md
-Planning directory: TASKS/WIP/2026-10-14-omp-opencode-plugins-1/
-Worktree/branch: .worktrees/omp-opencode-plugins-1 / omp-opencode-plugins-1 (parent provisions after Claude cleanup)
-Worker/base: official card at dispatch.
+Official task: TASKS/KANBAN/omp-opencode-plugins-1.md Planning directory: TASKS/WIP/2026-10-14-omp-opencode-plugins-1/ Worktree/branch: .worktrees/omp-opencode-plugins-1 / omp-opencode-plugins-1 (parent provisions after Claude cleanup) Worker/base: official card at dispatch.
 
 ## Checklist
 

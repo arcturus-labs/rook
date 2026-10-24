@@ -1,8 +1,6 @@
 # Brainstorm: phantom WebMCP capabilities
 
-Official task: TASKS/KANBAN/webmcp-phantom-capabilities.md
-Execution: [todos.md](./todos.md)
-Status: ready; operator explicitly waived Q&A and asked for a simple todo list.
+Official task: TASKS/KANBAN/webmcp-phantom-capabilities.md Execution: [todos.md](./todos.md) Status: ready; operator explicitly waived Q&A and asked for a simple todo list.
 
 ## Report (operator)
 

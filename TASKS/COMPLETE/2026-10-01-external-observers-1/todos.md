@@ -1,11 +1,6 @@
 # Task execution: External observers — 1 (Chrome)
 
-Official task: [external-observers-1](external-observers-1.md)
-Planning directory: `TASKS/WIP/2026-10-01-external-observers-1/`
-Worker/session: <assigned identity>
-Worktree: `<repo>/.worktrees/external-observers-1` (provisioned by orchestrator)
-Branch: `external-observers-1`
-Base commit: <committed main SHA>
+Official task: [external-observers-1](external-observers-1.md) Planning directory: `TASKS/WIP/2026-10-01-external-observers-1/` Worker/session: <assigned identity> Worktree: `<repo>/.worktrees/external-observers-1` (provisioned by orchestrator) Branch: `external-observers-1` Base commit: <committed main SHA>
 
 Worker: track progress directly in the checklist. Check off completed items and append a short update after ` ~ `. Rationale lives in [brainstorm.md](brainstorm.md); do not reopen settled decisions. Escalate only when a requirement has obviously been omitted.
 

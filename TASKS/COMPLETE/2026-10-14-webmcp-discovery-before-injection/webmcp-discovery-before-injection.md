@@ -79,11 +79,7 @@ No substantial product questions identified. The discovery probe and refresh str
 
 ## Dispatch
 
-Worker: `/root/webmcp_discovery_gate` (Codex collaboration)
-Worktree: `.worktrees/webmcp-discovery-before-injection`
-Branch: `webmcp-discovery-before-injection`
-Base: `243aa035fe54392f9855e1cc2fc48e83087b69c7`
-Parent owns review, integration and final branded-Chrome QA.
+Worker: `/root/webmcp_discovery_gate` (Codex collaboration) Worktree: `.worktrees/webmcp-discovery-before-injection` Branch: `webmcp-discovery-before-injection` Base: `243aa035fe54392f9855e1cc2fc48e83087b69c7` Parent owns review, integration and final branded-Chrome QA.
 
 ## Integration / QA status
 

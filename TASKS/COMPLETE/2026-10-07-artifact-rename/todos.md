@@ -1,11 +1,6 @@
 # Task execution: Rename repository service to artifact service
 
-Official task: [artifact-rename](artifact-rename.md)
-Planning directory: `TASKS/WIP/2026-10-07-artifact-rename/`
-Worker/session: orchestrator, acting as worker. `pi-subagents` could not launch a child: `subagents_enable` reports success but the `subagent` tool never surfaces in the session. Recorded as a harness blocker below.
-Worktree: `<repo>/.worktrees/artifact-rename` (provisioned by orchestrator)
-Branch: `artifact-rename`
-Base commit: `9e92bca`
+Official task: [artifact-rename](artifact-rename.md) Planning directory: `TASKS/WIP/2026-10-07-artifact-rename/` Worker/session: orchestrator, acting as worker. `pi-subagents` could not launch a child: `subagents_enable` reports success but the `subagent` tool never surfaces in the session. Recorded as a harness blocker below. Worktree: `<repo>/.worktrees/artifact-rename` (provisioned by orchestrator) Branch: `artifact-rename` Base commit: `9e92bca`
 
 Worker: track progress directly in the checklist. Check off completed items and append a short update after ` ~ `. Rationale lives in [brainstorm.md](brainstorm.md); do not reopen settled decisions. Escalate only when a requirement has obviously been omitted.
 

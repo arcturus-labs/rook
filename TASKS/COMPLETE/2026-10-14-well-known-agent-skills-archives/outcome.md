@@ -1,7 +1,6 @@
 # Outcome: Archive-based well-known agent skills
 
-Task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md) · [Brainstorm](./brainstorm.md) · [Todos](./todos.md)
-Status: complete, merged locally to `main` (no push). Branch `well-known-agent-skills-archives`, base `100b2ca`.
+Task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md) · [Brainstorm](./brainstorm.md) · [Todos](./todos.md) Status: complete, merged locally to `main` (no push). Branch `well-known-agent-skills-archives`, base `100b2ca`.
 
 ## What shipped
 

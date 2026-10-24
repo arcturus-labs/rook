@@ -1,9 +1,6 @@
 # Brainstorm: Diagnose WebMCP discovery failure in Chrome
 
-Official task: [webmcp-chrome-debugging.md](webmcp-chrome-debugging.md)
-Planning directory: `TASKS/COMPLETE/2026-10-14-webmcp-chrome-debugging/`
-Execution plan: [todos.md](./todos.md)
-Status: complete
+Official task: [webmcp-chrome-debugging.md](webmcp-chrome-debugging.md) Planning directory: `TASKS/COMPLETE/2026-10-14-webmcp-chrome-debugging/` Execution plan: [todos.md](./todos.md) Status: complete
 
 Orchestrator: gather initial details, inspect relevant code, and append numbered Q&A rounds at the end. User: answer questions inline. Preserve prior rounds, user wording, and unresolved concerns; a messy chronological record is fine. Continue until both parties agree implementation can proceed in isolation, then populate todos.md.
 
@@ -49,14 +46,11 @@ This instrumentation was built locally, but the user has not yet reloaded the ex
 
 ## Round 1 — Diagnostic and scope decisions
 
-1. **Question:** After reloading Rook from the current `observers/chrome` build and refreshing one PizzaMaker tab, what `webmcp.inject` and `webmcp.message` lines appear in the service-worker console?
-   **Answer:**
+1. **Question:** After reloading Rook from the current `observers/chrome` build and refreshing one PizzaMaker tab, what `webmcp.inject` and `webmcp.message` lines appear in the service-worker console? **Answer:**
 
-2. **Question:** If those logs show injection succeeds but no runtime message follows, is a controlled alternative injection experiment (manifest content script or file injection) acceptable, provided it remains limited to the intended Rook extension behavior and doesn't install third-party extensions?
-   **Answer:** Yes to researching and debugging Rook's own extension. Do not install WebMCP Bridge.
+2. **Question:** If those logs show injection succeeds but no runtime message follows, is a controlled alternative injection experiment (manifest content script or file injection) acceptable, provided it remains limited to the intended Rook extension behavior and doesn't install third-party extensions? **Answer:** Yes to researching and debugging Rook's own extension. Do not install WebMCP Bridge.
 
-3. **Question:** Should this remain a diagnosis/fix task only, or should it also include updating durable PRODUCT/ARCHITECTURE docs if the investigation reveals a needed behavior or architecture change?
-   **Answer:**
+3. **Question:** Should this remain a diagnosis/fix task only, or should it also include updating durable PRODUCT/ARCHITECTURE docs if the investigation reveals a needed behavior or architecture change? **Answer:**
 
 <At planning completion, append an agreement/readiness section covering scope, acceptance criteria, important decisions, tests and product QA, and both parties' agreement. Do not silently discard unresolved questions.>
 

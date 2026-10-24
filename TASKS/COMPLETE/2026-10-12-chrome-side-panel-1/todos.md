@@ -1,11 +1,6 @@
 # Task execution: Chrome side panel — 1
 
-Official task: `TASKS/COMPLETE/2026-10-12-chrome-side-panel-1/chrome-side-panel-1.md`
-Archived planning directory: `TASKS/COMPLETE/2026-10-12-chrome-side-panel-1/`
-Worker/session: chrome-side-panel-1 (several workers across the task: initial run timed out, then fallback, self-review, and de-branding wrap-up; landing run is a fresh same-role fallback after a Codex usage-limit failure before any work)
-Worktree: `.worktrees/chrome-side-panel-1`
-Branch: `chrome-side-panel-1`
-Base commit: `0b502a2d1cb266a32e66e348b77c67bb98e047b0`; synced with `main` at `b359ac0`
+Official task: `TASKS/COMPLETE/2026-10-12-chrome-side-panel-1/chrome-side-panel-1.md` Archived planning directory: `TASKS/COMPLETE/2026-10-12-chrome-side-panel-1/` Worker/session: chrome-side-panel-1 (several workers across the task: initial run timed out, then fallback, self-review, and de-branding wrap-up; landing run is a fresh same-role fallback after a Codex usage-limit failure before any work) Worktree: `.worktrees/chrome-side-panel-1` Branch: `chrome-side-panel-1` Base commit: `0b502a2d1cb266a32e66e348b77c67bb98e047b0`; synced with `main` at `b359ac0`
 
 Requirements: [`chrome-side-panel-1.md`](chrome-side-panel-1.md). User explicitly skipped brainstorming and requested detailed todos plus worker start. Decisions recorded below preserve behavior; the worker must not reopen user-level planning.
 

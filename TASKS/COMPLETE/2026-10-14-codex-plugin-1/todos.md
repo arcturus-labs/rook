@@ -1,9 +1,6 @@
 # Task execution: Codex / ChatGPT Rook plugin
 
-Official task: TASKS/KANBAN/codex-plugin-1.md
-Planning directory: TASKS/WIP/2026-10-14-codex-plugin-1/
-Worktree/branch: .worktrees/codex-plugin-1 / codex-plugin-1 (parent provisions before launch)
-Worker/base commit: recorded on official card at dispatch.
+Official task: TASKS/KANBAN/codex-plugin-1.md Planning directory: TASKS/WIP/2026-10-14-codex-plugin-1/ Worktree/branch: .worktrees/codex-plugin-1 / codex-plugin-1 (parent provisions before launch) Worker/base commit: recorded on official card at dispatch.
 
 ## Checklist
 

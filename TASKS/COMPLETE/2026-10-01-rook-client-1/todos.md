@@ -1,11 +1,6 @@
 # Task execution: Rook client — 1
 
-Official task: [rook-client-1](rook-client-1.md)
-Planning directory: `TASKS/WIP/2026-10-01-rook-client-1/`
-Worker/session: implementation worker (Pi)
-Worktree: `.worktrees/rook-client-1` (orchestrator provisions before dispatch)
-Branch: `rook-client-1`
-Base commit: 62a887c2b4b40f16eb66fd4d96f8b95534fd7972
+Official task: [rook-client-1](rook-client-1.md) Planning directory: `TASKS/WIP/2026-10-01-rook-client-1/` Worker/session: implementation worker (Pi) Worktree: `.worktrees/rook-client-1` (orchestrator provisions before dispatch) Branch: `rook-client-1` Base commit: 62a887c2b4b40f16eb66fd4d96f8b95534fd7972
 
 Preserve user answers in [brainstorm.md](brainstorm.md); later answers supersede earlier proposals. Check off progress with ` ~ short update`. No implementation or merge until the applicable gates below pass.
 

@@ -1,8 +1,6 @@
 # Brainstorm: Codex / ChatGPT Rook plugin
 
-Official task: TASKS/KANBAN/codex-plugin-1.md
-Execution: [todos.md](todos.md)
-Status: ready; operator explicitly waived Q&A and authorized the orchestrator to plan.
+Official task: TASKS/KANBAN/codex-plugin-1.md Execution: [todos.md](todos.md) Status: ready; operator explicitly waived Q&A and authorized the orchestrator to plan.
 
 ## User mandate
 

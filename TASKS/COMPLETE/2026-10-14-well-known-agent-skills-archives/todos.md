@@ -1,12 +1,6 @@
 # Task execution: Archive-based well-known agent skills
 
-Official task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md)
-Task directory: `TASKS/COMPLETE/2026-10-14-well-known-agent-skills-archives/` (planned under `TASKS/WIP/`)
-Rationale and decisions: [brainstorm.md](./brainstorm.md) (section names cited below as "brainstorm: <section>"; Q1–Q8 are its open questions, with defaults assumed here)
-Worker/session: native async `worker`, `claude-bridge/claude-sonnet-5-5:medium` (fallback `openai-codex/gpt-6.1-sol:medium` on errors/timeouts/rate limits).
-Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-archives` (provisioned by orchestrator)
-Branch: `well-known-agent-skills-archives`
-Base commit: planning commit on clean main (exact SHA recorded on the official task at dispatch)
+Official task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md) Task directory: `TASKS/COMPLETE/2026-10-14-well-known-agent-skills-archives/` (planned under `TASKS/WIP/`) Rationale and decisions: [brainstorm.md](./brainstorm.md) (section names cited below as "brainstorm: <section>"; Q1–Q8 are its open questions, with defaults assumed here) Worker/session: native async `worker`, `claude-bridge/claude-sonnet-5-5:medium` (fallback `openai-codex/gpt-6.1-sol:medium` on errors/timeouts/rate limits). Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-archives` (provisioned by orchestrator) Branch: `well-known-agent-skills-archives` Base commit: planning commit on clean main (exact SHA recorded on the official task at dispatch)
 
 Worker owns test-first implementation, validation, independent product QA, the PRODUCT/ and ARCHITECTURE/ updates, the outcome, and routine local integration. Track progress by checking boxes with a short ` ~ ` note. For every test-first slice record the red run (failing test name/output summary) before the green run in the note, since the predecessor's ordering could not be reconstructed. Escalate only for a genuinely omitted requirement or a decision outside brainstorm Q1–Q8 defaults; if the user changed an answer, the orchestrator updates brainstorm first.
 

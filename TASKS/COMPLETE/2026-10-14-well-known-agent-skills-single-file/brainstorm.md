@@ -1,9 +1,6 @@
 # Brainstorm: Hierarchical single-file well-known agent skills
 
-Official task: [well-known-agent-skills-single-file](./well-known-agent-skills-single-file.md)
-Planning directory: `TASKS/WIP/2026-10-14-well-known-agent-skills-single-file/`
-Execution plan: [todos.md](./todos.md)
-Status: ready for implementation; user explicitly authorized planning completion and dispatch on 2026-10-14.
+Official task: [well-known-agent-skills-single-file](./well-known-agent-skills-single-file.md) Planning directory: `TASKS/WIP/2026-10-14-well-known-agent-skills-single-file/` Execution plan: [todos.md](./todos.md) Status: ready for implementation; user explicitly authorized planning completion and dispatch on 2026-10-14.
 
 ## Initial user details and conversation
 

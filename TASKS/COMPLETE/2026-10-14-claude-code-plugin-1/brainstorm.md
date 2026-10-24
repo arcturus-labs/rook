@@ -1,8 +1,6 @@
 # Brainstorm: Claude Code Rook plugin
 
-Official task: TASKS/KANBAN/claude-code-plugin-1.md
-Execution: [todos.md](todos.md)
-Status: ready; operator waived brainstorming and authorized autonomous execution/QA/merge.
+Official task: TASKS/KANBAN/claude-code-plugin-1.md Execution: [todos.md](todos.md) Status: ready; operator waived brainstorming and authorized autonomous execution/QA/merge.
 
 ## Mandate and parity
 
@@ -10,8 +8,7 @@ Second of three serial tasks: first Codex/ChatGPT, then Claude Code, then OMP/Op
 
 ## Host research
 
-Installed Claude Code 2.1.299 supports --plugin-dir, plugin validate, print/stream-json and hooks.
-Official sources inspected 2026-10-14:
+Installed Claude Code 2.1.299 supports --plugin-dir, plugin validate, print/stream-json and hooks. Official sources inspected 2026-10-14:
 - https://code.claude.com/docs/en/plugins-reference — .claude-plugin/plugin.json; skills under plugin root; paths must exist inside root and start ./; skill declarations add to defaults; hooks declarations merge with hooks/hooks.json, so avoid double registration. Root CLAUDE.md is not automatically context. CLAUDE_PLUGIN_ROOT available to hook commands; quote paths or use supported exec form.
 - https://code.claude.com/docs/en/hooks — SessionStart startup/resume/clear/compact; additionalContext restores guidance, command hooks needed at initial launch; lifecycle events across terminal/local desktop/IDE where supported.
 

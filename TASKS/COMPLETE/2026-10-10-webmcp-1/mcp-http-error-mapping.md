@@ -84,26 +84,16 @@ Use JSON-RPC mappings for protocol failures and application-defined error codes 
 
 ## 5. Adopted mapping in this repository (WebMCP)
 
-This section records the concrete, smaller subset implemented by Rook's
-environment service. It is the only normatively binding part of this note;
-sections 1–4 stay brainstorming references for future work.
+This section records the concrete, smaller subset implemented by Rook's environment service. It is the only normatively binding part of this note; sections 1–4 stay brainstorming references for future work.
 
 Routing by error source:
 
-1. The `gateway` returns transport outcomes as `{ ok, value }` or
-   `{ ok, error }` with `WebMcpErrorCode` (`service/services/webmcp/gateway.ts`).
-   Successful structured results stay HTTP 200 with `{ isError, content }`;
-   the page's own `isError: true` tool results are absorbed into a page-originated
-   500 result keyed by any site-supplied `structuredContent.code` when present; transport errors stay 200 only when there is no failure at all.
-2. A transport error keeps Rook's `{ code, message }` and adds
-   `{ httpStatus, retryable }` (`callToolResponse`, same module).
-3. A page-executed result keeps the whole page payload under `pageContent`,
-   with top-level fields `{ code, message, httpStatus, retryable }`.
-4. Callers who only need transport outcome should use
-   `PendingExecution`, including gateway `disconnects` and `timeouts`.
+1. The `gateway` returns transport outcomes as `{ ok, value }` or `{ ok, error }` with `WebMcpErrorCode` (`service/services/webmcp/gateway.ts`). Successful structured results stay HTTP 200 with `{ isError, content }`; the page's own `isError: true` tool results are absorbed into a page-originated 500 result keyed by any site-supplied `structuredContent.code` when present; transport errors stay 200 only when there is no failure at all.
+2. A transport error keeps Rook's `{ code, message }` and adds `{ httpStatus, retryable }` (`callToolResponse`, same module).
+3. A page-executed result keeps the whole page payload under `pageContent`, with top-level fields `{ code, message, httpStatus, retryable }`.
+4. Callers who only need transport outcome should use `PendingExecution`, including gateway `disconnects` and `timeouts`.
 
-Only these error codes are emitted by the gateway, transport page script,
-or API layer today; undocumented HTTP statuses are not silently mapped:
+Only these error codes are emitted by the gateway, transport page script, or API layer today; undocumented HTTP statuses are not silently mapped:
 
 | Code | HTTP | Retryable | Source |
 |---|---|---|---|
@@ -117,7 +107,4 @@ or API layer today; undocumented HTTP statuses are not silently mapped:
 | `busy` | 429 | yes | Service: pending-call capacity exhausted (matches RATE_LIMITED). |
 | `malformed protocol` | 400 | no | Service: JSON-RPC-style invalid request; raised before dispatch. |
 
-Statuses deliberately not emitted: 401, 402, 408, 418, 499, 502, and other
-codes absent from this table. A tool payload that carries no recognizable
-code falls back to `tool_error` at HTTP 500, retryable no. Gateway counters
-for `disconnects` and `timeouts` exist for diagnostics, not for API output.
+Statuses deliberately not emitted: 401, 402, 408, 418, 499, 502, and other codes absent from this table. A tool payload that carries no recognizable code falls back to `tool_error` at HTTP 500, retryable no. Gateway counters for `disconnects` and `timeouts` exist for diagnostics, not for API output.

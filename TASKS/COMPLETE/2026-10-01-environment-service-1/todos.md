@@ -1,12 +1,6 @@
 # Task execution: Environment service — 1
 
-Official task: [environment-service-1](environment-service-1.md)
-Planning directory: `TASKS/WIP/2026-10-01-environment-service-1/`
-Brainstorm: [brainstorm.md](brainstorm.md)
-Worker/session: unassigned
-Worktree: `<repo>/.worktrees/environment-service-1` (provisioned by orchestrator)
-Branch: `environment-service-1`
-Base commit: assigned at dispatch
+Official task: [environment-service-1](environment-service-1.md) Planning directory: `TASKS/WIP/2026-10-01-environment-service-1/` Brainstorm: [brainstorm.md](brainstorm.md) Worker/session: unassigned Worktree: `<repo>/.worktrees/environment-service-1` (provisioned by orchestrator) Branch: `environment-service-1` Base commit: assigned at dispatch
 
 Track progress in this checklist: check completed items and append ` ~ short update`. Add detail sections only when needed and reference them from the item. Requirements are agreed; escalate obvious omissions, not routine implementation choices. Use the final agreement in the brainstorm to resolve superseded earlier proposals.
 

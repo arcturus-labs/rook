@@ -1,12 +1,6 @@
 # Task execution: Hierarchical single-file well-known agent skills
 
-Official task: [well-known-agent-skills-single-file](./well-known-agent-skills-single-file.md)
-Planning directory: `TASKS/COMPLETE/2026-10-14-well-known-agent-skills-single-file/` (moved from WIP on completion)
-Worker/session: native async worker `4757e898-ea59-4827-90a3-426b58955f01` (`claude-bridge/claude-opus-5`).
-Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-single-file` (provisioned by orchestrator)
-Completed: 2026-10-15, implementation commit `53ca7f9` merged locally to main. Boxes were verified against the code, tests and QA evidence in [outcome.md](./outcome.md); the prior worker left them unchecked, and test-first ordering of individual slices cannot be reconstructed from history (see outcome).
-Branch: `well-known-agent-skills-single-file`
-Base commit: `bf01f887143f2c0f8e6d6df969c6c8e6f225d510` (clean main including planning).
+Official task: [well-known-agent-skills-single-file](./well-known-agent-skills-single-file.md) Planning directory: `TASKS/COMPLETE/2026-10-14-well-known-agent-skills-single-file/` (moved from WIP on completion) Worker/session: native async worker `4757e898-ea59-4827-90a3-426b58955f01` (`claude-bridge/claude-opus-5`). Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/well-known-agent-skills-single-file` (provisioned by orchestrator) Completed: 2026-10-15, implementation commit `53ca7f9` merged locally to main. Boxes were verified against the code, tests and QA evidence in [outcome.md](./outcome.md); the prior worker left them unchecked, and test-first ordering of individual slices cannot be reconstructed from history (see outcome). Branch: `well-known-agent-skills-single-file` Base commit: `bf01f887143f2c0f8e6d6df969c6c8e6f225d510` (clean main including planning).
 
 Worker owns task-driven implementation, test-first vertical slices, validation, PRODUCT/ and ARCHITECTURE/ updates, outcome, and routine local integration. Track progress here with checked boxes and concise evidence. Orchestrator owns task setup and dispatch, not implementation or end-of-task durable documentation. Do not start the archive follow-up in this worker.
 

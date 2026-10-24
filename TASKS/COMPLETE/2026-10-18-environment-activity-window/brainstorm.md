@@ -1,9 +1,6 @@
 # Brainstorm: Environment activity window
 
-Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory)
-Archive directory: `TASKS/COMPLETE/2026-10-18-environment-activity-window/`
-Execution plan: [todos.md](./todos.md)
-Status: complete
+Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory) Archive directory: `TASKS/COMPLETE/2026-10-18-environment-activity-window/` Execution plan: [todos.md](./todos.md) Status: complete
 
 ## Initial user details
 

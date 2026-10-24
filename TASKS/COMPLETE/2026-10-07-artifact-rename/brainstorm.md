@@ -1,9 +1,6 @@
 # Brainstorm: Rename repository service to artifact service
 
-Official task: `TASKS/KANBAN/artifact-rename.md`
-Planning directory: `TASKS/WIP/2026-10-07-artifact-rename/`
-Execution plan: [todos.md](./todos.md)
-Status: planning
+Official task: `TASKS/KANBAN/artifact-rename.md` Planning directory: `TASKS/WIP/2026-10-07-artifact-rename/` Execution plan: [todos.md](./todos.md) Status: planning
 
 Orchestrator: gather initial details, inspect relevant code, and append numbered Q&A rounds at the end. User: answer questions inline. Preserve prior rounds, user wording, and unresolved concerns; a messy chronological record is fine. Continue until both parties agree implementation can proceed in isolation, then populate todos.md.
 
@@ -49,32 +46,22 @@ The implementation is nearly already in the new parlance; only the directory nam
 
 ## Round 1 — High-level unresolved issues
 
-1. **Question:** Confirm the term hierarchy the vocabulary doc will codify: **artifact** is the umbrella; its kinds are **capability**, **reminder**, and **metadata**; and *capability* is itself the umbrella for agent skills, `llms.txt`, MCP servers, A2A agent cards, and other agents. Is that the intended shape, or are reminders/metadata siblings of artifact rather than kinds of it?
-   **Answer:** Yep, we'll also have other vocabulary terms in there.
+1. **Question:** Confirm the term hierarchy the vocabulary doc will codify: **artifact** is the umbrella; its kinds are **capability**, **reminder**, and **metadata**; and *capability* is itself the umbrella for agent skills, `llms.txt`, MCP servers, A2A agent cards, and other agents. Is that the intended shape, or are reminders/metadata siblings of artifact rather than kinds of it? **Answer:** Yep, we'll also have other vocabulary terms in there.
 
-2. **Question:** Docs currently say "reminders/memories" in several places, and the product bullet says "reminders/memories". Should the vocabulary settle on one word (recommend **reminder**, with *memory* noted as a rejected synonym), or do the two terms mean genuinely different things?
-   **Answer:** Yeah, sure, let's just unify behind reminders and then in the vocabulary definition say reminders could be like to-do list or memories that you want to keep track of or whatever. I don't want to say anywhere that we explicitly rejected a synonym, that's too legalistic. This needs to be a quick read.
+2. **Question:** Docs currently say "reminders/memories" in several places, and the product bullet says "reminders/memories". Should the vocabulary settle on one word (recommend **reminder**, with *memory* noted as a rejected synonym), or do the two terms mean genuinely different things? **Answer:** Yeah, sure, let's just unify behind reminders and then in the vocabulary definition say reminders could be like to-do list or memories that you want to keep track of or whatever. I don't want to say anywhere that we explicitly rejected a synonym, that's too legalistic. This needs to be a quick read.
 
-3. **Question:** Where should the vocabulary live and what should it be called? Recommend a new `PRODUCT/vocabulary.md` linked from `PRODUCT/README.md`, rather than a section inside the README, so architecture docs can link to it. Agree?
-   **Answer:** That sounds good
+3. **Question:** Where should the vocabulary live and what should it be called? Recommend a new `PRODUCT/vocabulary.md` linked from `PRODUCT/README.md`, rather than a section inside the README, so architecture docs can link to it. Agree? **Answer:** That sounds good
 
-4. **Question:** Keep the persistence layer at `service/repositories/` with class `ArtifactRepository`? Recommend **yes** — it is the standard data-access repository pattern, and with the business component renamed the collision disappears. The alternative is renaming it to something like `service/datastore/` or `service/stores/`, which is a bigger change for little gain.
-   **Answer:** Sure, that makes sense.
+4. **Question:** Keep the persistence layer at `service/repositories/` with class `ArtifactRepository`? Recommend **yes** — it is the standard data-access repository pattern, and with the business component renamed the collision disappears. The alternative is renaming it to something like `service/datastore/` or `service/stores/`, which is a bigger change for little gain. **Answer:** Sure, that makes sense.
 
-5. **Question:** New business-service directory name: `service/services/artifact/` (singular, matching the existing `service/services/environment/`)? Or `artifacts/` plural, since it holds many?
-   **Answer:** I guess singular's fine.
+5. **Question:** New business-service directory name: `service/services/artifact/` (singular, matching the existing `service/services/environment/`)? Or `artifacts/` plural, since it holds many? **Answer:** I guess singular's fine.
 
-6. **Question:** `TASKS/WIP/2026-10-01-external-observers-1/brainstorm.md` contains the old term inside your own verbatim answer. Recommend **leaving it alone** as a historical planning record — but that task is dispatch-ready and its worker will read it. Leave as-is, or add a one-line editor's note that the artifact service is the current name?
-   **Answer:** maybe just make a note that there is another task to rename the repository service to be artifact service because it might come up during merge conflicts.
+6. **Question:** `TASKS/WIP/2026-10-01-external-observers-1/brainstorm.md` contains the old term inside your own verbatim answer. Recommend **leaving it alone** as a historical planning record — but that task is dispatch-ready and its worker will read it. Leave as-is, or add a one-line editor's note that the artifact service is the current name? **Answer:** maybe just make a note that there is another task to rename the repository service to be artifact service because it might come up during merge conflicts.
 
-7. **Question:** For the two KANBAN cards being renamed: change filenames *and* rewrite their body prose into the new parlance (recommended, since `repository-service-1.md` is unplanned and will be brainstormed next), or filenames plus link fixes only?
-   **Answer:**Yeah, we want to change any task that mentions the old terminology so that when it comes time to execute that task it mentions the new terminology and makes sense.
+7. **Question:** For the two KANBAN cards being renamed: change filenames *and* rewrite their body prose into the new parlance (recommended, since `repository-service-1.md` is unplanned and will be brainstormed next), or filenames plus link fixes only? **Answer:**Yeah, we want to change any task that mentions the old terminology so that when it comes time to execute that task it mentions the new terminology and makes sense.
 
-8. **Question:** Fix-in-passing: `ARCHITECTURE/environment-service.md` links into `TASKS/` (the `repository-service-future` retention note), which `AGENTS.md` prohibits. Include that cleanup here since the link target is being renamed anyway?
-   **Answer:** Yeah, clean up that that's that's a good call
+8. **Question:** Fix-in-passing: `ARCHITECTURE/environment-service.md` links into `TASKS/` (the `repository-service-future` retention note), which `AGENTS.md` prohibits. Include that cleanup here since the link target is being renamed anyway? **Answer:** Yeah, clean up that that's that's a good call
 
-9. **Question:** Should this be dispatched to a worker in a worktree per the standard flow, or is it small enough that you want me to do it directly in the main checkout? It is mostly prose judgment, which argues for care rather than parallelism, but the project rule is that every task gets a worktree.
-   **Answer:** No, we're still gonna do the work tree thing. but this one is not gonna require any like user quality checking at the end. it's just gonna be a quick merge
+9. **Question:** Should this be dispatched to a worker in a worktree per the standard flow, or is it small enough that you want me to do it directly in the main checkout? It is mostly prose judgment, which argues for care rather than parallelism, but the project rule is that every task gets a worktree. **Answer:** No, we're still gonna do the work tree thing. but this one is not gonna require any like user quality checking at the end. it's just gonna be a quick merge
 
-10. **Question:** Beyond the obvious nouns, which of these should the vocabulary pin down: *environment* and environment identity/hierarchy, *observer*, *activation/deactivation*, *dwell* and reference counting, *personal* vs *publisher* artifacts, *approval*, *agent plugin* and *host*, *ROOK_HOME*? Any you would rather leave out, or others to add?
-    **Answer:** Dwell is too low levelReference counting is too low level as well personal versus public is better terminology, We'll add approval and agent plugin whenever we get to it. Go ahead and add ROOK_HOME and ROOK_PORT
+10. **Question:** Beyond the obvious nouns, which of these should the vocabulary pin down: *environment* and environment identity/hierarchy, *observer*, *activation/deactivation*, *dwell* and reference counting, *personal* vs *publisher* artifacts, *approval*, *agent plugin* and *host*, *ROOK_HOME*? Any you would rather leave out, or others to add? **Answer:** Dwell is too low levelReference counting is too low level as well personal versus public is better terminology, We'll add approval and agent plugin whenever we get to it. Go ahead and add ROOK_HOME and ROOK_PORT

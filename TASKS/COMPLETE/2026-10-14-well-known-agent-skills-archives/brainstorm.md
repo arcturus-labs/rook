@@ -1,9 +1,6 @@
 # Brainstorm: Archive-based well-known agent skills
 
-Official task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md)
-Task directory: `TASKS/COMPLETE/2026-10-14-well-known-agent-skills-archives/` (planned under `TASKS/WIP/`)
-Execution plan: [todos.md](./todos.md)
-Status: planning complete, authored by the planning worker on 2026-10-15 from the predecessor's documents/code and live archive research. The user asked to keep both tasks moving without a gate, so the orchestrator confirmed all eight recommended defaults inline on 2026-10-15 (see answered Q1–Q8 below). A later user override only edits the named constants/policies, not the slice structure.
+Official task: [well-known-agent-skills-archives](./well-known-agent-skills-archives.md) Task directory: `TASKS/COMPLETE/2026-10-14-well-known-agent-skills-archives/` (planned under `TASKS/WIP/`) Execution plan: [todos.md](./todos.md) Status: planning complete, authored by the planning worker on 2026-10-15 from the predecessor's documents/code and live archive research. The user asked to keep both tasks moving without a gate, so the orchestrator confirmed all eight recommended defaults inline on 2026-10-15 (see answered Q1–Q8 below). A later user override only edits the named constants/policies, not the slice structure.
 
 ## Initial user details (from the task card)
 
@@ -152,22 +149,14 @@ Proposed (Q7):
 
 ## Open questions (answer inline; defaults apply if unanswered)
 
-1. **Extraction implementation (Q1):** zero-dependency `DecompressionStream` + custom tar/ZIP readers (recommended) vs vendored `fflate`.
-   **Answer:** Confirmed 2026-10-15 (orchestrator, per user request to keep both tasks moving): zero-dependency readers; `fflate` is the documented fallback only.
-2. **Binary files (Q2):** text-only; reject whole skill if any file is non-UTF-8 or contains NUL (recommended). Alternative: approve a separate service task for binary/blob files first.
-   **Answer:** Confirmed 2026-10-15 (orchestrator, per user request to keep both tasks moving): text-only with whole-skill rejection; service blob support stays a BACKLOG item.
-3. **Bounds (Q3):** 512 KiB compressed, 512 KiB unpacked, 256 KiB/file, 256 entries, 20× ratio, 10 archives / 20 skills per level, 640 KiB archive budget per level, 2 concurrent extractions, existing 5 s/10 s deadlines. Accept or adjust.
-   **Answer:** Confirmed 2026-10-15 (orchestrator): accept the proposed bounds; the worker may only tighten them without asking, and must escalate to widen.
-4. **Format detection (Q4):** magic bytes decide; mislabeled content-type accepted if not HTML/JSON (recommended) vs strict Content-Type-first per the RFC's SHOULD.
-   **Answer:** Confirmed 2026-10-15 (orchestrator): magic bytes decide.
-5. **Over-budget behavior (Q5):** index order, skip over-budget archive and continue (recommended) vs stop at the first overflow (current single-file behavior) vs smallest-first.
-   **Answer:** Confirmed 2026-10-15 (orchestrator): skip and continue in index order.
-6. **macOS junk in ZIPs (Q6):** strict (reject whole skill if `__MACOSX/`/`._*` appear as non-text) (recommended) vs silently skip those well-known entries.
-   **Answer:** Confirmed 2026-10-15 (orchestrator): strict; no special-casing of macOS junk.
-7. **Stub demo placement (Q7):** shared module under `observers/chrome/tests/` with `scripts/stub-site.sh` plus seed.ts additions (recommended) vs moving the stub site to a neutral top-level `dev/` directory.
-   **Answer:** Confirmed 2026-10-15 (orchestrator): shared module under `observers/chrome/tests/` with `scripts/stub-site.sh` plus seed additions.
-8. **Evil Martians smoke (Q8):** manual opt-in script, not run by `npm test`/`scripts/qa.sh` (recommended) vs also wired into an opt-in `SMOKE=1` test.
-   **Answer:** Confirmed 2026-10-15 (orchestrator): manual opt-in script only.
+1. **Extraction implementation (Q1):** zero-dependency `DecompressionStream` + custom tar/ZIP readers (recommended) vs vendored `fflate`. **Answer:** Confirmed 2026-10-15 (orchestrator, per user request to keep both tasks moving): zero-dependency readers; `fflate` is the documented fallback only.
+2. **Binary files (Q2):** text-only; reject whole skill if any file is non-UTF-8 or contains NUL (recommended). Alternative: approve a separate service task for binary/blob files first. **Answer:** Confirmed 2026-10-15 (orchestrator, per user request to keep both tasks moving): text-only with whole-skill rejection; service blob support stays a BACKLOG item.
+3. **Bounds (Q3):** 512 KiB compressed, 512 KiB unpacked, 256 KiB/file, 256 entries, 20× ratio, 10 archives / 20 skills per level, 640 KiB archive budget per level, 2 concurrent extractions, existing 5 s/10 s deadlines. Accept or adjust. **Answer:** Confirmed 2026-10-15 (orchestrator): accept the proposed bounds; the worker may only tighten them without asking, and must escalate to widen.
+4. **Format detection (Q4):** magic bytes decide; mislabeled content-type accepted if not HTML/JSON (recommended) vs strict Content-Type-first per the RFC's SHOULD. **Answer:** Confirmed 2026-10-15 (orchestrator): magic bytes decide.
+5. **Over-budget behavior (Q5):** index order, skip over-budget archive and continue (recommended) vs stop at the first overflow (current single-file behavior) vs smallest-first. **Answer:** Confirmed 2026-10-15 (orchestrator): skip and continue in index order.
+6. **macOS junk in ZIPs (Q6):** strict (reject whole skill if `__MACOSX/`/`._*` appear as non-text) (recommended) vs silently skip those well-known entries. **Answer:** Confirmed 2026-10-15 (orchestrator): strict; no special-casing of macOS junk.
+7. **Stub demo placement (Q7):** shared module under `observers/chrome/tests/` with `scripts/stub-site.sh` plus seed.ts additions (recommended) vs moving the stub site to a neutral top-level `dev/` directory. **Answer:** Confirmed 2026-10-15 (orchestrator): shared module under `observers/chrome/tests/` with `scripts/stub-site.sh` plus seed additions.
+8. **Evil Martians smoke (Q8):** manual opt-in script, not run by `npm test`/`scripts/qa.sh` (recommended) vs also wired into an opt-in `SMOKE=1` test. **Answer:** Confirmed 2026-10-15 (orchestrator): manual opt-in script only.
 
 ## Acceptance criteria
 

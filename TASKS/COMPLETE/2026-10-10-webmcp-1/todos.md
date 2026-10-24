@@ -1,11 +1,6 @@
 # Task execution: WebMCP — 1
 
-Official task: `TASKS/KANBAN/webmcp-1.md`
-Planning directory: `TASKS/WIP/2026-10-10-webmcp-1/`
-Worker/session: `worker`, section 1 committed; revived through sections 2–5 (committed) and now sections 6–7 (validation/QA + documentation).
-Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-1` (orchestrator-provisioned; verified)
-Branch: `webmcp-1` (verified)
-Base commit: `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`; worktree initially clean
+Official task: `TASKS/KANBAN/webmcp-1.md` Planning directory: `TASKS/WIP/2026-10-10-webmcp-1/` Worker/session: `worker`, section 1 committed; revived through sections 2–5 (committed) and now sections 6–7 (validation/QA + documentation). Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/webmcp-1` (orchestrator-provisioned; verified) Branch: `webmcp-1` (verified) Base commit: `fc3e0a102bddae730d9cc0adeb1938dedd0cd547`; worktree initially clean
 
 Requirements: [brainstorm.md](./brainstorm.md), especially the final agreement and implementation clarifications. User approved continuing on the same branch after committing section 1; this dispatch implements section-2 backend integration only. Client UI changes, observer/transport and browser work are deferred. Track actual progress below; preserve evidence and report substantive deviations rather than silently changing scope. Shared bookkeeping remains parent-owned; no edits to the main checkout.
 

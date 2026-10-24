@@ -20,9 +20,7 @@ Complete. Merged as `b354050`; branch and worktree removed. No remote push.
 - Extension 13/13, service 12/12, isolated client QA 12/12; typechecks and builds green on merged `main`.
 - Three show-me rounds driven by the user, with explicit approval recorded.
 
-Outcome and artifacts: [external-observers-1](outcome.md).
-Future work backlog: [external-observers.md](../../../BACKLOG/external-observers.md).
-Architecture: [External observers](../../../ARCHITECTURE/external-observers.md).
+Outcome and artifacts: [external-observers-1](outcome.md). Future work backlog: [external-observers.md](../../../BACKLOG/external-observers.md). Architecture: [External observers](../../../ARCHITECTURE/external-observers.md).
 
 ## Agreed scope
 

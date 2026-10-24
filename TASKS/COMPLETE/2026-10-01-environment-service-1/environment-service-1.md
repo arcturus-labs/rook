@@ -20,9 +20,7 @@ Complete. Implementation branch merged as `2fcee26`; worker branch and worktree 
 - 9/9 tests, typecheck, build green; independent running-product QA recorded.
 - Review verdict: OK with notes; all five P2 fixes applied.
 
-Architecture: [Environment service](../../../ARCHITECTURE/environment-service.md).
-Completed: [brainstorm](brainstorm.md) · [todos](todos.md) · [outcome](outcome.md), including a hands-on server walkthrough.
-Future work backlog: [environment-service.md](../../../BACKLOG/environment-service.md).
+Architecture: [Environment service](../../../ARCHITECTURE/environment-service.md). Completed: [brainstorm](brainstorm.md) · [todos](todos.md) · [outcome](outcome.md), including a hands-on server walkthrough. Future work backlog: [environment-service.md](../../../BACKLOG/environment-service.md).
 
 ## This iteration
 

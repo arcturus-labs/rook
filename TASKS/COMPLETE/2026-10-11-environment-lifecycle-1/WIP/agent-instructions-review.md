@@ -1,25 +1,12 @@
 # Agent instructions review — environment lifecycle
 
-Mandatory user-review packet. Every Rook-supplied instruction/prompt, separated by
-persistence class. No harness system prompts are included. User approval: **pending**.
+Mandatory user-review packet. Every Rook-supplied instruction/prompt, separated by persistence class. No harness system prompts are included. User approval: **pending**.
 
-Source of truth for shared instructions: [`plugins/rook-instructions.md`](../../plugins/rook-instructions.md).
-Pi integration: [`plugins/pi/index.ts`](../../plugins/pi/index.ts). Shared skill:
-[`plugins/skills/rook/SKILL.md`](../../plugins/skills/rook/SKILL.md).
-Seed examples (unchanged this stage): `service/dev/seed.ts` — `web:docs.example.test`
-(documentation skill + llms.txt + reminder), `mac:example-notes` (notes skill +
-reminder), `web:empty.example.test` (no capabilities).
+Source of truth for shared instructions: [`plugins/rook-instructions.md`](../../plugins/rook-instructions.md). Pi integration: [`plugins/pi/index.ts`](../../plugins/pi/index.ts). Shared skill: [`plugins/skills/rook/SKILL.md`](../../plugins/skills/rook/SKILL.md). Seed examples (unchanged this stage): `service/dev/seed.ts` — `web:docs.example.test` (documentation skill + llms.txt + reminder), `mac:example-notes` (notes skill + reminder), `web:empty.example.test` (no capabilities).
 
 ## 1. Persistent system contribution (survives compaction)
 
-Pi `before_agent_start` sets `systemPromptOptions.sections.rook` on every run. Pi
-snapshots current system sections into each compaction entry's system message
-(`SessionManager.appendCompaction` → `getCurrentSystemMessage`) and replays them
-after compaction, so this section persists where conversation messages do not. The
-section is rebuilt per run, never stored as a compactable message. Verified through
-Pi's real `ExtensionRunner.emitBeforeAgentStart` + `buildSystemPromptSections` in
-`plugins/pi/tests/extension.test.mjs`. Exact rendered section (base URL reflects
-resolved config; shown with port 17665):
+Pi `before_agent_start` sets `systemPromptOptions.sections.rook` on every run. Pi snapshots current system sections into each compaction entry's system message (`SessionManager.appendCompaction` → `getCurrentSystemMessage`) and replays them after compaction, so this section persists where conversation messages do not. The section is rebuilt per run, never stored as a compactable message. Verified through Pi's real `ExtensionRunner.emitBeforeAgentStart` + `buildSystemPromptSections` in `plugins/pi/tests/extension.test.mjs`. Exact rendered section (base URL reflects resolved config; shown with port 17665):
 
 ```text
 <rook>
@@ -55,18 +42,11 @@ environments too: detail and materialized files remain available after server ex
 </rook>
 ```
 
-Other system sections (`preamble`, `tools`, `rules`, `docs`, `cwd`, `skills`) are
-untouched; the test asserts they are preserved. No duplication across repeated runs
-(asserted: exactly one `Rook environment service base URL:` occurrence after 3 runs).
-A different extension that sets `forceSystemPrompt` can hide structured contributions;
-that caveat is unchanged.
+Other system sections (`preamble`, `tools`, `rules`, `docs`, `cwd`, `skills`) are untouched; the test asserts they are preserved. No duplication across repeated runs (asserted: exactly one `Rook environment service base URL:` occurrence after 3 runs). A different extension that sets `forceSystemPrompt` can hide structured contributions; that caveat is unchanged.
 
 ## 2. Shared skill (on-demand, not persistent)
 
-Advertised in every prompt only as name + description + location in the `skills`
-section; full text loads only when the task matches or via `/skill:rook`. Skill
-content does NOT itself survive compaction — that is why section 1 exists. Unchanged
-this stage; full text:
+Advertised in every prompt only as name + description + location in the `skills` section; full text loads only when the task matches or via `/skill:rook`. Skill content does NOT itself survive compaction — that is why section 1 exists. Unchanged this stage; full text:
 
 ```text
 ---

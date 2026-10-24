@@ -1,7 +1,6 @@
 # Outcome: Hierarchical single-file well-known agent skills
 
-Task: [well-known-agent-skills-single-file](./well-known-agent-skills-single-file.md) · [Brainstorm](./brainstorm.md) · [Todos](./todos.md)
-Status: complete, merged locally to `main` (no push). Implementation commit `53ca7f9` on branch `well-known-agent-skills-single-file`, base `bf01f88`.
+Task: [well-known-agent-skills-single-file](./well-known-agent-skills-single-file.md) · [Brainstorm](./brainstorm.md) · [Todos](./todos.md) Status: complete, merged locally to `main` (no push). Implementation commit `53ca7f9` on branch `well-known-agent-skills-single-file`, base `bf01f88`.
 
 ## What shipped
 

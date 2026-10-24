@@ -1,11 +1,6 @@
 # Task execution: Environment activity window
 
-Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory)
-Archive directory: `TASKS/COMPLETE/2026-10-18-environment-activity-window/`
-Worker/session: implementation worker (Claude Opus 5)
-Worktree: `.worktrees/environment-activity-window` (provisioned by orchestrator; removed after integration)
-Branch: `environment-activity-window`
-Base commit: 87fe802
+Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory) Archive directory: `TASKS/COMPLETE/2026-10-18-environment-activity-window/` Worker/session: implementation worker (Claude Opus 5) Worktree: `.worktrees/environment-activity-window` (provisioned by orchestrator; removed after integration) Branch: `environment-activity-window` Base commit: 87fe802
 
 Orchestrator: copy this template unchanged to `TASKS/PLANNING/<task>/todos.md` when planning begins. Only after the user explicitly indicates brainstorming is complete, replace placeholders and fill in a descriptive, ordered checkbox plan, including nested steps where useful. Worker: track progress directly in the checklist. Check off completed items and append a short update after ` ~ `, for example: `- [x] Add activation endpoint. ~ Validation tests pass.` Add a separate details section only when needed and reference it from the checklist item. The orchestrator and user should already have clearly outlined the requirements. Work within that agreed scope; escalate requirement questions only when a requirement has obviously been omitted.
 

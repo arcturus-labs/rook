@@ -14,9 +14,7 @@ status_history:
 
 # Pi plugin — 1
 
-Architecture: [Agent plugins](../../ARCHITECTURE/agent-plugins.md).
-Future work: [agent-plugins backlog](../../BACKLOG/agent-plugins.md).
-Planning: [brainstorm](WIP/brainstorm.md) and [execution checklist](WIP/todos.md).
+Architecture: [Agent plugins](../../ARCHITECTURE/agent-plugins.md). Future work: [agent-plugins backlog](../../BACKLOG/agent-plugins.md). Planning: [brainstorm](WIP/brainstorm.md) and [execution checklist](WIP/todos.md).
 
 ## Approved scope
 

@@ -1,9 +1,6 @@
 # Brainstorm: Discover WebMCP tools before injecting the connection script
 
-Official task: [webmcp-discovery-before-injection.md](webmcp-discovery-before-injection.md)
-Completed artifacts: `TASKS/COMPLETE/2026-10-14-webmcp-discovery-before-injection/`
-Execution plan: [todos.md](todos.md)
-Status: ready for implementation
+Official task: [webmcp-discovery-before-injection.md](webmcp-discovery-before-injection.md) Completed artifacts: `TASKS/COMPLETE/2026-10-14-webmcp-discovery-before-injection/` Execution plan: [todos.md](todos.md) Status: ready for implementation
 
 ## Initial user details
 

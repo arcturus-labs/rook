@@ -54,8 +54,7 @@ node TASKS/WIP/2026-10-16-mac-observer/qa-product.mjs
 
 ### Durable actual-product evidence
 
-Command: `node TASKS/WIP/2026-10-16-mac-observer/qa-product.mjs`. Source and assertions are committed next to this outcome. Successful isolated home:
-`/var/folders/bg/0268b14n1xd_3lnfz7511hpc0000gn/T/rook-mac-product-u79XrN`, nonproduction port **64553**. Period **1s**, TTL **6s**, GC **1s**. No seeding or production home/port/data. Retained `qa-summary.json` records checkpoints and cleanup; service/helper logs remain in that private temporary home. Second isolated helper home `rook-mac-other-idTrCF` is also stopped.
+Command: `node TASKS/WIP/2026-10-16-mac-observer/qa-product.mjs`. Source and assertions are committed next to this outcome. Successful isolated home: `/var/folders/bg/0268b14n1xd_3lnfz7511hpc0000gn/T/rook-mac-product-u79XrN`, nonproduction port **64553**. Period **1s**, TTL **6s**, GC **1s**. No seeding or production home/port/data. Retained `qa-summary.json` records checkpoints and cleanup; service/helper logs remain in that private temporary home. Second isolated helper home `rook-mac-other-idTrCF` is also stopped.
 
 Passed checkpoints:
 1. Actual script-managed service and release helper started, not a fixture HTTP substitute.

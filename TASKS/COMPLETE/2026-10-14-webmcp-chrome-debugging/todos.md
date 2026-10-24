@@ -1,9 +1,6 @@
 # Task execution: Diagnose WebMCP discovery failure in Chrome
 
-Session: Codex, direct execution without delegation
-Worktree: `.worktrees/webmcp-chrome-debugging`
-Branch: `webmcp-chrome-debugging`
-Base commit: `e45e8be`
+Session: Codex, direct execution without delegation Worktree: `.worktrees/webmcp-chrome-debugging` Branch: `webmcp-chrome-debugging` Base commit: `e45e8be`
 
 ## Checklist
 

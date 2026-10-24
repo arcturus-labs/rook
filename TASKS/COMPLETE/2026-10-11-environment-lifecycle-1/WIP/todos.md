@@ -1,11 +1,6 @@
 # Task execution: Environment lifecycle — 1
 
-Official task: [environment-lifecycle-1.md](../../KANBAN/environment-lifecycle-1.md)
-Planning directory: `TASKS/WIP/2026-10-11-environment-lifecycle-1/`
-Worker/session: one retained-context worker for all stages (service → observer → plugins → integration), then parent review/rerun from the same retained session; no separate review child.
-Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/environment-lifecycle-1` (orchestrator-provisioned)
-Branch: `environment-lifecycle-1`
-Base commit: committed main at provisioning; exact SHA recorded in `dispatch.md`.
+Official task: [environment-lifecycle-1.md](../../KANBAN/environment-lifecycle-1.md) Planning directory: `TASKS/WIP/2026-10-11-environment-lifecycle-1/` Worker/session: one retained-context worker for all stages (service → observer → plugins → integration), then parent review/rerun from the same retained session; no separate review child. Worktree: `/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/environment-lifecycle-1` (orchestrator-provisioned) Branch: `environment-lifecycle-1` Base commit: committed main at provisioning; exact SHA recorded in `dispatch.md`.
 
 Approved design: [brainstorm.md](brainstorm.md), including final readiness notes. No compatibility layers, cache, deactivation, historical replay, or forced long-session compaction QA. No merge/archive until the user reviews all Rook instructions/prompts.
 
@@ -69,10 +64,7 @@ Service evidence: [service-evidence.md](service-evidence.md). User prompt review
 - [x] Tests: independent slow/failing ancestors, leaf miss/error, focused tab/window transitions, navigation eligibility, late completed observations, repeated wake/startup and suspension/alarm recovery, no history/cache/deactivation paths.
 - [x] Update observer product QA to the expiry-based service contract; run applicable unit/type/build/browser checks and commit scoped handoff.
 
-Observer evidence: [observer-evidence.md](observer-evidence.md). Review fixes applied:
-P0 settings-key listener (`storageKeys`/`isSettingsChange`), P1 exact-origin
-semantics + deterministic `report.test.ts` (7 tests), P2 probe-signature hygiene
-and raw-value options comment. Observer suite 25/25 incl. real-service e2e.
+Observer evidence: [observer-evidence.md](observer-evidence.md). Review fixes applied: P0 settings-key listener (`storageKeys`/`isSettingsChange`), P1 exact-origin semantics + deterministic `report.test.ts` (7 tests), P2 probe-signature hygiene and raw-value options comment. Observer suite 25/25 incl. real-service e2e.
 
 ### 3. Shared plugin guidance
 
@@ -85,24 +77,8 @@ and raw-value options comment. Observer suite 25/25 incl. real-service e2e.
 - [x] Produce `TASKS/WIP/2026-10-11-environment-lifecycle-1/agent-instructions-review.md` with every Rook-supplied instruction/prompt, clearly separating persistent/system contribution, shared skill, and normal-message/example content (inventory seed examples even if unchanged). User approval remains unchecked.
 - [x] Run plugin tests/typecheck and commit scoped handoff.
 
-Plugin evidence: shared source `plugins/rook-instructions.md`; Pi loads it verbatim into
-`sections.rook` via `rookInstructions()` (`plugins/pi/index.ts`); review packet
-`agent-instructions-review.md` (machine-checked verbatim: shared source + SKILL.md).
-Prompt-review Stop-1 rework: `plugins/environment-lifecycle.md` deleted, replaced by
-`plugins/rook-instructions.md` (what-Rook-is intro per vocabulary, compaction retention
-+ skill/capability-paths bullet, known-ID recovery; no Why-this-exists, no Presence
-boundaries, no self filename mention); `PRODUCT/overview.md` added with the same intro;
-User-approved edit: environment definition added to intro (web/native/mobile/location/event),
-mirrored in overview + vocabulary with new environment-aware/capable terms; compaction
-bullets reworked to IDs (still useful) + task relevance + description (linked) + paths;
-Pi integration/tests/README/review packet/agent-plugins.md updated; RED (new test vs old
-impl/file) then GREEN recorded.
-RED: existing prompt-shape assertion failed after guidance was added to the section
-(expected — section content changed); GREEN after test updated to assert verbatim
-shared-source markers, preservation of other sections, and no duplication (1/1).
-Typecheck `tsc -p plugins/pi/tsconfig.json` passed; `dev/fixture-site` server test 1/1.
-No heartbeat/read reactivation, no placeholder hosts, no seed changes.
-User prompt review and integration remain outstanding.
+Plugin evidence: shared source `plugins/rook-instructions.md`; Pi loads it verbatim into `sections.rook` via `rookInstructions()` (`plugins/pi/index.ts`); review packet `agent-instructions-review.md` (machine-checked verbatim: shared source + SKILL.md). Prompt-review Stop-1 rework: `plugins/environment-lifecycle.md` deleted, replaced by `plugins/rook-instructions.md` (what-Rook-is intro per vocabulary, compaction retention
++ skill/capability-paths bullet, known-ID recovery; no Why-this-exists, no Presence boundaries, no self filename mention); `PRODUCT/overview.md` added with the same intro; User-approved edit: environment definition added to intro (web/native/mobile/location/event), mirrored in overview + vocabulary with new environment-aware/capable terms; compaction bullets reworked to IDs (still useful) + task relevance + description (linked) + paths; Pi integration/tests/README/review packet/agent-plugins.md updated; RED (new test vs old impl/file) then GREEN recorded. RED: existing prompt-shape assertion failed after guidance was added to the section (expected — section content changed); GREEN after test updated to assert verbatim shared-source markers, preservation of other sections, and no duplication (1/1). Typecheck `tsc -p plugins/pi/tsconfig.json` passed; `dev/fixture-site` server test 1/1. No heartbeat/read reactivation, no placeholder hosts, no seed changes. User prompt review and integration remain outstanding.
 
 ### 4. Integration, docs, and product evidence
 
@@ -116,13 +92,7 @@ User prompt review and integration remain outstanding.
 - [x] Capture component commit SHAs, command results, product evidence, residual limitations, and reset/extension reload instructions in task evidence. No guided walkthrough required; the prompt review is mandatory.
 - [x] Commit integration-only handoff and run fresh read-only review; parent dispositions/fixes and affected revalidation follow.
 
-Integration evidence: [integration-evidence.md](integration-evidence.md).
-Client fixtures use restart-based expiry coverage (no deactivation endpoint).
-`scripts/qa.sh` 12/12 after fixing missing `run`/`seed` helpers (RED: `run is not
-defined`). Isolated product QA on ports 17891/17892 covered activation, restart
-emptiness, GC expiry with surviving detail/files, session-count increment, ID logs,
-and settings creation. All QA homes removed; production untouched. User prompt
-review remains parent-owned and pending.
+Integration evidence: [integration-evidence.md](integration-evidence.md). Client fixtures use restart-based expiry coverage (no deactivation endpoint). `scripts/qa.sh` 12/12 after fixing missing `run`/`seed` helpers (RED: `run is not defined`). Isolated product QA on ports 17891/17892 covered activation, restart emptiness, GC expiry with surviving detail/files, session-count increment, ID logs, and settings creation. All QA homes removed; production untouched. User prompt review remains parent-owned and pending.
 
 ### 5. User gate and completion
 

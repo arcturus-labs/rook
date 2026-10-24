@@ -1,8 +1,6 @@
 # Outcome: Environment activity window
 
-Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory)
-Planning and execution: [brainstorm.md](./brainstorm.md), [todos.md](./todos.md)
-Branch: `environment-activity-window` (base `87fe802`), merged locally into `main`. Nothing pushed.
+Official task: [environment-activity-window](environment-activity-window.md) (archived with this directory) Planning and execution: [brainstorm.md](./brainstorm.md), [todos.md](./todos.md) Branch: `environment-activity-window` (base `87fe802`), merged locally into `main`. Nothing pushed.
 
 ## What changed
 

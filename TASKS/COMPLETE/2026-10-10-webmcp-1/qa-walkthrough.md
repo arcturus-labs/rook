@@ -1,8 +1,6 @@
 # WebMCP — 1 product QA walkthrough
 
-Official task: [webmcp-1.md](webmcp-1.md)
-Planning directory: `TASKS/WIP/2026-10-10-webmcp-1/`
-Related evidence: [brainstorm](./brainstorm.md), [browser feasibility](./browser-feasibility.md), [backend evidence](./backend-evidence.md), [section-4/5 transport notes](./todos.md)
+Official task: [webmcp-1.md](webmcp-1.md) Planning directory: `TASKS/WIP/2026-10-10-webmcp-1/` Related evidence: [brainstorm](./brainstorm.md), [browser feasibility](./browser-feasibility.md), [backend evidence](./backend-evidence.md), [section-4/5 transport notes](./todos.md)
 
 This records the requested real-Chrome → observer → Rook → Pi product QA (todo section 6) and the durable-documentation pass (section 7). It is reproducible evidence, not a substitute for the automated suites. Photos live in [`images/`](./images/); their text was independently re-verified (OCR) before committing, and any capture that did not match its step was re-taken.
 

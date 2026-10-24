@@ -1,9 +1,6 @@
 # Brainstorm: Environment lifecycle — 1
 
-Official task: [environment-lifecycle-1.md](../../KANBAN/environment-lifecycle-1.md)
-Planning directory: `TASKS/WIP/2026-10-11-environment-lifecycle-1/`
-Execution plan: [todos.md](./todos.md)
-Status: approved for implementation; mandatory user prompt review remains a completion gate.
+Official task: [environment-lifecycle-1.md](../../KANBAN/environment-lifecycle-1.md) Planning directory: `TASKS/WIP/2026-10-11-environment-lifecycle-1/` Execution plan: [todos.md](./todos.md) Status: approved for implementation; mandatory user prompt review remains a completion gate.
 
 Consolidated at the user's request. This document keeps the current decisions and relevant inspection evidence, rather than superseded proposals and Q&A. Read it as the selected design for this task. Preserve these decisions when preparing the execution plan; raise genuinely unresolved implementation issues rather than reopening settled behavior.
 

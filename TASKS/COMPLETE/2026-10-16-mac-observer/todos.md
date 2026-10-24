@@ -1,11 +1,6 @@
 # Task execution: Mac observer — application awareness and presence
 
-Official task: [mac-observer](mac-observer.md)
-Completed artifacts: `TASKS/COMPLETE/2026-10-16-mac-observer/`
-Worker/session: serial native-runtime → owned-launcher → integration/QA → read-only review; see [dispatch board](dispatch.md)
-Worktrees: `.worktrees/mac-observer-runtime`, `.worktrees/mac-observer-lifecycle`, `.worktrees/mac-observer` (orchestrator-provisioned)
-Branches: `mac-observer-runtime`, `mac-observer-lifecycle`, `mac-observer`
-Provisioned base: `567652c` (dispatch board); integration validation base: `429cb73`; first blocked checkpoint: `8912566`.
+Official task: [mac-observer](mac-observer.md) Completed artifacts: `TASKS/COMPLETE/2026-10-16-mac-observer/` Worker/session: serial native-runtime → owned-launcher → integration/QA → read-only review; see [dispatch board](dispatch.md) Worktrees: `.worktrees/mac-observer-runtime`, `.worktrees/mac-observer-lifecycle`, `.worktrees/mac-observer` (orchestrator-provisioned) Branches: `mac-observer-runtime`, `mac-observer-lifecycle`, `mac-observer` Provisioned base: `567652c` (dispatch board); integration validation base: `429cb73`; first blocked checkpoint: `8912566`.
 
 Brainstorming is complete. The user authorized autonomous TDD implementation, automated product QA, local integration, then immediate serial dispatch of mac-capabilities. No human walkthrough/QA gate. Update checkboxes with actual evidence, not intentions. Preserve prior brainstorm history; the final agreements and this checklist override earlier proposals.
 

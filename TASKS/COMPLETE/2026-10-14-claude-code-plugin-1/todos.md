@@ -1,9 +1,6 @@
 # Task execution: Claude Code Rook plugin
 
-Official task: TASKS/KANBAN/claude-code-plugin-1.md
-Planning directory: TASKS/WIP/2026-10-14-claude-code-plugin-1/
-Worktree/branch: .worktrees/claude-code-plugin-1 / claude-code-plugin-1 (parent provisioned after Codex cleanup)
-Worker/base: official card at dispatch.
+Official task: TASKS/KANBAN/claude-code-plugin-1.md Planning directory: TASKS/WIP/2026-10-14-claude-code-plugin-1/ Worktree/branch: .worktrees/claude-code-plugin-1 / claude-code-plugin-1 (parent provisioned after Codex cleanup) Worker/base: official card at dispatch.
 
 ## Checklist
 

@@ -1,9 +1,6 @@
 # Task execution: phantom WebMCP capabilities
 
-Official task: TASKS/KANBAN/webmcp-phantom-capabilities.md
-Planning directory: TASKS/COMPLETE/2026-10-14-webmcp-phantom-capabilities/
-Worktree: .worktrees/webmcp-phantom-capabilities (provisioned by orchestrator) / branch `webmcp-phantom-capabilities`
-Worker: native worker, `claude-bridge/claude-sonnet-5-5:low`
+Official task: TASKS/KANBAN/webmcp-phantom-capabilities.md Planning directory: TASKS/COMPLETE/2026-10-14-webmcp-phantom-capabilities/ Worktree: .worktrees/webmcp-phantom-capabilities (provisioned by orchestrator) / branch `webmcp-phantom-capabilities` Worker: native worker, `claude-bridge/claude-sonnet-5-5:low`
 
 Simple checklist (operator-requested; no normal brainstorming). Check items off with a short note after ` ~ `.
 

@@ -1,8 +1,6 @@
 # Brainstorm: OMP and OpenCode Rook plugins
 
-Official task: TASKS/KANBAN/omp-opencode-plugins-1.md
-Execution: [todos.md](todos.md)
-Status: ready; operator waived brainstorming and authorized autonomous execution.
+Official task: TASKS/KANBAN/omp-opencode-plugins-1.md Execution: [todos.md](todos.md) Status: ready; operator waived brainstorming and authorized autonomous execution.
 
 ## Mandate / capability set
 
