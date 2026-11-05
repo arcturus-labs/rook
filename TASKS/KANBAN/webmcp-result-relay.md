@@ -1,11 +1,12 @@
 ---
 type: task
-status: in-progress
+status: blocked
 board_order: 4400
 created: 2026-11-04
 touched: 2026-11-04
 status_history:
   - "2026-11-04 | created -> in-progress"
+  - "2026-11-04 | in-progress -> blocked | async runner missing host dependencies"
 ---
 
 # Relay WebMCP results through the Chrome extension worker
@@ -25,4 +26,6 @@ User explicitly waived brainstorming and authorized immediate implementation.
 ## Execution
 
 Planning: `TASKS/WIP/2026-11-04-webmcp-result-relay/`.
-Worker: pending launch; branch/worktree `webmcp-result-relay` / `.worktrees/webmcp-result-relay`.
+Worker launch blocked; run `dbb3ec37-d0a2-4f56-9568-e8e05487b140`. Branch/worktree `webmcp-result-relay` / `.worktrees/webmcp-result-relay`, base `f1fc3f0887798ad6eb292fc80e11811dbd883b11`. Both checkouts verified clean after failed launch; no implementation edits.
+
+Blocker: background runner reports host package `/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent` lacks dependencies `@earendil-works/chord` and `@earendil-works/chord/context`. Repair runner prerequisites or obtain user approval for another execution mode before retrying.
