@@ -46,9 +46,6 @@ export async function webMcpPage(environmentId: string, port: number) {
     return 'web:' + url.host + (url.pathname.split('/').filter(Boolean).length ? '/' + url.pathname.split('/').filter(Boolean).join('/') : '');
   };
   const valid = () => !stopped && identity() === environmentId && window === window.top;
-  async function post(path: string, body: object, method = 'POST') {
-    return fetch(origin + path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000), credentials: 'omit' });
-  }
   async function snapshot() {
     const current = ++revision, connection = generation, credential = token;
     try {
@@ -111,7 +108,9 @@ export async function webMcpPage(environmentId: string, port: number) {
             result = { ok: false, error: { code, message: 'The browser could not complete the tool execution.' } };
           }
           if (!valid() || connection !== generation) return;
-          await post('/rook/webmcp/result', { call_id: call.call_id, document_token: credential, result });
+          // The trusted worker submits the result: a site-origin loopback request
+          // can be blocked by the browser, and the worker revalidates ownership.
+          await chrome.runtime.sendMessage({ type: 'webmcp-result', environmentId, token: credential, callId: call.call_id, result });
         })().catch(() => log('result_failed'));
       });
     } catch { if (connection === generation) lost(); }

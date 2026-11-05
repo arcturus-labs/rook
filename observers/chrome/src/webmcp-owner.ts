@@ -114,6 +114,20 @@ export class WebMcpOwners {
         transportLog('registered', { tabId: owner.tabId });
         return { token: owner.token };
       }
+      // Results carry no page-supplied identity: the stored credential and the
+      // validated owner above decide where the submission goes. An executed
+      // action is submitted at most once and never retried.
+      if (message.type === 'webmcp-result') {
+        const callId = typeof message.callId === 'string' ? message.callId : '';
+        const result = message.result;
+        if (!owner.token || message.token !== owner.token || !callId.trim() || callId.length > 128 || !result || typeof result !== 'object' || Array.isArray(result)) {
+          transportLog('rejected_result', { tabId: owner.tabId, registered: !!owner.token, credentialMatches: !!owner.token && message.token === owner.token,
+            callIdValid: !!callId.trim() && callId.length <= 128, resultValid: !!result && typeof result === 'object' && !Array.isArray(result) }); return;
+        }
+        const response = await this.request(owner.port, '/result', { call_id: callId, document_token: owner.token, result });
+        transportLog(response.ok ? 'result_relayed' : 'result_http_error', { tabId: owner.tabId, status: response.status });
+        return { ok: response.ok };
+      }
       if (message.type === 'webmcp-snapshot' && message.token === owner.token && typeof message.revision === 'number' && message.revision > (owner.revision ?? 0)) {
         owner.revision = message.revision;
         await this.save(owners);
