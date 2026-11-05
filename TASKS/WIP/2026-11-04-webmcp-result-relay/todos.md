@@ -2,17 +2,17 @@
 
 Official task: `TASKS/KANBAN/webmcp-result-relay.md`
 Planning directory: `TASKS/WIP/2026-11-04-webmcp-result-relay/`
-Worker/session: pending launch
+Worker/session: `a6c8639f-3f81-4f0c-9a08-815fb1c88450` (native async worker, `claude-bridge/claude-opus-5`)
 Worktree: `.worktrees/webmcp-result-relay`
 Branch: `webmcp-result-relay`
-Base: committed main at dispatch; see launch record.
+Base: `41ada6fc672e8233e3f87bb7b8ac984880707b82` (clean main, refreshed before successful retry).
 
 ## Checklist
 
 - [x] Orchestrator reviews agreed scope and relevant project guidance.
 - [x] Create task and task-specific scope/execution records; user explicitly waived brainstorming.
 - [x] Move planning directory to dated WIP and update links (orchestrator).
-- [ ] Verify clean committed main, provision matching branch/worktree and launch worker (orchestrator).
+- [x] Verify clean committed main, provision matching branch/worktree and launch worker (orchestrator).
 - [ ] Worker verifies assigned branch/worktree, reads AGENTS.md, task records, applicable factory worker/integration references and relevant PRODUCT/ARCHITECTURE docs.
 - [ ] Add failing regression coverage for result relay, successful/error results, stale/foreign sender and token rejection, and network failures using existing test conventions.
 - [ ] Relay result submission via extension worker, reusing established ownership/message validation. Remove direct result fetch from injected script without relocating SSE or native tool execution.
