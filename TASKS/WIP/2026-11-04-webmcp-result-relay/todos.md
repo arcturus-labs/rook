@@ -1,7 +1,7 @@
 # Task execution: WebMCP result relay
 
 Official task: `TASKS/KANBAN/webmcp-result-relay.md`
-Planning directory: `TASKS/PLANNING/webmcp-result-relay/`
+Planning directory: `TASKS/WIP/2026-11-04-webmcp-result-relay/`
 Worker/session: pending launch
 Worktree: `.worktrees/webmcp-result-relay`
 Branch: `webmcp-result-relay`
@@ -11,7 +11,7 @@ Base: committed main at dispatch; see launch record.
 
 - [x] Orchestrator reviews agreed scope and relevant project guidance.
 - [x] Create task and task-specific scope/execution records; user explicitly waived brainstorming.
-- [ ] Move planning directory to dated WIP and update links (orchestrator).
+- [x] Move planning directory to dated WIP and update links (orchestrator).
 - [ ] Verify clean committed main, provision matching branch/worktree and launch worker (orchestrator).
 - [ ] Worker verifies assigned branch/worktree, reads AGENTS.md, task records, applicable factory worker/integration references and relevant PRODUCT/ARCHITECTURE docs.
 - [ ] Add failing regression coverage for result relay, successful/error results, stale/foreign sender and token rejection, and network failures using existing test conventions.

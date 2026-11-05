@@ -24,5 +24,5 @@ User explicitly waived brainstorming and authorized immediate implementation.
 
 ## Execution
 
-Planning: `TASKS/PLANNING/webmcp-result-relay/` (move to dated WIP at dispatch).
+Planning: `TASKS/WIP/2026-11-04-webmcp-result-relay/`.
 Worker: pending launch; branch/worktree `webmcp-result-relay` / `.worktrees/webmcp-result-relay`.
