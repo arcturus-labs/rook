@@ -34,7 +34,15 @@ Updated and followed the affected setup-guide browser installation/options and P
 
 Closed the owned browser session, stopped only the isolated managed service, and removed only its disposable QA home. The user's normal browser/service/settings were untouched. Actual machine sleep/lock/freeze was not manually induced; watchdog coverage and forced-worker/browser lifecycle checks cover recovery paths, not a guarantee of availability while a page cannot run.
 
-## User verification after updating
+## Final user acceptance and cleanup
+
+On 2026-11-06, the user confirmed: “Okay, this all works perfectly.” Task accepted and finished; implementation commit `6e95617`.
+
+Removed the orphaned `webmcp-result-relay` directory left by the earlier partial Git worktree removal. Verified its branch tip `c7d6211` is an ancestor of main; its branch and Git worktree registration were already gone. Before deletion, stopped the isolated managed service on port 17771 through its ownership-checked launcher and identity-verified leftover fixture/test processes (ports 17772/49787 and the synthetic Mac-observer test runner/child). Confirmed all those PIDs and listeners exited. No normal service or browser was stopped. The extension-transport QA session/home had already been cleaned up.
+
+After cleanup, only the canonical main checkout remains in `git worktree list`, only `main` remains locally, and `.worktrees/` no longer exists. No pending task QA or integration gate remains.
+
+## Reusable verification after updating
 
 The extension is already rebuilt on main. In the user's Chrome profile:
 

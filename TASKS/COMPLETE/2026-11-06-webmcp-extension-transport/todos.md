@@ -11,3 +11,4 @@ User-directed workflow: direct on clean main, no worker/worktree.
 - [x] Independently operate public HTTPS PizzaMaker with local-network access denied using isolated real service/extension; record success/error and zero page-origin requests in outcome.md and public-site-evidence.json.
 - [x] Update architecture/setup/readme/checker and verification guidance; follow affected setup steps with isolated settings.
 - [x] Record outcome, stop owned QA resources, archive task and commit on main. Announce completion after commit.
+- [x] Record user's explicit successful verification; stop verified leftover relay QA processes, remove orphaned relay worktree files and confirm only main remains.
