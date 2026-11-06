@@ -17,7 +17,7 @@ function installChromeStub() {
     permissions: { onRemoved: { addListener() {} }, onAdded: { addListener() {} }, contains: async () => false },
     storage: { local: { get: async () => ({}), set: async () => {} }, onChanged: { addListener() {} } },
     alarms: { clear: async () => {}, create: async () => {}, onAlarm: { addListener() {} } },
-    runtime: { onMessage: { addListener() {} }, onStartup: { addListener() {} }, onInstalled: { addListener() {} } },
+    runtime: { onConnect: { addListener() {} }, onMessage: { addListener() {} }, onStartup: { addListener() {} }, onInstalled: { addListener() {} } },
   };
 }
 installChromeStub();

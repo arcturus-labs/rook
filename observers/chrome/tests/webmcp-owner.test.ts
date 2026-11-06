@@ -135,6 +135,10 @@ test('worker relays tool results under its own credential and rejects forged, st
     const submissions = () => requests.filter(request => request.url.endsWith('/result'));
     assert.equal(await relay({ token: 'secret-1', callId: 'call-1', result }), undefined, 'no relay before registration');
     assert.deepEqual(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, sender), { token: 'secret-1' });
+    assert.equal(await manager.message({ type: 'webmcp-events', environmentId: 'web:example.test/a', token: 'forged' }, sender), undefined);
+    assert.equal(await manager.message({ type: 'webmcp-events', environmentId: 'web:example.test/a', token: 'secret-1' }, { ...sender, documentId: 'stale' }), undefined);
+    assert.deepEqual(await manager.message({ type: 'webmcp-events', environmentId: 'web:example.test/a', token: 'secret-1', port: 7665 }, sender),
+      { environmentId: 'web:example.test/a', token: 'secret-1', port: 17665 }, 'stream destination comes only from the validated owner');
     assert.deepEqual(await relay({ token: 'secret-1', callId: 'call-1', result }), { ok: true });
     assert.equal(submissions().length, 1);
     assert.equal(submissions()[0].url, 'http://127.0.0.1:17665/rook/webmcp/result');

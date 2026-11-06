@@ -114,6 +114,11 @@ export class WebMcpOwners {
         transportLog('registered', { tabId: owner.tabId });
         return { token: owner.token };
       }
+      // Only the Port handler consumes this authorization. It uses stored
+      // identity/port/credential, never a page-supplied network destination.
+      if (message.type === 'webmcp-events' && owner.token && message.token === owner.token) {
+        return { environmentId: owner.id, port: owner.port, token: owner.token };
+      }
       // Results carry no page-supplied identity: the stored credential and the
       // validated owner above decide where the submission goes. An executed
       // action is submitted at most once and never retried.

@@ -11,19 +11,25 @@ function fixture(supported = true) {
   const context = new EventTarget() as any;
   context.getTools = async () => tools;
   context.executeTool = async (tool: any, args: object) => { executed.push({ tool, args }); if (tool.name === 'throws') throw new DOMException('private', 'DataError'); return '{"changed":true}'; };
-  class Stream extends EventTarget {
-    onerror?: () => void; closed = false;
-    constructor(public url: string) { super(); streams.push(this); }
-    close() { this.closed = true; }
-    emit(name: string, data: object = {}) { this.dispatchEvent(new MessageEvent(name, { data: JSON.stringify(data) })); }
+  class Stream {
+    closed = false;
+    listeners: ((event: any) => void)[] = [];
+    disconnects: (() => void)[] = [];
+    onMessage = { addListener: (fn: (event: any) => void) => this.listeners.push(fn) };
+    onDisconnect = { addListener: (fn: () => void) => this.disconnects.push(fn) };
+    constructor() { streams.push(this); }
+    disconnect() { this.closed = true; }
+    onerror() { this.disconnects.forEach(fn => fn()); }
+    postMessage(_message: object) {}
+    emit(name: string, data: object = {}) { if (!this.closed) this.listeners.forEach(fn => fn({ event: name, data })); }
   }
   const window = new EventTarget() as any; window.top = window;
-  const sandbox = vm.createContext({ URL, EventTarget, EventSource: Stream, DOMException, Date, Math, JSON,
+  const sandbox = vm.createContext({ URL, EventTarget, DOMException, Date, Math, JSON,
     location: { href: 'https://example.test/page?q=1' }, window, document: supported ? { modelContext: context } : {},
     console: { info() {} }, AbortSignal,
     setInterval: (fn: () => void) => { intervals.push(fn); return intervals.length; }, clearInterval() {},
     setTimeout: (fn: () => void) => { retries.push(fn); return retries.length; }, clearTimeout() {},
-    chrome: { runtime: { sendMessage: async (message: any) => { messages.push(message); return { token: `token-${messages.length}`, ok: true }; } } },
+    chrome: { runtime: { connect: () => new Stream(), sendMessage: async (message: any) => { messages.push(message); return { token: `token-${messages.length}`, ok: true }; } } },
     fetch: async (url: string, input: any) => { posts.push({ url, body: JSON.parse(input.body) }); return { ok: true }; },
   });
   vm.runInContext(source, sandbox);
@@ -34,6 +40,9 @@ function fixture(supported = true) {
   return { sandbox, start, messages, posts, executed, streams, intervals, retries, context, tool,
     results: () => messages.filter(message => message.type === 'webmcp-result'), setTools: (next: any[]) => { tools = next; } };
 }
+test('injected transport never creates a page-origin network connection', () => {
+  assert.doesNotMatch(source, /\b(?:EventSource|fetch|WebSocket|XMLHttpRequest)\s*\(/);
+});
 test('page discovery filters frames, copies WebIDL fields, updates complete snapshots and invokes RegisteredTool', async () => {
   const f = fixture(); f.start(); await tick();
   f.streams[0].emit('ready'); await tick();

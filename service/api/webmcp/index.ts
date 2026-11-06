@@ -92,8 +92,8 @@ export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway, envir
     return reply.code(204).send();
   });
 
-  // Page-held SSE dispatch channel. The hijacked raw response stays open for the
-  // page's lifetime; close/reconnect is the content script's responsibility.
+  // Extension-held SSE dispatch channel. The worker forwards over a document
+  // Port; Port loss aborts fetch, and the document reconnects with a fresh token.
   app.get(WEBMCP_EVENTS_PATH, (request, reply) => {
     const query = fields(request.query, ['environment_id', 'document_token']);
     const id = environmentId(query.environment_id);

@@ -7,7 +7,7 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--port') port = args[++i];
   else if (args[i] === '--live') live = true;
   else if (args[i] === '--help') {
-    console.log('Usage: scripts/check-chrome-webmcp.sh [--port PORT] [--live]\nDefault port: ROOK_PORT or 7665. Checks saved PizzaMaker tools.\n--live also calls set_pizza_size with {} (no change in the current demo).\nKeep PizzaMaker open and allow Chrome local access. JSON output; exit 0 passes, 1 fails, 2 invalid arguments.');
+    console.log('Usage: scripts/check-chrome-webmcp.sh [--port PORT] [--live]\nDefault port: ROOK_PORT or 7665. Checks saved PizzaMaker tools.\n--live also calls set_pizza_size with {} (no change in the current demo).\nKeep PizzaMaker open with Rook extension site access; website local access is not required. JSON output; exit 0 passes, 1 fails, 2 invalid arguments.');
     process.exit(0);
   } else {
     console.error('Unknown argument. Use --help.'); process.exit(2);
@@ -45,7 +45,7 @@ try {
       const result = await call.json();
       const ok = call.ok && result.isError === false && result.content === 'Could not determine a valid size. Please specify a size or number of guests.';
       finish(ok, { toolCount: names.size, httpStatus: call.status, liveVerified: ok,
-        ...(ok ? {} : { errorCode: typeof result.content?.code === 'string' ? result.content.code : 'unexpected_demo_result', nextAction: 'Keep the owner page awake; allow local access in Chrome site settings and inspect webmcp.connection logs. Calls are not retried.' }) });
+        ...(ok ? {} : { errorCode: typeof result.content?.code === 'string' ? result.content.code : 'unexpected_demo_result', nextAction: 'Keep the owner page awake; rebuild/reload Rook, refresh the page and inspect webmcp.connection/worker stream logs. Calls are not retried.' }) });
     }
   }
 } catch (error) {

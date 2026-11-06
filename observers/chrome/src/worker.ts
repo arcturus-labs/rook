@@ -1,4 +1,5 @@
 import { WebMcpOwners } from './webmcp-owner.js';
+import { relayWebMcpStream, type StreamOwner } from './webmcp-stream.js';
 import { acceptablePageLoad, activationBody, fitActivation, isSettingsChange, levels, observable, settingsFrom, webId, type Capability, type Metadata, type Settings } from './core.js';
 import { probeLevel } from './discovery.js';
 // Exported for deterministic unit tests of the probe-and-report contract.
@@ -59,6 +60,12 @@ async function observe(url: string, tab: chrome.tabs.Tab, config: Settings,
 const webMcpOwners = new WebMcpOwners(async () => (await settings()).servicePort, tab => {
   const load = tab.id === undefined ? undefined : loads.get(tab.id);
   return !!load && load.url === tab.url && !((load.statusCode >= 200 && load.statusCode < 300) || load.statusCode === 304);
+});
+chrome.runtime.onConnect.addListener(port => {
+  if (port.name !== 'rook-webmcp-events') return;
+  relayWebMcpStream(port, async message => port.sender
+    ? await webMcpOwners.message({ ...message, type: 'webmcp-events' }, port.sender) as StreamOwner | undefined
+    : undefined);
 });
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message?.type !== 'webmcp-register' && message?.type !== 'webmcp-snapshot' && message?.type !== 'webmcp-result') return;

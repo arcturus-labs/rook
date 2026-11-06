@@ -37,8 +37,7 @@ export async function webMcpPage(environmentId: string, port: number) {
   } catch { prior?.stop(); return { rook: 'discovery_failed' }; }
   if (prior?.id === environmentId && prior.port === port) { prior.refresh(); return { rook: 'refreshed' }; }
   prior?.stop();
-  const origin = `http://127.0.0.1:${port}`;
-  let stopped = false, source: EventSource | undefined, token = '', lastSeen = 0, retry: ReturnType<typeof setTimeout> | undefined;
+  let stopped = false, source: chrome.runtime.Port | undefined, token = '', lastSeen = 0, retry: ReturnType<typeof setTimeout> | undefined;
   let attempt = 0, generation = 0, revision = 0, disconnects = 0, reconnects = 0, downSince = Date.now();
   const log = (outcome: string, downtimeMs = 0) => console.info(JSON.stringify({ component: 'rook.chrome', operation: 'webmcp.connection', outcome, disconnects, reconnects, downtimeMs }));
   const identity = () => {
@@ -63,9 +62,9 @@ export async function webMcpPage(environmentId: string, port: number) {
   }
   function lost() {
     if (stopped || retry) return;
-    ++generation; token = ''; source?.close(); source = undefined;
+    ++generation; token = ''; source?.disconnect(); source = undefined;
     disconnects++; if (!downSince) downSince = Date.now(); log('disconnected');
-    // EventSource is closed before scheduling; there is only one retry loop.
+    // The old Port is closed before scheduling; there is only one retry loop.
     const delay = Math.min(30_000, 500 * 2 ** Math.min(attempt++, 6)) * (0.75 + Math.random() * 0.5);
     retry = setTimeout(() => { retry = undefined; void connect(); }, delay);
   }
@@ -82,18 +81,19 @@ export async function webMcpPage(environmentId: string, port: number) {
       if (!(await native.getTools()).some(tool => tool.window === window)) { await snapshot(); return; }
       if (!valid() || connection !== generation) return;
       const credential = token;
-      source = new EventSource(`${origin}/rook/webmcp/events?environment_id=${encodeURIComponent(environmentId)}&document_token=${encodeURIComponent(token)}`);
+      source = chrome.runtime.connect({ name: 'rook-webmcp-events' });
       lastSeen = Date.now();
-      source.addEventListener('ready', () => {
-        if (connection !== generation) return;
-        lastSeen = Date.now(); attempt = 0; reconnects++; log('connected', Date.now() - downSince); downSince = 0; void snapshot();
-      });
-      source.addEventListener('heartbeat', () => { lastSeen = Date.now(); });
-      source.onerror = () => { if (connection === generation) lost(); };
-      source.addEventListener('call', event => {
+      source.onDisconnect.addListener(() => { if (connection === generation) lost(); });
+      source.onMessage.addListener(event => {
+        if (!valid() || connection !== generation) return;
+        if (event.event === 'ready') {
+          lastSeen = Date.now(); attempt = 0; reconnects++; log('connected', Date.now() - downSince); downSince = 0; void snapshot(); return;
+        }
+        if (event.event === 'heartbeat') { lastSeen = Date.now(); return; }
+        if (event.event !== 'call') return;
         void (async () => {
           if (!valid() || connection !== generation) return;
-          const call = JSON.parse((event as MessageEvent).data);
+          const call = event.data;
           // Never execute stale dispatch after a suspended document resumes.
           if (Date.now() >= call.deadline) return;
           let result: object;
@@ -113,16 +113,20 @@ export async function webMcpPage(environmentId: string, port: number) {
           await chrome.runtime.sendMessage({ type: 'webmcp-result', environmentId, token: credential, callId: call.call_id, result });
         })().catch(() => log('result_failed'));
       });
+      source.postMessage({ type: 'open', environmentId, token: credential });
     } catch { if (connection === generation) lost(); }
   }
   const watchdog = setInterval(() => {
     if (!valid()) { controller.stop(); return; }
-    if (source && Date.now() - lastSeen > 45_000) lost();
+    if (source && Date.now() - lastSeen > 45_000) { lost(); return; }
+    // Actual Port traffic (not just an open Port) resets MV3's idle timer.
+    // No HTTP originates in the document; a frozen page can lose availability.
+    try { source?.postMessage({ type: 'ping' }); } catch { lost(); }
   }, 5_000);
   const changed = () => { void snapshot(); };
   const unload = () => controller.stop();
   const controller = { id: environmentId, port, refresh: changed, stop() {
-    stopped = true; ++generation; token = ''; source?.close(); clearTimeout(retry); clearInterval(watchdog);
+    stopped = true; ++generation; token = ''; source?.disconnect(); clearTimeout(retry); clearInterval(watchdog);
     native?.removeEventListener('toolchange', changed); window.removeEventListener('pagehide', unload);
     if (root.__rookWebMcp === controller) delete root.__rookWebMcp;
   } };

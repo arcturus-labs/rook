@@ -1,0 +1,75 @@
+{
+  "lifecycle": {
+    "effectiveLaunch": {
+      "browserLaunched": true,
+      "engine": "chrome",
+      "launchHash": 6242342707673554000
+    },
+    "launched": false,
+    "relaunchedBrowser": false,
+    "restartedBackground": false,
+    "restoreStatus": "not_configured",
+    "reused": true,
+    "saveStatus": "not_attempted"
+  },
+  "origin": "https://googlechromelabs.github.io/webmcp-tools/demos/pizza-maker/",
+  "result": {
+    "localNetworkPermission": "denied",
+    "loopbackPermission": "denied",
+    "pizzaSize": "Large",
+    "rookPageRequests": [],
+    "site": "https://googlechromelabs.github.io"
+  },
+  "webmcp": {
+    "available": true,
+    "experimental": true,
+    "status": "ready",
+    "toolCount": 7,
+    "tools": [
+      {
+        "description": "Add one or more toppings to the pizza",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "add_topping",
+        "origin": "https://googlechromelabs.github.io"
+      },
+      {
+        "description": "Manage pizza state",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "manage_pizza",
+        "origin": "https://googlechromelabs.github.io"
+      },
+      {
+        "description": "Remove a specific topping from the pizza",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "remove_topping",
+        "origin": "https://googlechromelabs.github.io"
+      },
+      {
+        "description": "Set the pizza size directly or infer it based on the number of people.",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "set_pizza_size",
+        "origin": "https://googlechromelabs.github.io"
+      },
+      {
+        "description": "Set the style of the pizza (colors/theme)",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "set_pizza_style",
+        "origin": "https://googlechromelabs.github.io"
+      },
+      {
+        "description": "Get a shareable URL for the current pizza creation",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "share_pizza",
+        "origin": "https://googlechromelabs.github.io"
+      },
+      {
+        "description": "Control pizza layers (sauce, cheese). Use \"add\", \"remove\", or \"toggle\".",
+        "frameId": "476501440B10CC72862885F5635EDE0E",
+        "name": "toggle_layer",
+        "origin": "https://googlechromelabs.github.io"
+      }
+    ],
+    "truncated": false,
+    "untrusted": true
+  }
+}

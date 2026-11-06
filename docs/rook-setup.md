@@ -178,7 +178,7 @@ Each plugin's own README (`plugins/<agent>/README.md`) has update and uninstall 
 This proves the whole chain: Chrome extension → server → plugin → their agent. Tell the person:
 
 1. **Open a new agent with no prior context** (a fresh session of an agent that has the Rook plugin loaded), so you know the plugin is what makes it work, not conversation history.
-2. In Chrome (the profile with the Rook extension), open the **Pizza Maker** demo: <https://googlechromelabs.github.io/webmcp-tools/demos/pizza-maker/>. If Chrome asks whether `googlechromelabs.github.io` may **Access other apps and services on this device**, they should **Allow** it: that is how the page's tools reach the local Rook server. Refresh the page once afterward.
+2. In Chrome (the profile with the Rook extension), open the **Pizza Maker** demo: <https://googlechromelabs.github.io/webmcp-tools/demos/pizza-maker/>. Rook needs extension site access, not the website's **Access other apps and services on this device** permission: all local-server requests run in the extension. That site permission may remain denied. If an older Rook installation causes a prompt, rebuild/reload the extension and refresh the page.
 3. In the new agent, ask it to **make a pizza based on that webpage** (for example: "Take a look at the website I have open and make me a pizza with everything"). The agent should find the page's environment through Rook, learn its pizza tools, and build the pizza on the page while they watch.
 
 If it works, they have the full thing. **If anything goes wrong, tell them to come back to you and ask for help**, and then help them. Diagnose in this order:
@@ -190,7 +190,7 @@ scripts/check-chrome-webmcp.sh            # are all 7 pizza tools saved?  (JSON;
 scripts/check-chrome-webmcp.sh --live     # does a live call through the page work?
 ```
 
-Common causes: the server is not running; the extension is not loaded or not allowed on all sites; the WebMCP flag is not enabled and Chrome was not relaunched; the Chrome "Access other apps and services on this device" permission was not allowed for the page; the pizza tab is a duplicate or sleeping tab (keep one tab open and awake, then refresh); or the agent was not started fresh with the plugin. [observers/chrome/SETUP.md](../observers/chrome/SETUP.md) has the full diagnostic list.
+Common causes: the server is not running; the extension is not loaded or not allowed on all sites; the WebMCP flag is not enabled and Chrome was not relaunched; the pizza tab is a duplicate or sleeping tab (keep one tab open and awake, then refresh); or the agent was not started fresh with the plugin. [observers/chrome/SETUP.md](../observers/chrome/SETUP.md) has the full diagnostic list.
 
 When it works, remind them: the same setup also covers any Mac app they focus (try Finder or Notes) and any website that publishes agent skills, `llms.txt`, or WebMCP tools. The pinned Rook icon in Chrome's toolbar, and the browser view at `http://127.0.0.1:7665/rook/client/`, show what Rook currently sees.
 
