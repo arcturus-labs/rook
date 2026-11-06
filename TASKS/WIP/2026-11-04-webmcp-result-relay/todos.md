@@ -2,10 +2,10 @@
 
 Official task: `TASKS/KANBAN/webmcp-result-relay.md`
 Planning directory: `TASKS/WIP/2026-11-04-webmcp-result-relay/`
-Worker/session: pending launch
+Worker/session: `bb92dc4e-0172-4b80-96f3-5bf1fb61ef0b` (native async worker, `claude-bridge/claude-sonnet-5`, per user request). Prior Opus run stopped; existing partial changes handed off without discarding.
 Worktree: `.worktrees/webmcp-result-relay`
 Branch: `webmcp-result-relay`
-Base: committed main at dispatch; see launch record.
+Base: `41ada6fc672e8233e3f87bb7b8ac984880707b82` (clean main, refreshed before successful retry).
 
 ## Checklist
 
