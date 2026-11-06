@@ -1,6 +1,6 @@
 ---
 type: task
-status: in-progress
+status: done
 board_order: 4400
 created: 2026-11-04
 touched: 2026-11-04
@@ -26,10 +26,12 @@ User explicitly waived brainstorming and authorized immediate implementation.
 
 ## Execution
 
-Planning: `TASKS/WIP/2026-11-04-webmcp-result-relay/`.
-Completed worker (awaiting parent acceptance/integration): `bb92dc4e-0172-4b80-96f3-5bf1fb61ef0b`, native async `worker` on `claude-bridge/claude-sonnet-5` (user requested Sonnet, not Opus). Previous Opus run `a6c8639f-3f81-4f0c-9a08-815fb1c88450` stopped; partial implementation preserved for Sonnet to inspect and continue. Worktree `.worktrees/webmcp-result-relay`, branch `webmcp-result-relay`, refreshed clean base `41ada6fc672e8233e3f87bb7b8ac984880707b82`. Scope includes regression tests and real cross-origin running-product QA; worker reports for parent acceptance without merging.
+Artifacts: `TASKS/COMPLETE/2026-11-04-webmcp-result-relay/`. See [outcome and manual validation](outcome.md).
 
-Implementation commit: `533c458`. Clean worker worktree. Worker reports 118/118 Chrome tests and 69/69 service tests, typechecks/builds passing. Real isolated service/extension QA demonstrated success and tool-error result delivery through worker HTTP with zero page-origin result requests; ownership loss returned `503 page_unavailable`. Evidence: worktree `TASKS/WIP/2026-11-04-webmcp-result-relay/todos.md`. Stale-token manual replay was not separately exercised live (unit validation and browser ownership transfer covered). Parent inspected implementation diff and evidence; no integration performed.
+User explicitly authorized local merge before their own manual check. Merged into main as `200c557`; extension rebuilt and all 118 Chrome tests/typecheck passed again on main. Production service/data were not touched. User's follow-up check remains unreported.
+Completed worker (accepted and integrated): `bb92dc4e-0172-4b80-96f3-5bf1fb61ef0b`, native async `worker` on `claude-bridge/claude-sonnet-5` (user requested Sonnet, not Opus). Previous Opus run `a6c8639f-3f81-4f0c-9a08-815fb1c88450` stopped; partial implementation preserved for Sonnet to inspect and continue. Worktree `.worktrees/webmcp-result-relay`, branch `webmcp-result-relay`, refreshed clean base `41ada6fc672e8233e3f87bb7b8ac984880707b82`. Scope includes regression tests and real cross-origin running-product QA; worker reports for parent acceptance without merging.
+
+Implementation commit: `533c458`. Clean worker worktree. Worker reports 118/118 Chrome tests and 69/69 service tests, typechecks/builds passing. Real isolated service/extension QA demonstrated success and tool-error result delivery through worker HTTP with zero page-origin result requests; ownership loss returned `503 page_unavailable`. Evidence: [execution record](todos.md). Stale-token manual replay was not separately exercised live (unit validation and browser ownership transfer covered). Parent inspected implementation diff and evidence; subsequently integrated at user request.
 
 Previous blocked launch: run `dbb3ec37-d0a2-4f56-9568-e8e05487b140`. Branch/worktree `webmcp-result-relay` / `.worktrees/webmcp-result-relay`, base `f1fc3f0887798ad6eb292fc80e11811dbd883b11`. Both checkouts verified clean after failed launch; no implementation edits.
 

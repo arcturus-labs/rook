@@ -1,7 +1,7 @@
 # WebMCP result relay — agreed scope
 
-Directory: `TASKS/WIP/2026-11-04-webmcp-result-relay/`
-Official task: `TASKS/KANBAN/webmcp-result-relay.md`
+Directory: `TASKS/COMPLETE/2026-11-04-webmcp-result-relay/`
+Official task: `TASKS/COMPLETE/2026-11-04-webmcp-result-relay/webmcp-result-relay.md`
 
 ## User-directed workflow
 
