@@ -30,7 +30,9 @@ function fixture(supported = true) {
   const start = () => vm.runInContext("webMcpPage('web:example.test/page',17665)", sandbox);
   const tool = { name: 'query', description: 'Query', window, inputSchema: { type: 'object' } };
   tools = [tool, { ...tool, window: {} }];
-  return { sandbox, start, messages, posts, executed, streams, intervals, retries, context, tool, setTools: (next: any[]) => { tools = next; } };
+  // posts stays empty in every scenario: the page must never fetch loopback.
+  return { sandbox, start, messages, posts, executed, streams, intervals, retries, context, tool,
+    results: () => messages.filter(message => message.type === 'webmcp-result'), setTools: (next: any[]) => { tools = next; } };
 }
 test('page discovery filters frames, copies WebIDL fields, updates complete snapshots and invokes RegisteredTool', async () => {
   const f = fixture(); f.start(); await tick();
@@ -39,12 +41,15 @@ test('page discovery filters frames, copies WebIDL fields, updates complete snap
   assert.equal(snapshot.tools.length, 1); assert.equal('window' in snapshot.tools[0], false);
   assert.equal(snapshot.tools[0].name, 'query');
   f.streams[0].emit('call', { call_id: 'one', tool_name: 'query', args: { x: 1 }, deadline: Date.now() + 1000 }); await tick();
-  assert.equal(f.executed[0].tool, f.tool); assert.equal(f.posts[0].body.result.value, '{"changed":true}');
+  assert.equal(f.executed[0].tool, f.tool);
+  // Sandbox objects come from another realm, so compare serialized messages.
+  assert.deepEqual(JSON.parse(JSON.stringify(f.results().at(-1))), { type: 'webmcp-result', environmentId: 'web:example.test/page', token: snapshot.token, callId: 'one', result: { ok: true, value: '{"changed":true}' } });
+  assert.equal(f.posts.length, 0, 'the page never submits the result itself');
   f.setTools([]); f.context.dispatchEvent(new Event('toolchange')); await tick();
   assert.equal(f.messages.at(-1).tools.length, 0);
   f.streams[0].emit('call', { call_id: 'two', tool_name: 'query', args: {}, deadline: Date.now() + 1000 }); await tick();
   assert.equal(f.streams[0].closed, true);
-  assert.equal(f.posts.length, 1, 'closed transport does not execute calls');
+  assert.equal(f.results().length, 1, 'closed transport does not execute calls');
   await f.start(); assert.equal(f.streams.length, 1);
   f.setTools([f.tool]); await f.start(); await tick(); assert.equal(f.streams.length, 2);
 });
@@ -60,11 +65,12 @@ test('deadline prevents resumed stale execution; navigation while executing drop
   f.streams[0].emit('call', { call_id: 'expired', tool_name: 'query', args: {}, deadline: Date.now() - 1 }); await tick(); assert.equal(f.executed.length, 0);
   f.setTools([{ ...f.tool, name: 'throws' }]);
   f.streams[0].emit('call', { call_id: 'error', tool_name: 'throws', args: {}, deadline: Date.now() + 1000 }); await tick();
-  assert.equal(f.posts[0].body.result.error.code, 'invalid_input'); assert.equal(JSON.stringify(f.posts).includes('private'), false);
+  assert.equal(f.results()[0].result.error.code, 'invalid_input'); assert.equal(JSON.stringify(f.messages).includes('private'), false);
   let resolve!: (result: string) => void;
   f.context.executeTool = () => new Promise<string>(done => { resolve = done; }); f.setTools([f.tool]);
   f.streams[0].emit('call', { call_id: 'lost', tool_name: 'query', args: {}, deadline: Date.now() + 1000 }); await tick();
-  f.streams[0].onerror(); resolve('secret'); await tick(); assert.equal(f.posts.length, 1);
+  f.streams[0].onerror(); resolve('secret'); await tick();
+  assert.equal(f.results().length, 1); assert.equal(f.posts.length, 0);
 });
 test('sleep-like heartbeat silence closes the source and schedules exactly one reconnect', async () => {
   const f = fixture(); f.start(); await tick(); f.streams[0].emit('ready'); await tick();

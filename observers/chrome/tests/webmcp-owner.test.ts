@@ -102,3 +102,65 @@ test('pending frozen injections and teardown do not block registration, snapshot
     assert.equal(await manager.message({ type: 'webmcp-register', environmentId: 'web:pizza.test' }, sender), undefined);
   } finally { globalThis.fetch = original; }
 });
+test('worker relays tool results under its own credential and rejects forged, stale or malformed submissions', async () => {
+  let stored: Record<string, unknown> = {}, resultStatus = 204, issued = 0;
+  const tabs = new Map<number, any>([
+    [1, { id: 1, url: 'https://example.test/a', status: 'complete', incognito: false }],
+    [2, { id: 2, url: 'https://other.test', status: 'complete', incognito: false }],
+  ]);
+  const requests: { url: string; body: any }[] = [], logs: string[] = [];
+  (globalThis as any).chrome = {
+    runtime: { id: 'extension' },
+    storage: { session: { get: async () => structuredClone(stored), set: async (value: object) => { stored = structuredClone(value); } } },
+    tabs: { query: async () => [...tabs.values()], get: async (id: number) => tabs.get(id) },
+    permissions: { contains: async () => true },
+    webNavigation: { getFrame: async ({ tabId }: any) => ({ url: tabs.get(tabId).url, documentId: `doc-${tabId}` }) },
+    scripting: { executeScript: async (input: any) => [{ frameId: 0, documentId: `doc-${input.target.tabId}`, result: input.func === discoverWebMcpTools ? true : { rook: 'started' } }] },
+  };
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const original = globalThis.fetch, originalInfo = console.info;
+  globalThis.fetch = (async (url: string, options: any) => {
+    const body = JSON.parse(options.body);
+    requests.push({ url, body });
+    if (url.endsWith('/result')) return new Response(null, { status: resultStatus });
+    return new Response(JSON.stringify({ document_token: `secret-${++issued}` }), { status: 200 });
+  }) as any;
+  console.info = (line: string) => { logs.push(line); };
+  try {
+    const manager = new WebMcpOwners(async () => 17665, () => false);
+    await manager.reconcile(); await settle();
+    const sender = { id: 'extension', tab: tabs.get(1), frameId: 0, documentId: 'doc-1' };
+    const relay = (message: object, from: object = sender) => manager.message({ type: 'webmcp-result', environmentId: 'web:example.test/a', ...message }, from as chrome.runtime.MessageSender);
+    const result = { ok: true, value: '{"size":"large"}' };
+    const submissions = () => requests.filter(request => request.url.endsWith('/result'));
+    assert.equal(await relay({ token: 'secret-1', callId: 'call-1', result }), undefined, 'no relay before registration');
+    assert.deepEqual(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, sender), { token: 'secret-1' });
+    assert.deepEqual(await relay({ token: 'secret-1', callId: 'call-1', result }), { ok: true });
+    assert.equal(submissions().length, 1);
+    assert.equal(submissions()[0].url, 'http://127.0.0.1:17665/rook/webmcp/result');
+    assert.deepEqual(submissions()[0].body, { call_id: 'call-1', document_token: 'secret-1', result });
+    const error = { ok: false, error: { code: 'tool_error', message: 'The browser could not complete the tool execution.' } };
+    assert.deepEqual(await relay({ token: 'secret-1', callId: 'call-2', result: error }), { ok: true });
+    assert.deepEqual(submissions().at(-1)!.body.result, error, 'failed executions are delivered too');
+    for (const forged of [{ token: 'forged', callId: 'call-3', result }, { token: 'secret-1', callId: '', result },
+      { token: 'secret-1', callId: 'x'.repeat(129), result }, { token: 'secret-1', callId: 'call-3', result: 'done' },
+      { token: 'secret-1', callId: 'call-3' }]) {
+      assert.equal(await relay(forged), undefined, JSON.stringify(Object.keys(forged)));
+    }
+    assert.equal(await relay({ token: 'secret-1', callId: 'call-3', result }, { ...sender, documentId: 'doc-old' }), undefined, 'a replaced document cannot submit');
+    assert.equal(await relay({ token: 'secret-1', callId: 'call-3', result }, { ...sender, frameId: 1 }), undefined, 'subframes cannot submit');
+    assert.equal(await relay({ token: 'secret-1', callId: 'call-3', result }, { ...sender, id: 'other-extension' }), undefined, 'foreign senders cannot submit');
+    assert.equal(await manager.message({ type: 'webmcp-result', environmentId: 'web:other.test', token: 'secret-1', callId: 'call-3', result }, sender as chrome.runtime.MessageSender), undefined, 'another environment cannot submit');
+    assert.equal(submissions().length, 2, 'rejected submissions are never forwarded');
+    assert.deepEqual(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, sender), { token: 'secret-2' });
+    assert.equal(await relay({ token: 'secret-1', callId: 'call-4', result }), undefined, 'a superseded credential is stale');
+    resultStatus = 409;
+    assert.deepEqual(await relay({ token: 'secret-2', callId: 'call-4', result }), { ok: false });
+    assert.equal(submissions().length, 3, 'a refused submission is not retried');
+    tabs.delete(1); await manager.reconcile(); await settle();
+    assert.equal(await relay({ token: 'secret-2', callId: 'call-5', result }), undefined, 'a closed owner cannot submit');
+    const diagnostics = logs.join('\n');
+    assert.ok(diagnostics.includes('"outcome":"result_relayed"') && diagnostics.includes('"outcome":"result_http_error"'), diagnostics);
+    assert.equal(diagnostics.includes('secret-1') || diagnostics.includes('secret-2') || diagnostics.includes('large') || diagnostics.includes('call-1'), false, 'diagnostics carry no credentials, results or call ids');
+  } finally { globalThis.fetch = original; console.info = originalInfo; }
+});
