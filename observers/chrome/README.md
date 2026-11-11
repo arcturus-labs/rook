@@ -50,6 +50,10 @@ Stub site for local QA and demos (ephemeral port, test-only; `tests/stub-site.ts
 
 Opt-in live smoke (network, never part of `npm test` or `scripts/qa.sh`): with an isolated service running, `ROOK_HOME=<isolated> ROOK_PORT=<nonproduction> npx tsx tests/smoke-evilmartians.ts [site-url ...]` visits real publishers (default `https://evilmartians.com/`; `https://developers.cloudflare.com/` also works), prints how many skills and files were activated, and saves a screenshot of a multi-file skill. An offline or changed public site is reported as an infrastructure result, not a failure.
 
+## Injectable WebMCP packages
+
+When Rook's activation response lists `injections` for the focused page, `src/injector.ts` runs each package in the page's main world (`chrome.scripting.executeScript`, `world: 'MAIN'`) through `src/injectable-page.ts`: the script is the body of an async function over `signal`, retried about 1, 2, 4, 8, 16 and 30 seconds with a 10-second attempt timeout and a fresh aborted-on-failure `AbortController` per attempt. A page marker (`__rookInjectables`) records `installing`, `installed` or `gave_up` per package hash, so reactivation does not inject again and a reload starts over. The worker console logs `injectable.install` lines (package and store names only) when the attempts end. Pages whose CSP forbids evaluating text report `unsupported`. The injector is separate from the WebMCP relay below; the relay publishes whatever the page then registers. See [external observers](../../ARCHITECTURE/external-observers.md#injectable-webmcp-packages). Real-Chromium coverage: `tests/injectable-e2e.test.ts`.
+
 ## WebMCP
 
 See [Chrome setup and checks](SETUP.md) for branded Chrome, local access permission, production verification and the reusable diagnostic scripts.

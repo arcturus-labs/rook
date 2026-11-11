@@ -36,6 +36,8 @@ The shared terms used across Rook's product and architecture documentation. One 
 
 **Environment service** — answers which environments are recently active, combines incoming artifacts with saved ones, and makes permitted capabilities available to agents.
 
+**Artifact store** — a directory of artifacts bound to environments by an `index.json` with `.gitignore`-style patterns over the environment id; Rook reads it on every activation. A `webmcp` entry is an injectable package the Chrome observer runs in the matching page.
+
 **Artifact service** — stores artifacts by environment, tracks versions of public content and the user's approval decisions, and supplies saved artifacts when an environment activates.
 
 **Rook client** — the browser views showing what Rook currently sees: recently active environments and their artifacts.

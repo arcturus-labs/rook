@@ -19,6 +19,8 @@ open http://127.0.0.1:17665/rook/client/
 scripts/run.sh stop
 ```
 
+Artifact stores: Rook reads `ARTIFACT_STORES` (default: this checkout's `demo-artifact-store` and `ROOK_HOME/artifact-store`; set it as a comma-separated list in the environment or a YAML list in `settings.yml`, absolute/`~/`/`file://` paths only) on every activation, so an isolated QA run can point at a temporary store with `ARTIFACT_STORES=/tmp/my-store scripts/run.sh` and edit packages without restarting. Activation answers `200 {"injections": [...]}` (never `204`); with the extension loaded, visiting https://chimera-vocal-synth.vercel.app/ injects the `chimera_` tools from the demo store.
+
 Discovery demo (separate port for the stub site; set the service port in the extension options, then visit the printed URL, for example `/docs/guide`):
 
 ```sh

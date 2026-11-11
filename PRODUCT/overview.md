@@ -12,7 +12,7 @@ Observers discover environments and their artifacts and report them to Rook: the
 
 ## Capabilities
 
-A capability is an artifact an agent can put to work. Agent skills, `llms.txt` files and raw WebMCP bundles with generated skills are implemented, including agent skills a website publishes at `/.well-known/agent-skills/` (a single file or a `.tar.gz`/`.zip` archive, text files only) and verifies with a digest. WebMCP browser discovery and invocation remain future work. MCP servers, A2A agent cards, and other agent types are future examples, not current behavior. Capabilities are researched per environment and materialized as agent-readable files. A verified digest means the published bytes are intact; it is not approval of what they say.
+A capability is an artifact an agent can put to work. Agent skills, `llms.txt` files and raw WebMCP bundles with generated skills are implemented, including agent skills a website publishes at `/.well-known/agent-skills/` (a single file or a `.tar.gz`/`.zip` archive, text files only) and verifies with a digest. Chrome discovers and invokes native WebMCP tools, and can inject store-held WebMCP packages into matching pages (see [environments](environments.md#artifact-stores-and-injectable-webmcp)). MCP servers, A2A agent cards, and other agent types are future examples, not current behavior. Capabilities are researched per environment and materialized as agent-readable files. A verified digest means the published bytes are intact; it is not approval of what they say.
 
 ## Reminders
 

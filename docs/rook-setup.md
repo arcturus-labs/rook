@@ -26,12 +26,12 @@ Three kinds of piece have to be running for Rook to be useful.
 | Piece | What it is | What it does |
 | --- | --- | --- |
 | **Rook server** | A local service on `127.0.0.1:7665` (data in `~/.rook`). | Receives what the observers see, saves it, and answers the agent's questions. Everything else depends on it. |
-| **Observers** | A **Mac helper** (a small background program) and a **Chrome extension**. | Notice where the person is. The Mac helper reports which native app is in front and reads that app's own published guidance and scripting dictionaries. The Chrome extension reports the website in front and discovers what the site offers: agent skills, `llms.txt`, and WebMCP tools. |
+| **Observers** | A **Mac helper** (a small background program) and a **Chrome extension**. | Notice where the person is. The Mac helper reports which native app is in front and reads that app's own published guidance and scripting dictionaries. The Chrome extension reports the website in front and discovers what the site offers: agent skills, `llms.txt`, and WebMCP tools. For sites listed in one of Rook's local artifact stores (the demo store ships with a package for the Chimera vocal synthesizer site), it also injects the store's WebMCP tools into the page. |
 | **Agent plugins** | One small plugin per agent: Pi, Claude Code, Codex, Oh My Pi, OpenCode. | Tells that agent Rook exists, so it asks the server which environments the person is in and what they can do. |
 
 Everything stays on the person's machine: the server only listens on loopback. Say this plainly when you explain it, along with what each observer sees:
 
-- The **Chrome extension** asks for access to all sites, because capability files can live on any site. It reports the address and title of the page in front. It does not read page text or selections. Chrome's own per-site controls can limit it.
+- The **Chrome extension** asks for access to all sites, because capability files can live on any site. It reports the address and title of the page in front. It does not read page text or selections. On pages that match a package in a local artifact store, it runs that package's script (from this checkout's `demo-artifact-store` or `~/.rook/artifact-store`) in the page to register tools. Chrome's own per-site controls can limit it.
 - The **Mac helper** sees only which regular app is in front (its bundle ID and name) and reads files inside that app's own bundle. It does not use Accessibility, read windows or documents, or take screenshots.
 
 ## Step 2: Lay it out for the person and ask
@@ -192,11 +192,19 @@ scripts/check-chrome-webmcp.sh --live     # does a live call through the page wo
 
 Common causes: the server is not running; the extension is not loaded or not allowed on all sites; the WebMCP flag is not enabled and Chrome was not relaunched; the pizza tab is a duplicate or sleeping tab (keep one tab open and awake, then refresh); or the agent was not started fresh with the plugin. [observers/chrome/SETUP.md](../observers/chrome/SETUP.md) has the full diagnostic list.
 
+Optional second check, for the artifact store: after the extension is rebuilt and reloaded, open <https://chimera-vocal-synth.vercel.app/> in that Chrome and wait about 15 seconds, then run:
+
+```sh
+curl -s 'http://127.0.0.1:7665/rook/environments/detail?environment_id=web%3Achimera-vocal-synth.vercel.app' | grep -o '"name":"chimera_[a-z_]*"'
+```
+
+You should see the `chimera_` tools (overview, state, configure, speak, sing, stop). Rook injected them from `demo-artifact-store`; the site publishes none itself. If they are missing, open the extension's **service worker → Inspect** console and look for `injectable.install` lines: `installed` is success, `retry` and `gave_up` carry a category (`script_error`, `timeout`, `unsupported`, `not_ready`), and a retry run takes about a minute. Pages that forbid evaluating script text report `unsupported`.
+
 When it works, remind them: the same setup also covers any Mac app they focus (try Finder or Notes) and any website that publishes agent skills, `llms.txt`, or WebMCP tools. The pinned Rook icon in Chrome's toolbar, and the browser view at `http://127.0.0.1:7665/rook/client/`, show what Rook currently sees.
 
 ## Reference
 
 - Start/stop: `scripts/run.sh [start|stop]`, `scripts/mac-observer.sh [build|start|status|stop]`.
 - Data and logs: `~/.rook` (database, saved capabilities and reminders, `logs/service.log`); login-item logs in `~/Library/Logs/Rook/`.
-- Defaults: port `7665`, activity window 30 minutes. Configuration details: [ARCHITECTURE/environment-service.md](../ARCHITECTURE/environment-service.md#configuration).
+- Defaults: port `7665`, activity window 30 minutes, artifact stores `demo-artifact-store` (in this checkout) and `~/.rook/artifact-store` (`ARTIFACT_STORES`). Configuration details: [ARCHITECTURE/environment-service.md](../ARCHITECTURE/environment-service.md#configuration).
 - Other docs: [scripts](../scripts/README.md), [Chrome observer](../observers/chrome/README.md), [Mac observer](../observers/mac/README.md), [product](../PRODUCT/README.md).
