@@ -23,14 +23,10 @@ function seconds(value: unknown): number | undefined {
   return parsed;
 }
 export function environmentRoutes(app: FastifyInstance, environments: Environments) {
-  app.post('/rook/environments/activate', async (request, reply) => {
-    environments.activate(request.body, request.log);
-    return reply.code(204).send();
-  });
-  app.put('/rook/environments/activate', async (request, reply) => {
-    environments.activate(request.body, request.log, 'merge');
-    return reply.code(204).send();
-  });
+  // Activation always answers 200 with the packages to inject into the reported
+  // surface, empty when no artifact store binds anything to that identity.
+  app.post('/rook/environments/activate', async request => environments.activate(request.body, request.log));
+  app.put('/rook/environments/activate', async request => environments.activate(request.body, request.log, 'merge'));
   app.get('/rook/environments', async request => {
     const query = fields(request.query, ['active_within_seconds', 'has_artifacts']);
     return environments.list(seconds(query.active_within_seconds), flag(query.has_artifacts, false));

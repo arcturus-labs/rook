@@ -31,10 +31,12 @@ def smoke(redirect=False):
             assert data["environment_id"].startswith("mac:")
             assert set(data["metadata"]) <= {"title"}
             reports.append(data)
-            self.send_response(302 if redirect else 204)
+            self.send_response(302 if redirect else 200)
             if redirect:
                 self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/forbidden")
             self.end_headers()
+            if not redirect:
+                self.wfile.write(b'{"injections":[]}')
 
         def do_GET(self):
             redirects_followed.append(True)

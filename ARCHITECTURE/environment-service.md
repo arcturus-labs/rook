@@ -10,7 +10,7 @@ Local TypeScript service using Node.js, Fastify, HTTP, and JSON.
 
 Node >=24; loopback `127.0.0.1` only. Defaults: `ROOK_HOME=~/.rook`, `ROOK_PORT=7665`, `LOG_LEVEL=info`. JSON bodies are limited to 1 MiB.
 
-Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports `ROOK_PORT`, `LOG_LEVEL`, `ENVIRONMENT_ACTIVATION_TTL_SECONDS`, and the Mac-observer-only `OBSERVER_REACTIVATE_PERIOD_SECONDS`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent; timing settings must be positive whole seconds that fit the Node timer range (≤ 2147483, i.e. 2^31-1 ms). Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents). A missing `config/settings.yml` is created with all-commented defaults on configuration read; existing files are never rewritten.
+Precedence: actual environment > repository-root `.env` > `ROOK_HOME/config/settings.yml` > defaults. Resolve home from environment/`.env` first; expand leading `~`, normalize relative paths against the process working directory. YAML supports `ROOK_PORT`, `LOG_LEVEL`, `ENVIRONMENT_ACTIVATION_TTL_SECONDS`, `ARTIFACT_STORES` (below), and the Mac-observer-only `OBSERVER_REACTIVATE_PERIOD_SECONDS`; no `ROOK_ROOT` alias. Port must be an integer 1–65535; log level one of fatal/error/warn/info/debug/trace/silent; timing settings must be positive whole seconds that fit the Node timer range (≤ 2147483, i.e. 2^31-1 ms). Malformed YAML, unknown YAML keys, invalid effective values, and invalid home syntax fail startup with generic config errors (not file contents). A missing `config/settings.yml` is created with all-commented defaults on configuration read; existing files are never rewritten.
 
 ```yaml
 ROOK_PORT: 17665
@@ -18,7 +18,14 @@ LOG_LEVEL: info
 # Default activity window: an environment is active while its latest successful
 # activation is no older than this. Nothing is deleted when it falls outside.
 ENVIRONMENT_ACTIVATION_TTL_SECONDS: 1800
+# Artifact-store directories (see the artifact service). A list replaces the defaults:
+# the checkout's demo-artifact-store and ROOK_HOME/artifact-store.
+ARTIFACT_STORES:
+  - /path/to/demo-artifact-store
+  - ~/.rook/artifact-store
 ```
+
+`ARTIFACT_STORES` is a YAML list in `settings.yml` and a comma-separated string in the environment or `.env`. Entries are absolute paths, `~/` paths or `file://` URLs; relative paths and every other scheme (remote stores are future work) fail startup with `Invalid ARTIFACT_STORES`. Absent, the default is this checkout's `demo-artifact-store` plus `ROOK_HOME/artifact-store`; a supplied list replaces it rather than extending it. The commented `settings.yml` template documents the defaults.
 
 The Mac observer resolves the same sources and accepts `OBSERVER_REACTIVATE_PERIOD_SECONDS` (default 60, positive whole seconds ≤ 2147483, no Chrome alarm minimum). Only observer startup validates this effective value; an invalid observer-only value does not prevent service startup. Other unknown YAML keys remain errors. Chrome continues to use extension storage for its observer period.
 
@@ -32,7 +39,7 @@ The Mac observer resolves the same sources and accepts `OBSERVER_REACTIVATE_PERI
 | GET | `/rook/environments?active_within_seconds=1800&has_artifacts=false` |
 | GET | `/rook/environments/detail?environment_id=...` |
 
-Responses include `x-request-id` for log correlation. Activation returns 204; invalid input 400; missing details 404. There is no deactivation route: it was deleted, not deprecated.
+Responses include `x-request-id` for log correlation. Activation returns 200 with `{"injections": [...]}`; invalid input 400; missing details 404. There is no deactivation route: it was deleted, not deprecated.
 
 
 `activate(environment_id, capabilities?, reminders?, metadata?)`
@@ -43,6 +50,8 @@ Responses include `x-request-id` for log correlation. Activation returns 204; in
 | `capabilities` | Optional structured capabilities: `skill` with `files`, `llms_txt` with `text`, `agents_md` with `text`, one `webmcp` bundle with `tools`, or one `applescript` index with `application_name` and `sources`. Other types are rejected. |
 | `reminders` | Optional long string of environment-specific instructions, similar to AGENTS.md. |
 | `metadata` | Optional arbitrary environment information. |
+
+**Response.** Always `200` with `{"injections": [...]}`: the artifact-store packages bound to this activation's `environment_id` (empty when none matched; matching never considers ancestors, patterns say where). Each injection is `{name, store, type, hash, script}` with the package's script text and its SHA-256, read from the stores on every activation. Observers that do not inject (the Mac observer) ignore the body. See [artifact stores](artifact-service.md#artifact-stores).
 
 No capability or reminder edit/write endpoint. Content supplied during activation is distinct from subsequent editing.
 

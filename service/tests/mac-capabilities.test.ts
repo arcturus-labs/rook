@@ -29,7 +29,7 @@ test('native types persist raw facts, faithful guidance, list headers and determ
   const { home, send, detail, listedCapabilities } = fixture(t);
   const nested = { ...source('/Applications/Editor.app/Contents/Apps/Helper.app/Contents/Resources/H.sdef'), relative_path: 'Contents/Apps/Helper.app/Contents/Resources/H.sdef', component: 'Contents/Apps/Helper.app', suites: [] };
   const payload = raw([source(), nested]);
-  assert.equal((await send([guidance(), payload, skill('authored'), { type: 'llms_txt', text: 'legacy' }, { type: 'webmcp', tools: [{ name: 'x', description: '' }] }])).statusCode, 204);
+  assert.equal((await send([guidance(), payload, skill('authored'), { type: 'llms_txt', text: 'legacy' }, { type: 'webmcp', tools: [{ name: 'x', description: '' }] }])).statusCode, 200);
   const caps = (await detail()).capabilities;
   const apple = caps.find((c: any) => c.type === 'applescript');
   const agents = caps.find((c: any) => c.type === 'agents_md');
@@ -58,19 +58,19 @@ test('native types persist raw facts, faithful guidance, list headers and determ
   assert.equal(listing.find((c: any) => c.type === 'agents_md').text, undefined);
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
   assert.deepEqual(JSON.parse(db.prepare("SELECT content_json FROM artifacts WHERE type='applescript'").get()!.content_json as string), payload);
-  assert.equal((await send([raw([nested, source()])], 'PUT')).statusCode, 204);
+  assert.equal((await send([raw([nested, source()])], 'PUT')).statusCode, 200);
   assert.equal(readFileSync(join(apple.path, 'SKILL.md'), 'utf8'), rendered);
 });
 
 test('ordinary replacement/omission/private-public and restart contracts hold for native types', async t => {
   const { home, app, send, detail, listed } = fixture(t);
-  assert.equal((await send([guidance(), raw(), skill('authored')])).statusCode, 204);
+  assert.equal((await send([guidance(), raw(), skill('authored')])).statusCode, 200);
   const db = new DatabaseSync(join(home, 'rook.sqlite'));
   const insert = db.prepare('INSERT INTO artifacts VALUES(?,?,?,?,?)');
   insert.run(id, 'agents_md', 'agents.md', 1, JSON.stringify('Personal guidance'));
   insert.run(id, 'applescript', 'applescript', 1, JSON.stringify({ ...raw(), application_name: 'Personal' })); db.close();
   for (const method of ['POST', 'PUT'] as const) {
-    assert.equal((await send([guidance(method), raw([{ ...source(), suites: [{ name: method }] }])], method)).statusCode, 204);
+    assert.equal((await send([guidance(method), raw([{ ...source(), suites: [{ name: method }] }])], method)).statusCode, 200);
     assert.equal((await detail()).capabilities.filter((c: any) => c.type === 'applescript').length, 2);
     assert.ok((await detail()).capabilities.some((c: any) => c.text === 'Personal guidance' && c.path.includes('/personal/')));
   }
@@ -84,7 +84,7 @@ test('ordinary replacement/omission/private-public and restart contracts hold fo
   // Presence comes from the persisted activation time, so a restart inside the window keeps it.
   assert.deepEqual(((await restart.inject('/rook/environments')).json() as { environment_id: string }[]).map(row => row.environment_id), [id]);
   sameArtifacts((await restart.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json());
-  assert.equal((await restart.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id } })).statusCode, 204);
+  assert.equal((await restart.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id } })).statusCode, 200);
 });
 
 test('strict native validation, UTF-8 bounds, references and body limit fail atomically', async t => {
@@ -109,7 +109,7 @@ test('strict native validation, UTF-8 bounds, references and body limit fail ato
   assert.equal((await send([guidance('x'.repeat(1024 * 1024))])).statusCode, 413);
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
   assert.equal(db.prepare('SELECT count(*) n FROM environments').get()!.n, 0);
-  assert.equal((await send([guidance('雪'.repeat(87381))])).statusCode, 204);
+  assert.equal((await send([guidance('雪'.repeat(87381))])).statusCode, 200);
 });
 
 test('detail returns raw .sdef contents read at request time; unsafe or unavailable files are omitted', async t => {
@@ -123,7 +123,7 @@ test('detail returns raw .sdef contents read at request time; unsafe or unavaila
   symlinkSync(join(dir, 'Target.sdef'), join(dir, 'Link.sdef'));
   const entry = (name: string) => ({ ...source(join(dir, name)), relative_path: name, component: 'Editor.app' });
   const names = ['Good.sdef', 'Big.sdef', 'Bad.sdef', 'Link.sdef', 'Missing.sdef'];
-  assert.equal((await send([raw(names.map(entry))])).statusCode, 204);
+  assert.equal((await send([raw(names.map(entry))])).statusCode, 200);
   const apple = (await detail()).capabilities.find((c: any) => c.type === 'applescript');
   const byName = Object.fromEntries(apple.sources.map((s: any) => [s.relative_path, s]));
   assert.equal(byName['Good.sdef'].contents, xml);
@@ -140,7 +140,7 @@ test('detail returns raw .sdef contents read at request time; unsafe or unavaila
 test('source metadata cannot inject Markdown, fences, HTML or generated frontmatter', async t => {
   const { send, detail } = fixture(t);
   const dangerous = '<img>\n# injected *bold* [link](https://evil) `code`';
-  assert.equal((await send([{ ...raw([{ ...source('/Applications/`[x]<x>.sdef'), relative_path: '`[x]<x>.sdef', component: 'Contents/Apps/[x].app', suites: [{ name: dangerous, description: dangerous }], includes: [dangerous] }]), application_name: dangerous }])).statusCode, 204);
+  assert.equal((await send([{ ...raw([{ ...source('/Applications/`[x]<x>.sdef'), relative_path: '`[x]<x>.sdef', component: 'Contents/Apps/[x].app', suites: [{ name: dangerous, description: dangerous }], includes: [dangerous] }]), application_name: dangerous }])).statusCode, 200);
   const apple = (await detail()).capabilities[0];
   const text = readFileSync(join(apple.path, 'SKILL.md'), 'utf8');
   assert.doesNotMatch(text, /<img>|\n# injected|\[link\]\(https/);
@@ -158,7 +158,7 @@ test('empty index hides/removes generated capability; omission retains unavailab
   const path = (await detail()).capabilities[0].path;
   await send();
   assert.ok(existsSync(join(path, 'SKILL.md')));
-  assert.equal((await send([raw([])], 'PUT')).statusCode, 204);
+  assert.equal((await send([raw([])], 'PUT')).statusCode, 200);
   assert.deepEqual((await detail()).capabilities, []);
   assert.deepEqual(await listedCapabilities(), []);
   assert.ok(!existsSync(path));
@@ -167,7 +167,7 @@ test('empty index hides/removes generated capability; omission retains unavailab
 test('generated-name collisions reject before writes across incoming and retained artifacts', async t => {
   const { send, detail } = fixture(t);
   assert.equal((await send([raw(), skill('applescript')])).statusCode, 400);
-  assert.equal((await send([skill('applescript')])).statusCode, 204);
+  assert.equal((await send([skill('applescript')])).statusCode, 200);
   const before = await detail();
   assert.equal((await send([raw()])).statusCode, 400);
   assert.deepEqual(await detail(), before);
@@ -178,7 +178,7 @@ test('generated-name collisions reject before writes across incoming and retaine
 test('native materialization refuses symlinks without touching referenced sources; logs are content-free', async t => {
   const { home, app, send, detail } = fixture(t, 'info');
   const secret = 'MAC-private-capability-marker';
-  assert.equal((await send([guidance(secret), { ...raw(), application_name: secret }])).statusCode, 204);
+  assert.equal((await send([guidance(secret), { ...raw(), application_name: secret }])).statusCode, 200);
   const apple = (await detail()).capabilities.find((c: any) => c.type === 'applescript');
   const old = readFileSync(join(apple.path, 'SKILL.md'), 'utf8');
   const outside = mkdtempSync(join(tmpdir(), 'rook-native-outside-')); t.after(() => rmSync(outside, { recursive: true, force: true }));
@@ -187,7 +187,7 @@ test('native materialization refuses symlinks without touching referenced source
   assert.equal(readFileSync(join(apple.path, 'SKILL.md'), 'utf8'), old);
   assert.deepEqual(readdirSync(outside), []);
   rmSync(join(apple.path, 'link'));
-  assert.equal((await send()).statusCode, 204);
+  assert.equal((await send()).statusCode, 200);
   const agents = (await detail()).capabilities.find((c: any) => c.type === 'agents_md');
   rmSync(agents.path); symlinkSync(outside, agents.path);
   assert.equal((await send([guidance(secret)])).statusCode, 500);
@@ -215,19 +215,19 @@ test('native aggregate limits, path lengths and field limits reject without part
   assert.equal((await send([{ ...raw(), application_name: '雪'.repeat(342) }])).statusCode, 400);
   // Source pointers are not materialized paths and may legitimately exceed 1024 bytes.
   const longRelative = Array(8).fill('a'.repeat(200)).join('/') + '/x.sdef';
-  assert.equal((await send([raw([{ ...source('/Applications/Editor.app/' + longRelative), relative_path: longRelative }])])).statusCode, 204);
+  assert.equal((await send([raw([{ ...source('/Applications/Editor.app/' + longRelative), relative_path: longRelative }])])).statusCode, 200);
 });
 
 test('collision protection works in reverse while personal authored skills remain separate', async t => {
   const { home, send, detail } = fixture(t);
-  assert.equal((await send([raw()])).statusCode, 204);
+  assert.equal((await send([raw()])).statusCode, 200);
   const before = await detail();
   assert.equal((await send([skill('applescript')], 'PUT')).statusCode, 400);
   assert.deepEqual(await detail(), before);
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
   // Personal artifacts occupy a distinct path and do not collide with public ones.
   db.prepare('INSERT INTO artifacts VALUES(?,?,?,?,?)').run(id, 'skill', 'applescript', 1, JSON.stringify(skill('applescript').files));
-  assert.equal((await send()).statusCode, 204);
+  assert.equal((await send()).statusCode, 200);
   assert.equal((await detail()).capabilities.filter((c: any) => c.name === 'applescript').length, 2);
 });
 

@@ -37,7 +37,11 @@ import Foundation
     }
 }
 
-// URLSession serializes delegate calls. No response body is retained or logged.
+// URLSession serializes delegate calls. The 200 response carries the injections
+// for this identity, which the Mac observer never uses: the body is counted
+// against a bound, never retained or logged.
+private let maxResponseBytes = 4 * 1024 * 1024
+
 private final class ReportDelegate: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let completion: @Sendable (ReportOutcome) -> Void
     private var accepted = false
@@ -49,13 +53,13 @@ private final class ReportDelegate: NSObject, URLSessionDataDelegate, @unchecked
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping @Sendable (URLSession.ResponseDisposition) -> Void) {
         accepted = (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
-        if response.expectedContentLength > 65_536 { rejected = true }
+        if response.expectedContentLength > maxResponseBytes { rejected = true }
         completionHandler(rejected ? .cancel : .allow)
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         bytes += data.count
-        if bytes > 65_536 { rejected = true; dataTask.cancel() }
+        if bytes > maxResponseBytes { rejected = true; dataTask.cancel() }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,

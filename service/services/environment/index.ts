@@ -1,5 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { SavedArtifacts } from '../artifact/index.js';
+import type { ArtifactStores } from '../artifact/stores.js';
 import type { Artifact } from '../../repositories/artifacts.js';
 import { activation, InputError } from './validation.js';
 import type { UpsertMode } from '../artifact/handlers/types.js';
@@ -15,9 +16,12 @@ function diagnosticId(id: string) {
 export class Environments {
   // Presence is derived from persisted activation times, so nothing expires in memory
   // and a restart keeps whatever is still inside the window.
-  constructor(private saved: SavedArtifacts, private files: MaterializedFiles, private activationTtlSeconds: number, private now: () => number = Date.now) {}
+  constructor(private saved: SavedArtifacts, private files: MaterializedFiles, private stores: ArtifactStores,
+    private activationTtlSeconds: number, private now: () => number = Date.now) {}
   // All validation, transactions and replacement writes are synchronous: conflicting
   // requests cannot interleave within this single local service process.
+  // Returns the artifact-store packages bound to the activated identity, so an
+  // observer learns what to inject from the activation it just reported.
   activate(input: unknown, log: FastifyBaseLogger, mode: UpsertMode = 'replace') {
     const activatedAt = this.now();
     const { id, artifacts } = activation(input);
@@ -35,7 +39,10 @@ export class Environments {
       log.error({ err: error, operation: 'environment.activate', outcome: 'failure' }, 'Activation bookkeeping failed');
       throw error;
     }
-    log.info({ operation: 'environment.activate', outcome: 'success', environmentId: diagnosticId(id), presence: newSession ? 'session_start' : 'refresh' }, 'Environment activated');
+    const injections = this.stores.injections(id, log);
+    log.info({ operation: 'environment.activate', outcome: 'success', environmentId: diagnosticId(id), presence: newSession ? 'session_start' : 'refresh',
+      injectionCount: injections.length }, 'Environment activated');
+    return { injections };
   }
   // An environment is active while its latest activation is no older than the window.
   list(activeWithinSeconds: number | undefined, hasArtifacts: boolean) {

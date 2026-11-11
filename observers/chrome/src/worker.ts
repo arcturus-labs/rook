@@ -2,10 +2,11 @@ import { WebMcpOwners } from './webmcp-owner.js';
 import { relayWebMcpStream, type StreamOwner } from './webmcp-stream.js';
 import { acceptablePageLoad, activationBody, fitActivation, isSettingsChange, levels, observable, settingsFrom, webId, type Capability, type Metadata, type Settings } from './core.js';
 import { probeLevel } from './discovery.js';
+import { injectActivated } from './injector.js';
 // Exported for deterministic unit tests of the probe-and-report contract.
 export { probe_and_report, observe };
 
-interface Observation { id: string; capabilities: Capability[]; metadata: Metadata }
+interface Observation { id: string; capabilities: Capability[]; metadata: Metadata; tab: chrome.tabs.Tab }
 interface PageLoad { url: string; statusCode: number }
 const loads = new Map<number, PageLoad>();
 const log = (operation: string, outcome: string, requestId?: string) => console.info(JSON.stringify({ component: 'rook.chrome', operation, outcome, ...(requestId ? { requestId } : {}) }));
@@ -33,6 +34,11 @@ async function sendActivation(observation: Observation, port: number) {
       body: activationBody(observation.id, capabilities, observation.metadata) });
     log('activate', response.ok ? 'success' : `http_${response.status}`, response.headers.get('x-request-id') ?? undefined);
     await chrome.storage.local.set({ serviceUnreachable: !response.ok });
+    // The response lists the packages to run in this page. Injection is separate
+    // work that can take about a minute of retries, so nothing waits for it. The
+    // relay is only asked to look again once tools may have appeared.
+    if (response.ok) void injectActivated(observation.tab, await response.json().catch(() => undefined))
+      .then(async installed => { if (installed) await webMcpOwners.reconcile(); }).catch(() => log('injectable', 'reconcile_failed'));
   } catch { log('activate', 'unreachable'); await chrome.storage.local.set({ serviceUnreachable: true }); }
 }
 // Probe one level and report it once its own probe finishes. The leaf reports
@@ -47,7 +53,7 @@ async function probe_and_report(level: string, report_even_if_no_artifacts_prese
   // decision below still runs. Matches production probeLevel, which catches.
   const capabilities = await probeFn(level, fetch, (operation: string, outcome: string) => log(operation, outcome), { servicePort: port, permitted }).catch(() => []);
   if (!capabilities.length && !report_even_if_no_artifacts_present) return;
-  await sendFn({ id: webId(level), capabilities, metadata: metadata(tab, level) }, port);
+  await sendFn({ id: webId(level), capabilities, metadata: metadata(tab, level), tab }, port);
 }
 async function observe(url: string, tab: chrome.tabs.Tab, config: Settings,
   probeFn: typeof probeLevel = probeLevel, sendFn: typeof sendActivation = sendActivation) {
