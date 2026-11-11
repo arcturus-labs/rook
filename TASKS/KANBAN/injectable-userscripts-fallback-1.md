@@ -12,7 +12,7 @@ status_history:
 
 # Injectable WebMCP: `chrome.userScripts` fallback for strict-CSP pages — 1
 
-Follow-up to [Injectable WebMCP — 1](injectable-webmcp-1.md). Not planned, not dispatch-ready.
+Follow-up to [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md). Not planned, not dispatch-ready.
 
 ## Desired outcome
 
@@ -28,5 +28,5 @@ Injectable packages also work on pages whose Content Security Policy forbids eva
 
 ## Related work
 
-- [Injectable WebMCP — 1](injectable-webmcp-1.md)
+- [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md)
 - [WebMCP injection authoring — 1](webmcp-authoring-1.md)

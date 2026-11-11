@@ -1,7 +1,7 @@
 # Task execution: Injectable WebMCP — 1
 
 Official task: [TASKS/KANBAN/injectable-webmcp-1.md](../../KANBAN/injectable-webmcp-1.md)
-Planning directory: `TASKS/WIP/2026-11-11-injectable-webmcp-1/` (dispatched 2026-11-11)
+Planning directory: `TASKS/COMPLETE/2026-11-11-injectable-webmcp-1/` (dispatched 2026-11-11)
 Worker/session: assigned at dispatch
 Worktree: `<repo>/.worktrees/injectable-webmcp-1` (provisioned by orchestrator)
 Branch: `injectable-webmcp-1`

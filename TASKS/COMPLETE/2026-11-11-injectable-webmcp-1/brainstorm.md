@@ -1,9 +1,9 @@
 # Brainstorm: Injectable WebMCP — 1
 
 Official task: [TASKS/KANBAN/injectable-webmcp-1.md](../../KANBAN/injectable-webmcp-1.md)
-Planning directory: `TASKS/WIP/2026-11-11-injectable-webmcp-1/` (dispatched 2026-11-11)
+Planning directory: `TASKS/COMPLETE/2026-11-11-injectable-webmcp-1/` (dispatched 2026-11-11)
 Execution plan: [todos.md](./todos.md)
-Status: dispatched
+Status: complete
 
 **Working mode (changed 2026-11-11):** questions are discussed in chat, a few at a time (several at once once they get nitpicky); the orchestrator keeps this document current. Round 1 below is the original list; answers recorded inline reflect chat decisions.
 

@@ -12,7 +12,7 @@ status_history:
 
 # WebMCP owner: most recently focused tab — 1
 
-**Fast-follow** to [Injectable WebMCP — 1](injectable-webmcp-1.md): do it right after that task lands. Not planned, not dispatch-ready.
+**Fast-follow** to [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md): do it right after that task lands. Not planned, not dispatch-ready.
 
 ## Desired outcome
 
@@ -30,4 +30,4 @@ This also closes an edge left open by Injectable WebMCP — 1, which injects int
 
 ## Related work
 
-- [Injectable WebMCP — 1](injectable-webmcp-1.md)
+- [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md)

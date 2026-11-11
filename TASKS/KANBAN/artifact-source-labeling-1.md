@@ -12,7 +12,7 @@ status_history:
 
 # Artifact source labeling — 1
 
-Future work; deliberately deferred out of [Injectable WebMCP — 1](injectable-webmcp-1.md). Not planned, not dispatch-ready.
+Future work; deliberately deferred out of [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md). Not planned, not dispatch-ready.
 
 ## Desired outcome
 
@@ -29,5 +29,5 @@ Rook records and shows where each artifact came from, so the user and agents can
 
 ## Related work
 
-- [Injectable WebMCP — 1](injectable-webmcp-1.md)
+- [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md)
 - [Artifact service — 1](artifact-service-1.md)
