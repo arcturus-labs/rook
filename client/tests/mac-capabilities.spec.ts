@@ -103,7 +103,7 @@ test('real service contract accepts fixture publisher/native facts and client re
       { type: 'applescript', application_name: 'Editor', sources: [realSource] },
     ],
   } });
-  expect(response.status()).toBe(204);
+  expect(response.status()).toBe(200);
   const listResponse = await request.get('/rook/environments');
   const entries = (await listResponse.json()).find((entry: { environment_id: string }) => entry.environment_id === id).capabilities;
   expect(entries.find((entry: { type: string }) => entry.type === 'applescript').header).toContain('name: applescript');

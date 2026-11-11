@@ -6,6 +6,7 @@ import { createLogger } from './logging.js';
 import { openDatabase } from './datastore/sqlite.js';
 import { ArtifactRepository } from './repositories/artifacts.js';
 import { SavedArtifacts } from './services/artifact/index.js';
+import { ArtifactStores } from './services/artifact/stores.js';
 import { MaterializedFiles, assertSafePath } from './services/environment/files.js';
 import { Environments } from './services/environment/index.js';
 import { InputError } from './services/environment/validation.js';
@@ -14,7 +15,9 @@ import { environmentRoutes } from './api/environments/index.js';
 import { webMcpRoutes } from './api/webmcp/index.js';
 import { ensureSettings, projectRoot, resolveHome } from './config.js';
 
-export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
+// artifactStores defaults to none: production passes the resolved configuration,
+// while tests and fixtures opt in to the stores they create themselves.
+export interface AppOptions { home: string; port?: number; environmentActivationTtlSeconds?: number; artifactStores?: string[]; clientRoot?: string; logLevel?: string; stdout?: boolean; logSize?: string; logMaxFiles?: number }
 export function buildApp(options: AppOptions) {
   const requestedHome = resolveHome(options.home);
   mkdirSync(requestedHome, { recursive: true, mode: 0o700 });
@@ -25,7 +28,8 @@ export function buildApp(options: AppOptions) {
   const logging = createLogger(home, options.logLevel ?? 'info', options.stdout ?? false, options.logSize, options.logMaxFiles);
   const app = Fastify({ loggerInstance: logging.logger as FastifyBaseLogger, requestIdHeader: false, bodyLimit: 1024 * 1024 });
   const db = openDatabase(home);
-  const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files, options.environmentActivationTtlSeconds ?? 1800);
+  const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files, new ArtifactStores(options.artifactStores ?? []),
+    options.environmentActivationTtlSeconds ?? 1800);
   const webmcp = new WebMcpGateway(environments, logging.logger);
   app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);

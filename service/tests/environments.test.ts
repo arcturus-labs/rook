@@ -12,7 +12,7 @@ test('activate persists metadata through HTTP, business services and real SQLite
   const app = buildApp({ home, logLevel: 'silent' });
   try {
     const response = await app.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:example.com', metadata: { title: 'Example' } } });
-    assert.equal(response.statusCode, 204);
+    assert.equal(response.statusCode, 200);
     const detail = await app.inject('/rook/environments/detail?environment_id=web%3Aexample.com');
     assert.equal(detail.statusCode, 200);
     const body = detail.json();
@@ -26,7 +26,7 @@ test('activate persists metadata through HTTP, business services and real SQLite
   } finally { await app.close(); removeTestHome(home); }
 });
 
-import { existsSync, readFileSync, mkdirSync, symlinkSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, symlinkSync, realpathSync, writeFileSync } from 'node:fs';
 import type { TestContext } from 'node:test';
 
 function fixture(t: TestContext, options = {}) {
@@ -45,7 +45,7 @@ const skill = (name: string, extra: Record<string, string> = {}) => ({ type: 'sk
 
 test('upserts A after A+B retain B; empty/omitted values retain and metadata replaces', async t => {
   const { post, get, list, home } = fixture(t);
-  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old', 'scripts/run.sh': 'touch NEVER_EXECUTED' }), skill('b'), { type: 'llms_txt', text: '# Site' }], reminders: 'Remember', metadata: { title: 'Before' } })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old', 'scripts/run.sh': 'touch NEVER_EXECUTED' }), skill('b'), { type: 'llms_txt', text: '# Site' }], reminders: 'Remember', metadata: { title: 'Before' } })).statusCode, 200);
   let detail = (await get()).json();
   assert.equal(detail.capabilities.length, 3);
   assert.deepEqual(detail.capabilities.map((c: any) => c.name).sort(), ['a', 'b', 'llms.txt']);
@@ -57,16 +57,16 @@ test('upserts A after A+B retain B; empty/omitted values retain and metadata rep
   assert.equal(listed!.environment_id, 'web:a/b');
   assert.equal(typeof listed!.last_activated_at, 'number');
   assert.deepEqual(listed!.capabilities.find(c => c.header?.includes('name: a\n')), { type: 'skill', name: 'a', path: a.path, header: header('a') });
-  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })] })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })] })).statusCode, 200);
   assert.equal(existsSync(join(a.path, 'old.md')), false);
   assert.equal(existsSync(join(a.path, 'scripts')), false);
   assert.equal(readFileSync(join(a.path, 'new.md'), 'utf8'), 'new');
-  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [], reminders: '', metadata: {} })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [], reminders: '', metadata: {} })).statusCode, 200);
   detail = (await get()).json();
   assert.equal(detail.capabilities.length, 3);
   assert.equal(detail.reminders[0].text, 'Remember');
   assert.deepEqual(detail.metadata, {});
-  assert.equal((await post({ environment_id: 'web:a/b', reminders: 'Replaced' })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b', reminders: 'Replaced' })).statusCode, 200);
   detail = (await get()).json();
   assert.equal(detail.reminders.length, 1);
   assert.equal(detail.reminders[0].text, 'Replaced');
@@ -118,7 +118,7 @@ test('persisted activation times restore presence across restart until the windo
   const sessions = () => db.prepare('SELECT activation_session_count AS n FROM environments WHERE environment_id=?').get('web:a/b')!.n;
   const restarted = buildApp({ home, logLevel: 'silent', environmentActivationTtlSeconds: 60 });
   assert.deepEqual(ids((await restarted.inject('/rook/environments')).json()), ['web:a/b']);
-  assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+  assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 200);
   assert.equal(sessions(), 1);
   t.mock.timers.tick(61000);
   await restarted.close();
@@ -126,7 +126,7 @@ test('persisted activation times restore presence across restart until the windo
   t.after(() => later.close());
   assert.deepEqual((await later.inject('/rook/environments')).json(), []);
   assert.equal((await later.inject('/rook/environments/detail?environment_id=web%3Aa%2Fb')).json().capabilities.length, 1);
-  assert.equal((await later.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+  assert.equal((await later.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 200);
   assert.equal(sessions(), 2);
 });
 
@@ -165,7 +165,7 @@ test('reversible IDs do not collide, including on case-insensitive filesystems',
   const ids = ['web:a/b', 'web:a-b', 'web:A/b', 'web:a%2Fb', '.', '..', '__proto__', 'web:é'];
   const paths = [];
   for (const environment_id of ids) {
-    assert.equal((await post({ environment_id, capabilities: [skill('a')] })).statusCode, 204);
+    assert.equal((await post({ environment_id, capabilities: [skill('a')] })).statusCode, 200);
     const path = (await get(environment_id)).json().capabilities[0].path;
     assert.equal(decodeURIComponent(path.split('/').at(-2)), environment_id);
     paths.push(path.toLowerCase());
@@ -189,7 +189,7 @@ test('materialization failure preserves SQLite for retry, keeps last-good presen
   assert.deepEqual(await list(), []);
   assert.equal(existsSync(join(outside, 'a')), false);
   rmSync(target);
-  assert.equal((await post({ environment_id: 'web:a/b' })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b' })).statusCode, 200);
   const path = (await get()).json().capabilities[0].path;
   symlinkSync(outside, join(path, 'escape'));
   const beforeFailure = bookkeeping();
@@ -199,7 +199,7 @@ test('materialization failure preserves SQLite for retry, keeps last-good presen
   assert.deepEqual(ids(await list()), ['web:a/b']);
   assert.equal((await get()).statusCode, 200);
   rmSync(join(path, 'escape'));
-  assert.equal((await post(payload)).statusCode, 204);
+  assert.equal((await post(payload)).statusCode, 200);
 });
 
 test('observer writes preserve and separately materialize seeded personal artifacts', async t => {
@@ -210,7 +210,7 @@ test('observer writes preserve and separately materialize seeded personal artifa
   insert.run('x', 'skill', 'a', 1, JSON.stringify(skill('a').files));
   insert.run('x', 'reminder', 'AGENTS.md', 1, JSON.stringify('Personal text'));
   insert.run('x', 'metadata', 'metadata', 1, JSON.stringify({ private: true }));
-  assert.equal((await post({ environment_id: 'x', capabilities: [skill('a')], reminders: 'Observer text', metadata: { observer: true } })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'x', capabilities: [skill('a')], reminders: 'Observer text', metadata: { observer: true } })).statusCode, 200);
   const detail = (await get('x')).json();
   assert.equal(detail.capabilities.length, 2);
   assert.equal(new Set(detail.capabilities.map((c: any) => c.path)).size, 2);
@@ -233,7 +233,7 @@ test('materialized roots reject owner listings while API paths and lifecycle rem
     }
   };
   assertRoots();
-  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old' }), { type: 'llms_txt', text: 'Docs' }], reminders: 'Remember' })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'old.md': 'old' }), { type: 'llms_txt', text: 'Docs' }], reminders: 'Remember' })).statusCode, 200);
   const checkPaths = async () => {
     const [listed] = await list();
     assert.equal(listed!.environment_id, 'web:a/b');
@@ -250,7 +250,7 @@ test('materialized roots reject owner listings while API paths and lifecycle rem
   await checkPaths();
   assert.equal((await post({ environment_id: 'web:a/b' }, 'deactivate')).statusCode, 404);
   assert.deepEqual(ids(await list()), ['web:a/b']);
-  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })], reminders: 'Updated' })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'web:a/b', capabilities: [skill('a', { 'new.md': 'new' })], reminders: 'Updated' })).statusCode, 200);
   await checkPaths();
   const path = (await get()).json().capabilities.find((c: any) => c.type === 'skill').path;
   assert.equal(existsSync(join(path, 'old.md')), false);
@@ -262,7 +262,7 @@ test('materialized roots reject owner listings while API paths and lifecycle rem
   try {
     assertRoots();
     assert.deepEqual(ids((await restarted.inject('/rook/environments')).json()), ['web:a/b']);
-    assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 204);
+    assert.equal((await restarted.inject({ method: 'POST', url: '/rook/environments/activate', payload: { environment_id: 'web:a/b' } })).statusCode, 200);
     assert.equal(readFileSync(join(path, 'new.md'), 'utf8'), 'new');
   } finally { await restarted.close(); }
 });
@@ -308,7 +308,7 @@ test('activation bookkeeping is atomic and starts a new session only outside the
   assert.equal((await get('new')).json().last_activated_at, null);
   assert.equal((await get('new')).json().reminders[0].text, 'retryable');
   db.exec('DROP TRIGGER fail_activation');
-  assert.equal((await post({ environment_id: 'new' })).statusCode, 204);
+  assert.equal((await post({ environment_id: 'new' })).statusCode, 200);
   assert.deepEqual(ids(await list()), ['new', 'x']);
   assert.equal((await app.inject('/rook/environments/detail?environment_id=x')).json().last_activated_at, row().last_activated_at);
 });
@@ -316,4 +316,26 @@ test('activation bookkeeping is atomic and starts a new session only outside the
 test('deactivation route is absent', async t => {
   const { post } = fixture(t);
   assert.equal((await post({ environment_id: 'x' }, 'deactivate')).statusCode, 404);
+});
+
+test('activation answers 200 with the store injections bound to the activated id only, for POST and PUT', async t => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-test-')));
+  const storeRoot = mkdtempSync(join(tmpdir(), 'rook-store-'));
+  t.after(() => { rmSync(storeRoot, { recursive: true, force: true }); });
+  mkdirSync(join(storeRoot, 'pkg'));
+  writeFileSync(join(storeRoot, 'pkg/tools.js'), 'export default 1;');
+  writeFileSync(join(storeRoot, 'index.json'), JSON.stringify({ name: 'test-store', artifacts: [{ name: 'pkg', type: 'webmcp', match: ['web:site.test/**'], path: 'pkg' }] }));
+  const app = buildApp({ home, logLevel: 'silent', artifactStores: [storeRoot] });
+  t.after(async () => { await app.close(); removeTestHome(home); });
+  for (const method of ['POST', 'PUT'] as const) {
+    const hit = await app.inject({ method, url: '/rook/environments/activate', payload: { environment_id: 'web:site.test/deep/page' } });
+    assert.equal(hit.statusCode, 200);
+    const injections = hit.json().injections;
+    assert.equal(injections.length, 1);
+    assert.deepEqual({ ...injections[0], hash: typeof injections[0].hash }, { name: 'pkg', store: 'test-store', type: 'webmcp', hash: 'string', script: 'export default 1;' });
+    // The bare site is not matched by `/**`, and an ancestor activation never inherits.
+    const miss = await app.inject({ method, url: '/rook/environments/activate', payload: { environment_id: 'web:site.test' } });
+    assert.equal(miss.statusCode, 200);
+    assert.deepEqual(miss.json(), { injections: [] });
+  }
 });

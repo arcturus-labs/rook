@@ -5,7 +5,7 @@ import Testing
 private final class ProtocolState: @unchecked Sendable {
     let lock = NSLock()
     var request: URLRequest?
-    var status = 204
+    var status = 200
     var responseBytes = 0
     func configure(status: Int, bytes: Int = 0) {
         lock.lock(); defer { lock.unlock() }
@@ -35,7 +35,7 @@ private final class StubProtocol: URLProtocol, @unchecked Sendable {
         config.protocolClasses = [StubProtocol.self]
         let transport = HTTPActivationTransport(port: 17665, configuration: config)
         for (text, expected) in [(String(repeating: "a", count: 262144), ReportOutcome.success), (String(repeating: "\\", count: 524288), .failed)] {
-            StubProtocol.state.configure(status: 204)
+            StubProtocol.state.configure(status: 200)
             let activation = Activation(environmentID: "mac:org.example.App", metadata: [:], capabilities: [.agentsMD(text)])
             let outcome = await withCheckedContinuation { continuation in
                 _ = transport.send(activation) { continuation.resume(returning: $0) }
@@ -51,7 +51,7 @@ private final class StubProtocol: URLProtocol, @unchecked Sendable {
         config.protocolClasses = [StubProtocol.self]
         let transport = HTTPActivationTransport(port: 17665, configuration: config)
         let activation = try #require(ObservationPolicy().activation(for: .init(bundleID: "com.apple.finder", displayName: "Finder", isRegular: true)))
-        for (status, bytes, expected) in [(204, 0, ReportOutcome.success), (503, 0, .failed), (302, 0, .failed), (200, 65537, .failed)] {
+        for (status, bytes, expected) in [(200, 0, ReportOutcome.success), (200, 65537, .success), (503, 0, .failed), (302, 0, .failed), (200, 4 * 1024 * 1024 + 1, .failed)] {
             StubProtocol.state.configure(status: status, bytes: bytes)
             let outcome = await withCheckedContinuation { continuation in
                 _ = transport.send(activation) { continuation.resume(returning: $0) }

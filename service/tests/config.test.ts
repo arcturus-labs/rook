@@ -12,7 +12,8 @@ test('configuration defaults and env > root dotenv > YAML precedence', t => {
   mkdirSync(join(home, 'config'), { recursive: true });
   assert.equal(configuration({ ROOK_HOME: home }, root).port, 7665);
   writeFileSync(join(home, 'config/settings.yml'), 'ROOK_PORT: 17341\nLOG_LEVEL: warn\n');
-  assert.deepEqual(configuration({ ROOK_HOME: home }, root), { home, port: 17341, logLevel: 'warn', environmentActivationTtlSeconds: 1800 });
+  assert.deepEqual(configuration({ ROOK_HOME: home }, root), { home, port: 17341, logLevel: 'warn', environmentActivationTtlSeconds: 1800,
+    artifactStores: [join(root, 'demo-artifact-store'), join(home, 'artifact-store')] });
   writeFileSync(join(root, '.env'), `ROOK_HOME=${home}\nROOK_PORT=17342\nLOG_LEVEL=error\n`);
   assert.equal(configuration({}, root).port, 17342);
   assert.equal(configuration({ ROOK_PORT: '17343' }, root).port, 17343);
@@ -94,4 +95,30 @@ test('concurrent configuration readers exclusively create the same defaults', as
   const text = readFileSync(join(home, 'config/settings.yml'), 'utf8');
   assert.equal(text.split('# ROOK_PORT:').length, 2);
   assert.equal(configuration({ ROOK_HOME: home, ROOK_PORT: '17665' }, root).environmentActivationTtlSeconds, 1800);
+});
+
+test('ARTIFACT_STORES: list in YAML, comma string in env and dotenv, replacing the defaults', t => {
+  const root = mkdtempSync(join(tmpdir(), 'rook-stores-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const home = join(root, 'home');
+  const settings = join(home, 'config/settings.yml');
+  mkdirSync(join(home, 'config'), { recursive: true });
+  writeFileSync(settings, 'ARTIFACT_STORES:\n  - /yaml/one\n  - ~/two\n  - file:///yaml/three\n');
+  assert.deepEqual(configuration({ ROOK_HOME: home }, root).artifactStores, ['/yaml/one', join(homedir(), 'two'), '/yaml/three']);
+  writeFileSync(join(root, '.env'), `ROOK_HOME=${home}\nARTIFACT_STORES=/dot/a, /dot/b\n`);
+  assert.deepEqual(configuration({}, root).artifactStores, ['/dot/a', '/dot/b']);
+  assert.deepEqual(configuration({ ARTIFACT_STORES: '/env/only' }, root).artifactStores, ['/env/only']);
+  for (const bad of ['relative/path', 'http://example.com/store', 's3://bucket/store', 'file://host/x', '/ok,https://x']) {
+    assert.throws(() => configuration({ ROOK_HOME: home, ARTIFACT_STORES: bad }, root), /Invalid ARTIFACT_STORES/, bad);
+  }
+  rmSync(join(root, '.env'));
+  writeFileSync(settings, 'ARTIFACT_STORES: 5\n');
+  assert.throws(() => configuration({ ROOK_HOME: home }, root), /Invalid ARTIFACT_STORES/);
+});
+
+test('settings template documents the artifact-store defaults', t => {
+  const root = mkdtempSync(join(tmpdir(), 'rook-stores-template-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  configuration({ ROOK_HOME: join(root, 'home') }, root);
+  assert.match(readFileSync(join(root, 'home/config/settings.yml'), 'utf8'), /# ARTIFACT_STORES:/);
 });

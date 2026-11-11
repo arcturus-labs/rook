@@ -26,7 +26,7 @@ function fixture(t: TestContext) {
 test('webmcp raw bundle persists while generated files/list/detail use configured origin', async t => {
   const { home, send, detail, listedCapabilities } = fixture(t);
   const raw = bundle(tool('query'), tool('update'));
-  assert.equal((await send('POST', { capabilities: [raw, skill('other')] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [raw, skill('other')] })).statusCode, 200);
   const result = await detail();
   const web = result.capabilities.find((c: any) => c.type === 'webmcp');
   assert.deepEqual(web.tools, raw.tools);
@@ -49,8 +49,8 @@ test('webmcp raw bundle persists while generated files/list/detail use configure
 
 test('PUT merges exact tool names but replaces complete matching definitions; POST snapshot removes tools; omissions preserve artifacts', async t => {
   const { send, detail } = fixture(t);
-  assert.equal((await send('POST', { capabilities: [bundle({ ...tool('a'), annotations: { readOnlyHint: true } } as any, tool('A')), skill('one'), skill('two'), { type: 'llms_txt', text: 'old' }], reminders: 'old', metadata: { old: 1, keep: true } })).statusCode, 204);
-  assert.equal((await send('PUT', { capabilities: [bundle(tool('a', 'changed'), tool('b')), skill('one', 'changed'), { type: 'llms_txt', text: 'new' }], reminders: 'new', metadata: { new: 2 } })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [bundle({ ...tool('a'), annotations: { readOnlyHint: true } } as any, tool('A')), skill('one'), skill('two'), { type: 'llms_txt', text: 'old' }], reminders: 'old', metadata: { old: 1, keep: true } })).statusCode, 200);
+  assert.equal((await send('PUT', { capabilities: [bundle(tool('a', 'changed'), tool('b')), skill('one', 'changed'), { type: 'llms_txt', text: 'new' }], reminders: 'new', metadata: { new: 2 } })).statusCode, 200);
   let result = await detail();
   const tools = result.capabilities.find((c: any) => c.type === 'webmcp').tools;
   assert.deepEqual(new Map(tools.map((v: any) => [v.name, v])), new Map([tool('a', 'changed'), tool('A'), tool('b')].map(v => [v.name, v])));
@@ -60,18 +60,18 @@ test('PUT merges exact tool names but replaces complete matching definitions; PO
   assert.equal(result.capabilities.find((c: any) => c.name === 'two').files['SKILL.md'], skill('two').files['SKILL.md']);
   assert.equal(result.capabilities.find((c: any) => c.type === 'llms_txt').text, 'new');
   for (const method of ['POST', 'PUT'] as const) {
-    assert.equal((await send(method, { capabilities: [], reminders: '' })).statusCode, 204);
+    assert.equal((await send(method, { capabilities: [], reminders: '' })).statusCode, 200);
     assert.deepEqual((await detail()).capabilities, result.capabilities);
   }
-  assert.equal((await send('PUT', { capabilities: [bundle()] })).statusCode, 204);
+  assert.equal((await send('PUT', { capabilities: [bundle()] })).statusCode, 200);
   assert.deepEqual((await detail()).capabilities, result.capabilities);
-  assert.equal((await send('POST', { capabilities: [bundle(tool('b'))] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [bundle(tool('b'))] })).statusCode, 200);
   result = await detail();
   const web = result.capabilities.find((c: any) => c.type === 'webmcp');
   assert.deepEqual(web.tools, [tool('b')]);
   assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
   assert.equal(result.capabilities.length, 4);
-  assert.equal((await send('POST', { capabilities: [bundle()], metadata: {} })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [bundle()], metadata: {} })).statusCode, 200);
   assert.deepEqual((await detail()).metadata, {});
   assert.equal((await detail()).capabilities.find((c: any) => c.type === 'webmcp'), undefined);
   assert.ok(!existsSync(web.path));
@@ -88,7 +88,7 @@ test('public POST/PUT preserve personal artifacts and restart retains raw defini
   insert.run(id, 'reminder', 'AGENTS.md', 1, JSON.stringify('Personal reminder'));
   insert.run(id, 'metadata', 'metadata', 1, JSON.stringify({ private: true }));
   db.close();
-  for (const method of ['POST', 'PUT'] as const) assert.equal((await send(method, { capabilities: [bundle(tool('public', method)), skill('companion', method), { type: 'llms_txt', text: method }], reminders: method, metadata: { method } })).statusCode, 204);
+  for (const method of ['POST', 'PUT'] as const) assert.equal((await send(method, { capabilities: [bundle(tool('public', method)), skill('companion', method), { type: 'llms_txt', text: method }], reminders: method, metadata: { method } })).statusCode, 200);
   const before = await detail();
   const web = before.capabilities.filter((c: any) => c.type === 'webmcp');
   assert.equal(new Set(web.map((c: any) => c.path)).size, 2);
@@ -105,7 +105,7 @@ test('public POST/PUT preserve personal artifacts and restart retains raw defini
   // Presence survives restart inside the window; saved raw definitions are unchanged.
   assert.deepEqual(((await restarted.inject('/rook/environments')).json() as { environment_id: string }[]).map(row => row.environment_id), [id]);
   assert.deepEqual((await restarted.inject(`/rook/environments/detail?environment_id=${encodeURIComponent(id)}`)).json(), before);
-  assert.equal((await restarted.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id } })).statusCode, 204);
+  assert.equal((await restarted.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id } })).statusCode, 200);
   assert.match(readFileSync(join(web[0].path, 'SKILL.md'), 'utf8'), /127\.0\.0\.1:27665/);
 });
 
@@ -151,16 +151,16 @@ test('supported schemas/descriptive fields round-trip without remote fetching; c
     { name: 'draft7', description: 'Tuple items', inputSchema: { $schema: 'http://json-schema.org/draft-07/schema#', type: 'array', items: [{ type: 'string' }] } },
     { name: 'draft2019', description: '2019', inputSchema: { $schema: 'https://json-schema.org/draft/2019-09/schema', type: 'object', unevaluatedProperties: false } },
   ] };
-  assert.equal((await send('POST', { capabilities: [raw] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [raw] })).statusCode, 200);
   assert.deepEqual((await detail()).capabilities[0].tools, raw.tools);
   const responses = await Promise.all(Array.from({ length: 10 }, (_, i) => send('PUT', { capabilities: [bundle(tool(`concurrent-${i}`))] })));
-  assert.ok(responses.every(response => response.statusCode === 204));
+  assert.ok(responses.every(response => response.statusCode === 200));
   assert.equal((await detail()).capabilities[0].tools.length, 16);
 });
 
 test('merged bundle limits roll back all supplied artifact changes and preserve activation bookkeeping', async t => {
   const { home, send, detail } = fixture(t);
-  assert.equal((await send('POST', { capabilities: [bundle(...Array.from({ length: 256 }, (_, i) => tool(String(i)))), skill('first')] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [bundle(...Array.from({ length: 256 }, (_, i) => tool(String(i)))), skill('first')] })).statusCode, 200);
   const before = await detail();
   const db = new DatabaseSync(join(home, 'rook.sqlite')); t.after(() => db.close());
   const bookkeeping = () => db.prepare('SELECT * FROM environments').get();
@@ -172,7 +172,7 @@ test('merged bundle limits roll back all supplied artifact changes and preserve 
 
 test('generated tree failures retain last-good files and presence bookkeeping, persist raw data for retry', async t => {
   const { home, send, detail, listedCapabilities } = fixture(t);
-  assert.equal((await send('POST', { capabilities: [bundle(tool('a'), tool('b'))] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [bundle(tool('a'), tool('b'))] })).statusCode, 200);
   const web = (await detail()).capabilities[0];
   const oldSkill = readFileSync(join(web.path, 'SKILL.md'), 'utf8');
   const outside = mkdtempSync(join(tmpdir(), 'rook-webmcp-outside-')); t.after(() => rmSync(outside, { recursive: true, force: true }));
@@ -186,7 +186,7 @@ test('generated tree failures retain last-good files and presence bookkeeping, p
   assert.deepEqual(readdirSync(outside), []);
   assert.ok(await listedCapabilities());
   rmSync(join(web.path, 'unsafe'));
-  assert.equal((await send('PUT', {})).statusCode, 204);
+  assert.equal((await send('PUT', {})).statusCode, 200);
   assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
   assert.match(readFileSync(join(web.path, 'SKILL.md'), 'utf8'), /changed/);
   assert.ok(!readdirSync(join(web.path, '..')).some(name => name.startsWith('.rook-')));
@@ -194,7 +194,7 @@ test('generated tree failures retain last-good files and presence bookkeeping, p
 
 test('PUT cannot grow a saved bundle beyond the byte limit', async t => {
   const { send, detail } = fixture(t);
-  assert.equal((await send('POST', { capabilities: [bundle(tool('a', 'x'.repeat(550000)))] })).statusCode, 204);
+  assert.equal((await send('POST', { capabilities: [bundle(tool('a', 'x'.repeat(550000)))] })).statusCode, 200);
   assert.equal((await send('PUT', { capabilities: [bundle(tool('b', 'y'.repeat(550000)))] })).statusCode, 400);
   assert.equal((await detail()).capabilities[0].tools.length, 1);
 });
@@ -226,7 +226,7 @@ test('failed generated-tree promotion restores the old complete tree and removes
   assert.deepEqual(readdirSync(web.path), ['SKILL.md']);
   assert.deepEqual(db.prepare('SELECT * FROM environments').get(), before);
   assert.ok(!readdirSync(join(web.path, '..')).some(name => name.startsWith('.rook-')));
-  assert.equal((await send('PUT', {})).statusCode, 204);
+  assert.equal((await send('PUT', {})).statusCode, 200);
 });
 
 test('failed materialization and failed bookkeeping outside the window advertise no presence', async t => {
@@ -251,7 +251,7 @@ test('failed materialization and failed bookkeeping outside the window advertise
   assert.deepEqual((await restarted.inject('/rook/environments')).json(), []);
   assert.deepEqual(db.prepare('SELECT * FROM environments').get(), before);
   db.exec('DROP TRIGGER fail_record');
-  assert.equal((await activate()).statusCode, 204);
+  assert.equal((await activate()).statusCode, 200);
   assert.equal(db.prepare('SELECT activation_session_count n FROM environments').get()!.n, 2);
 });
 
@@ -260,7 +260,7 @@ test('WebMCP definitions and schema validation details never appear in service l
   const app = buildApp({ home, port: 17665, logLevel: 'info' });
   t.after(async () => { await app.close(); removeTestHome(home); });
   const secret = 'WEBMCP-private-definition-marker';
-  assert.equal((await app.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id, capabilities: [bundle(tool(secret, secret))] } })).statusCode, 204);
+  assert.equal((await app.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id, capabilities: [bundle(tool(secret, secret))] } })).statusCode, 200);
   const response = await app.inject({ method: 'PUT', url: '/rook/environments/activate', payload: { environment_id: id, capabilities: [bundle({ ...tool('bad'), inputSchema: { type: secret } } as any)] } });
   assert.equal(response.statusCode, 400);
   await app.close();
