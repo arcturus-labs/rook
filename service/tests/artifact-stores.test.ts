@@ -135,6 +135,20 @@ test('the shipped demo store binds the Chimera package to the site and everythin
     assert.ok(names.every(name => name!.startsWith('chimera_')));
   }
   assert.deepEqual(stores.injections('web:chimera-vocal-synth.vercel.app.evil.test', log), []);
-  assert.deepEqual(stores.injections('web:example.com', log), []);
+  assert.deepEqual(stores.injections('web:example.org', log), []);
+  assert.deepEqual(warnings, []);
+});
+
+test('the demo store binds the example.com package to the site and everything under it', () => {
+  const { warnings, log } = recorder();
+  const stores = new ArtifactStores([join(import.meta.dirname, '../../demo-artifact-store')]);
+  for (const id of ['web:example.com', 'web:example.com/a/b']) {
+    const [injection, ...rest] = stores.injections(id, log);
+    assert.equal(rest.length, 0);
+    assert.deepEqual([injection!.name, injection!.type], ['example-com', 'webmcp']);
+    assert.doesNotThrow(() => new (Object.getPrototypeOf(async function () {}).constructor)('signal', injection!.script));
+    assert.deepEqual([...injection!.script.matchAll(/name: '([a-z_]+)'/g)].map(match => match[1]), ['example_get_text', 'example_set_text']);
+  }
+  assert.deepEqual(stores.injections('web:notexample.com', log), []);
   assert.deepEqual(warnings, []);
 });
