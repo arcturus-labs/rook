@@ -1,7 +1,7 @@
 # Task execution: Injectable WebMCP — 1
 
 Official task: [TASKS/KANBAN/injectable-webmcp-1.md](../../KANBAN/injectable-webmcp-1.md)
-Planning directory: `TASKS/PLANNING/injectable-webmcp-1/` (becomes `TASKS/WIP/YYYY-MM-DD-injectable-webmcp-1/` at dispatch; the orchestrator updates this line then)
+Planning directory: `TASKS/WIP/2026-11-11-injectable-webmcp-1/` (dispatched 2026-11-11)
 Worker/session: assigned at dispatch
 Worktree: `<repo>/.worktrees/injectable-webmcp-1` (provisioned by orchestrator)
 Branch: `injectable-webmcp-1`
@@ -15,7 +15,7 @@ Rationale and every decision are in [brainstorm.md](./brainstorm.md) (see "Decis
 
 - [ ] Review task plan, project instructions, PRODUCT/, and ARCHITECTURE/.
 - [x] Create TASKS/PLANNING/injectable-webmcp-1/brainstorm.md and todos.md, mention the directory in the official task, perform brainstorming and todo list generation, and update the paths here (orchestrator). ~ Done 2026-11-11.
-- [ ] At dispatch, move the directory to TASKS/WIP/YYYY-MM-DD-injectable-webmcp-1/ (dispatch date), and update the path here, in brainstorm.md and in the official task's mention (orchestrator).
+- [x] At dispatch, move the directory to TASKS/WIP/2026-11-11-injectable-webmcp-1/ (dispatch date), and update the path here, in brainstorm.md and in the official task's mention (orchestrator). ~ Done 2026-11-11.
 - [ ] Review all TASKS/WIP/YYYY-MM-DD-injectable-webmcp-1 documents (worker).
 - [ ] Before worker launch: verify clean, committed main; create the matching task branch/worktree; verify planning documents in it; launch worker there (orchestrator).
 - [ ] Verify assigned worktree and branch before task edits; stop if launched elsewhere, never create a worktree or work from main (worker).

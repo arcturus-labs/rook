@@ -12,7 +12,7 @@ status_history:
 
 # Injectable WebMCP — 1
 
-Planning directory: `TASKS/PLANNING/injectable-webmcp-1/` ([brainstorm](../PLANNING/injectable-webmcp-1/brainstorm.md) · [todos](../PLANNING/injectable-webmcp-1/todos.md)). Brainstorming complete 2026-11-11; plan written. Awaiting dispatch (orchestrator: commit planning, provision worktree).
+Planning directory: `TASKS/WIP/2026-11-11-injectable-webmcp-1/` ([brainstorm](../WIP/2026-11-11-injectable-webmcp-1/brainstorm.md) · [todos](../WIP/2026-11-11-injectable-webmcp-1/todos.md)). Brainstorming complete 2026-11-11; plan written. Dispatched 2026-11-11 to worktree `.worktrees/injectable-webmcp-1`, branch `injectable-webmcp-1`.
 
 ## Desired outcome
 
@@ -24,7 +24,7 @@ The components must generalize to other injectable things later, without combini
 
 ## Acceptance criteria
 
-Agreed in planning (see the [brainstorm](../PLANNING/injectable-webmcp-1/brainstorm.md) agreement section and [todos](../PLANNING/injectable-webmcp-1/todos.md)).
+Agreed in planning (see the [brainstorm](../WIP/2026-11-11-injectable-webmcp-1/brainstorm.md) agreement section and [todos](../WIP/2026-11-11-injectable-webmcp-1/todos.md)).
 
 - [ ] Visiting https://chimera-vocal-synth.vercel.app/ (and a deep path of it) injects the vendored package from `demo-artifact-store`; its tools are callable through the existing WebMCP transport and Rook generates their skill.
 - [ ] Any injection failure is retried with exponential backoff, logged in the extension console and, once retries are exhausted, leaves the agent unaware of the package; the page's own tools are untouched.
