@@ -2,6 +2,7 @@
 
 Quick capture, not the official task system. Deferred ideas and requirements for the environment service; see [environment-service-1](../TASKS/KANBAN/environment-service-1.md) and [Environment service](../ARCHITECTURE/environment-service.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
 
+- If the exact same page is open twice, then how do we make WebMCP work correctly? right now it's just updating the first tab; I don't think it would be possible to make it update all tabs the same b/c some of the changes aren't idempotent. Should it just warn the user? Should it require only one identical page to be open? Should it at least only update the most recent page?
 - Improve the list endpoint - make it more like search and also work with environments that are not active.
 - Environment display names: every environment ID needs one; source undecided. Working assumption: observer-supplied `display_name` on activate (page title for web, app name for Mac), server fallback to environment ID. Decide update semantics on reactivation and whether deactivate clears it. Coordinate with the client's list/detail presentation.
 - Saved capabilities/reminders/metadata integration, delivered with [artifact-service-1](../TASKS/KANBAN/artifact-service-1.md).
