@@ -12,6 +12,9 @@ status_history:
 
 # Remove the database; keep environment and skill state in memory
 
+> [!WARNING] Reconsider whether to do this task at all
+> Before planning or implementation, think hard about whether removing the database is actually the right direction. This task is not an agreed architectural decision. Explicitly decide whether to proceed, revise it, or abandon it.
+
 ## Desired outcome
 
 Completely remove the current database and keep environment records, skill details, and other observer-supplied artifacts in process memory only. Prepare for WebMCP definitions to change fluidly as pages register and unregister tools, without stale persisted definitions becoming authoritative.
