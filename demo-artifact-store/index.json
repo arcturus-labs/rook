@@ -1,0 +1,11 @@
+{
+  "name": "demo-artifact-store",
+  "artifacts": [
+    {
+      "name": "chimera-vocal-synth",
+      "type": "webmcp",
+      "match": ["web:chimera-vocal-synth.vercel.app", "web:chimera-vocal-synth.vercel.app/**"],
+      "path": "chimera-vocal-synth"
+    }
+  ]
+}
