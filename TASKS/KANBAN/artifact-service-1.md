@@ -43,5 +43,6 @@ Use the backend's shared Pino logger, not a separate logging system. Cover artif
 ## Related work
 
 - [Environment service — 1](../COMPLETE/2026-10-01-environment-service-1/environment-service-1.md)
+- [Injectable WebMCP — 1](injectable-webmcp-1.md): takes the slice needed to hold injected (personal) WebMCP packages and mark artifact source; authoring is [webmcp-authoring-1](webmcp-authoring-1.md).
 - [Rook client — 1](../COMPLETE/2026-10-01-rook-client-1/rook-client-1.md)
 - [YouTube demo](youtube-demo.md) can draw on the component MVP; demo selection does not block component planning.
