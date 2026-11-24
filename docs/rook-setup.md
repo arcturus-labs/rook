@@ -194,7 +194,7 @@ WebMCP tools and generated skills exist only while the owner page is connected; 
 
 Common causes: the server is not running; the extension is not loaded or not allowed on all sites; the WebMCP flag is not enabled and Chrome was not relaunched; the pizza tab is a duplicate or sleeping tab (keep one tab open and awake, then refresh); or the agent was not started fresh with the plugin. [observers/chrome/SETUP.md](../observers/chrome/SETUP.md) has the full diagnostic list.
 
-Optional second check, for the artifact store: after the extension is rebuilt and reloaded, open <https://chimera-vocal-synth.vercel.app/> in that Chrome and wait about 15 seconds, then run:
+Optional second check, for the artifact store: after the extension is rebuilt and reloaded, open <https://chimera-vocal-synth.vercel.app/> in that Chrome and wait about 15 seconds, then run (the WebMCP flag from step 9 above is not needed for this check: Rook installs its own bundled fallback when the page has no native WebMCP):
 
 ```sh
 curl -s 'http://127.0.0.1:7665/rook/environments/detail?environment_id=web%3Achimera-vocal-synth.vercel.app' | grep -o '"name":"chimera_[a-z_]*"'

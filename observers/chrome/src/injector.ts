@@ -1,5 +1,6 @@
 import { installPackage, type InjectionEvent, type PageInjection } from './injectable-page.js';
 import { pageIdentity } from './webmcp-owner.js';
+import { WEBMCP_POLYFILL_SOURCE } from './webmcp-polyfill-source.js';
 
 // Runs the packages Rook returned in an activation response inside the activated
 // tab's main world. Separate from the WebMCP relay: the two meet only in the
@@ -34,7 +35,7 @@ export async function injectActivated(tab: chrome.tabs.Tab, response: unknown): 
     const names = { package: item.name, store: item.store };
     try {
       const results = await chrome.scripting.executeScript({ target, world: 'MAIN', func: installPackage,
-        args: [{ name: item.name, store: item.store, hash: item.hash, script: item.script }] });
+        args: [{ name: item.name, store: item.store, hash: item.hash, script: item.script }, WEBMCP_POLYFILL_SOURCE] });
       const events = results.find(result => result.documentId === frame.documentId)?.result as InjectionEvent[] | undefined;
       if (!events) { log('skipped', { ...names, category: 'not_ready' }); return false; }
       for (const event of events) log(event.outcome, { ...names, attempt: event.attempt, ...(event.category ? { category: event.category } : {}),
