@@ -29,11 +29,6 @@ const id = 'web:' + new URL(url).host + '/tools';
 const extension = join(home, 'extension');
 await mkdir(extension, { recursive: true });
 for (const item of ['manifest.json', 'dist', 'icons', 'options.html', 'panel.html']) await cp(resolve(item), join(extension, item), { recursive: true });
-if (mode === 'combined') {
-  for (const file of ['injector.js', 'injectable-page.js', 'webmcp-polyfill-source.js']) {
-    await cp(resolve('../../../injectable-webmcp-polyfill/observers/chrome/dist', file), join(extension, 'dist', file));
-  }
-}
 const stores: string[] = [];
 if (mode === 'combined') {
   const store = join(home, 'store'); stores.push(store);
@@ -52,7 +47,7 @@ try {
   worker.on('console', message => diagnostics.push(message.text()));
   await worker.evaluate(async port => chrome.storage.local.set({ servicePort: port }), port);
   const page = await browser.newPage();
-  if (mode === 'polyfill') await page.addInitScript({ path: resolve('../../../injectable-webmcp-polyfill/observers/chrome/vendor/webmcp-polyfill/polyfill.js') });
+  if (mode === 'polyfill') await page.addInitScript({ path: resolve('vendor/webmcp-polyfill/polyfill.js') });
   const pageNetwork: string[] = [];
   page.on('request', request => { if (request.url().startsWith(origin + '/rook/')) pageNetwork.push(request.url()); });
   page.on('pageerror', error => console.log('page error:', error.message));
