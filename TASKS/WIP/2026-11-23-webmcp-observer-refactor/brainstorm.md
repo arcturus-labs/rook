@@ -1,9 +1,9 @@
 # Brainstorm: WebMCP observer refactor
 
 Official task: [TASKS/KANBAN/webmcp-observer-refactor.md](../../KANBAN/webmcp-observer-refactor.md)
-Planning directory: `TASKS/PLANNING/webmcp-observer-refactor/` (becomes `TASKS/WIP/YYYY-MM-DD-webmcp-observer-refactor/` at dispatch; the orchestrator updates this line then)
+Planning directory: `TASKS/WIP/2026-11-23-webmcp-observer-refactor/`
 Execution plan: [todos.md](./todos.md)
-Status: planning
+Status: implementation authorized; dispatched
 
 ## Summary & context
 

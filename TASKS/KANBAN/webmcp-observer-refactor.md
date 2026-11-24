@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in-progress
 board_order: 4452
 created: 2026-11-23
 touched: 2026-11-23
@@ -8,11 +8,12 @@ source_issue: ""
 tags: [webmcp, observer]
 status_history:
   - "2026-11-23 | created -> todo"
+  - "2026-11-23 | todo -> in-progress | dispatched to isolated worker worktree"
 ---
 
 # WebMCP observer refactor
 
-Planning directory: [`TASKS/PLANNING/webmcp-observer-refactor/`](../PLANNING/webmcp-observer-refactor/) (`brainstorm.md`, `todos.md`).
+Planning directory: [`TASKS/WIP/2026-11-23-webmcp-observer-refactor/`](../WIP/2026-11-23-webmcp-observer-refactor/) (`brainstorm.md`, `todos.md`).
 
 ## Desired outcome
 

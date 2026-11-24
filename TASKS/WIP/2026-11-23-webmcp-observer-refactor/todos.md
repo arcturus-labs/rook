@@ -1,7 +1,7 @@
 # Task execution: WebMCP observer refactor
 
 Official task: TASKS/KANBAN/webmcp-observer-refactor.md
-Planning directory: `TASKS/PLANNING/webmcp-observer-refactor/` (move to dated WIP at dispatch)
+Planning directory: `TASKS/WIP/2026-11-23-webmcp-observer-refactor/`
 Worker/session: assigned at dispatch
 Worktree: `<repo>/.worktrees/webmcp-observer-refactor`
 Branch: `webmcp-observer-refactor`
@@ -13,7 +13,7 @@ Maintain this checklist with observed results. Read brainstorm.md for rationale.
 
 - [x] Review current observer/gateway code and discuss requirements with user.
 - [x] Create planning documents and link official card; user approved execution.
-- [ ] Orchestrator: move planning to dated WIP, update paths/card, commit agreed changes; verify clean main and provision matching branch/worktree before launch.
+- [x] Orchestrator: move planning to dated WIP, update paths/card and commit task planning. Provision matching branch/worktree from latest main commit; unrelated uncommitted files remain untouched.
 - [ ] Worker: report cwd/branch/base; read AGENTS.md, this plan, brainstorm.md, PRODUCT/, ARCHITECTURE/, applicable skill references and scripts. Never create another worktree.
 - [ ] Inventory callers, validation, materialization, UI, fixtures, seed and tests affected by removing WebMCP from activation and durable artifacts. Keep static capabilities unchanged. Ensure preexisting saved WebMCP cannot reappear as live after restart.
 - [ ] TDD: updated native API and serialized metadata: source (with old-window compatibility), nullable optional fields, outputSchema, prototype getters. Never clone/send native Tool objects.
