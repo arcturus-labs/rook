@@ -1,0 +1,42 @@
+✔ activate persists metadata through HTTP, business services and real SQLite (46.890583ms)
+✔ upserts A after A+B retain B; empty/omitted values retain and metadata replaces (20.884584ms)
+✔ four endpoints, all filters, deactivation and restart keep saved data/files (10.432083ms)
+✔ invalid payloads and paths are rejected before saving anything (8.977625ms)
+✔ reversible IDs do not collide, including on case-insensitive filesystems (14.323792ms)
+✔ materialization failure preserves SQLite for retry, keeps last-good active env, and rejects symlink escapes (7.005792ms)
+✔ observer writes preserve and separately materialize seeded personal artifacts (6.395917ms)
+✖ materialized roots reject owner listings while API paths and lifecycle remain usable (3.616792ms)
+✔ startup rejects symlinked materialization roots without chmodding their targets (1.077ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 303.688375
+
+✖ failing tests:
+
+test at tests/environments.test.ts:169:1
+✖ materialized roots reject owner listings while API paths and lifecycle remain usable (3.616792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  448 !== 192
+
+      at assertRoots (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin/service/tests/environments.test.ts:174:14)
+      at TestContext.<anonymous> (/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin/service/tests/environments.test.ts:179:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 448,
+    expected: 192,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

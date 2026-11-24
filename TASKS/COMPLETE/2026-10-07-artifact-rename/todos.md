@@ -68,12 +68,12 @@ No user show-me QA gate on this task; a quick local merge once checks are green.
 
 - [x] `PRODUCT/README.md`: the component bullet, and any "reminders/memories" phrasing now unified behind reminder.
 - [x] `TASKS/README.md`: the component list.
-- [x] `git mv` the two cards: `repository-service-1.md` → `artifact-service-1.md`, `repository-service-future.md` → `artifact-service-future.md`.
-- [x] Rewrite both card bodies into the new parlance so they make sense when their work is actually picked up, not just renamed filenames. `artifact-service-1.md` is brainstormed next, so it needs to read correctly.
-- [x] Drop the "possible future rename to artifact service; decide during planning" bullet from `artifact-service-1.md`; this task settles it.
-- [x] Update inbound links and prose in `environment-service-1`, `environment-service-future`, `rook-client-1`, `rook-client-future`, `demo-1`, `agent-plugins-future`, and `external-observers-1`.
+- [x] `git mv` the two cards: `repository-service.md` → `artifact-service.md`, `repository-service-future.md` → `artifact-service-future.md`.
+- [x] Rewrite both card bodies into the new parlance so they make sense when their work is actually picked up, not just renamed filenames. `artifact-service.md` is brainstormed next, so it needs to read correctly.
+- [x] Drop the "possible future rename to artifact service; decide during planning" bullet from `artifact-service.md`; this task settles it.
+- [x] Update inbound links and prose in `environment-service`, `environment-service-future`, `rook-client`, `rook-client-future`, `demo`, `agent-plugins-future`, and `external-observers`.
 - [x] Leave `TASKS/COMPLETE/**` untouched; it is a historical record.
-- [x] Leave the recorded wording in `TASKS/WIP/2026-10-01-external-observers-1/brainstorm.md` untouched. A terminology note already sits at the top of that document pointing at this task.
+- [x] Leave the recorded wording in `TASKS/WIP/2026-10-01-external-observers/brainstorm.md` untouched. A terminology note already sits at the top of that document pointing at this task.
 
 ### 5. Checks
 
@@ -90,4 +90,4 @@ No user show-me QA gate on this task; a quick local merge once checks are green.
 
 ## Blockers (only when truly blocked)
 
-- **Harness: pi-subagents cannot launch a worker.** `subagents_enable` returns "Enabled: subagent" but the `subagent` tool is never exposed; calling it errors with `No such tool available: subagent`. Only `subagent_supervisor` (reply/pending/status) and `bg_wait` are present. Retried the same protocol once with the same result. Did not fall back to a different execution mode or to the main checkout. With the user's go-ahead to start, the orchestrator executed this task directly inside the provisioned worktree, preserving branch isolation. This needs resolving before dispatching `external-observers-1`, which is a much larger task to run without a worker.
+- **Harness: pi-subagents cannot launch a worker.** `subagents_enable` returns "Enabled: subagent" but the `subagent` tool is never exposed; calling it errors with `No such tool available: subagent`. Only `subagent_supervisor` (reply/pending/status) and `bg_wait` are present. Retried the same protocol once with the same result. Did not fall back to a different execution mode or to the main checkout. With the user's go-ahead to start, the orchestrator executed this task directly inside the provisioned worktree, preserving branch isolation. This needs resolving before dispatching `external-observers`, which is a much larger task to run without a worker.

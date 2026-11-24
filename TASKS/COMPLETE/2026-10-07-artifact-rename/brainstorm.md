@@ -40,8 +40,8 @@ The implementation is nearly already in the new parlance; only the directory nam
 - `ARCHITECTURE/external-observers.md` (1) — "durable repository content".
 - `PRODUCT/README.md` (1) — component bullet.
 - `TASKS/README.md` (1) — component list.
-- `TASKS/KANBAN/`: `repository-service-1.md` (10) and `repository-service-future.md` (6) rename; inbound links from `environment-service-1`, `environment-service-future`, `rook-client-1`, `rook-client-future`, `demo-1`, `agent-plugins-future`.
-- `TASKS/WIP/2026-10-01-external-observers-1/brainstorm.md` (1) — inside the user's own recorded answer ("the repository service or artifact service, whatever we're calling it now"). See Q6.
+- `TASKS/KANBAN/`: `repository-service.md` (10) and `repository-service-future.md` (6) rename; inbound links from `environment-service`, `environment-service-future`, `rook-client`, `rook-client-future`, `demo`, `agent-plugins-future`.
+- `TASKS/WIP/2026-10-01-external-observers/brainstorm.md` (1) — inside the user's own recorded answer ("the repository service or artifact service, whatever we're calling it now"). See Q6.
 - `TASKS/COMPLETE/**` — untouched by decision.
 
 ## Round 1 — High-level unresolved issues
@@ -56,9 +56,9 @@ The implementation is nearly already in the new parlance; only the directory nam
 
 5. **Question:** New business-service directory name: `service/services/artifact/` (singular, matching the existing `service/services/environment/`)? Or `artifacts/` plural, since it holds many? **Answer:** I guess singular's fine.
 
-6. **Question:** `TASKS/WIP/2026-10-01-external-observers-1/brainstorm.md` contains the old term inside your own verbatim answer. Recommend **leaving it alone** as a historical planning record — but that task is dispatch-ready and its worker will read it. Leave as-is, or add a one-line editor's note that the artifact service is the current name? **Answer:** maybe just make a note that there is another task to rename the repository service to be artifact service because it might come up during merge conflicts.
+6. **Question:** `TASKS/WIP/2026-10-01-external-observers/brainstorm.md` contains the old term inside your own verbatim answer. Recommend **leaving it alone** as a historical planning record — but that task is dispatch-ready and its worker will read it. Leave as-is, or add a one-line editor's note that the artifact service is the current name? **Answer:** maybe just make a note that there is another task to rename the repository service to be artifact service because it might come up during merge conflicts.
 
-7. **Question:** For the two KANBAN cards being renamed: change filenames *and* rewrite their body prose into the new parlance (recommended, since `repository-service-1.md` is unplanned and will be brainstormed next), or filenames plus link fixes only? **Answer:**Yeah, we want to change any task that mentions the old terminology so that when it comes time to execute that task it mentions the new terminology and makes sense.
+7. **Question:** For the two KANBAN cards being renamed: change filenames *and* rewrite their body prose into the new parlance (recommended, since `repository-service.md` is unplanned and will be brainstormed next), or filenames plus link fixes only? **Answer:**Yeah, we want to change any task that mentions the old terminology so that when it comes time to execute that task it mentions the new terminology and makes sense.
 
 8. **Question:** Fix-in-passing: `ARCHITECTURE/environment-service.md` links into `TASKS/` (the `repository-service-future` retention note), which `AGENTS.md` prohibits. Include that cleanup here since the link target is being renamed anyway? **Answer:** Yeah, clean up that that's that's a good call
 

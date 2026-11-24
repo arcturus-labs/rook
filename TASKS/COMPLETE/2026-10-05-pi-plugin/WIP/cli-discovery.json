@@ -1,0 +1,22 @@
+{
+  "id": "rook-discovery",
+  "type": "response",
+  "command": "get_commands",
+  "success": true,
+  "data": {
+    "commands": [
+      {
+        "name": "skill:rook",
+        "description": "Find the environments the user is currently working in and use their capabilities and reminders. Use when a task touches a site, product, API, app, project, or document the user is working in, or they imply they are looking at something.",
+        "source": "skill",
+        "sourceInfo": {
+          "path": "/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin/plugins/skills/rook/SKILL.md",
+          "source": "extension:pi",
+          "scope": "temporary",
+          "origin": "top-level",
+          "baseDir": "/Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/pi-plugin/plugins"
+        }
+      }
+    ]
+  }
+}

@@ -38,15 +38,15 @@ Completed: [brainstorm](brainstorm.md) · [todos](todos.md).
 
 - `ARCHITECTURE/repository-service.md` → `artifact-service.md`; update `ARCHITECTURE/README.md` and all cross-links.
 - `service/services/repository/` → `service/services/artifact/`; the persistence `service/repositories/` layer keeps its name, since it genuinely describes database access.
-- `TASKS/KANBAN/repository-service-1.md` and `repository-service-future.md` → artifact names; update all cards linking to them.
+- `TASKS/KANBAN/repository-service.md` and `repository-service-future.md` → artifact names; update all cards linking to them.
 - `PRODUCT/README.md` component list.
 - Add a project vocabulary document under `PRODUCT/` defining the shared terms (environment, artifact, capability, reminder, metadata, observer, and the rest). This rename is the occasion for settling the whole project's parlance.
-- Supersedes the "consider renaming" bullet in repository-service-1 planning; that card's scope is otherwise unchanged.
+- Supersedes the "consider renaming" bullet in repository-service planning; that card's scope is otherwise unchanged.
 
 ## Exclusions
 
 - No behavior change, no schema change. No API renames: no route path, table, or column contains "repository".
-- Do not merge with artifact-service-1 scoping; this is a pure rename plus the vocabulary document.
+- Do not merge with artifact-service scoping; this is a pure rename plus the vocabulary document.
 
 ## Acceptance
 

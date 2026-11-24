@@ -1,0 +1,196 @@
+
+Running 5 tests using 1 worker
+
+[1/5] tests/revision.spec.ts:9:1 › revision list: bird brand, Environments breadcrumb, compact whole-row links, no stale strings
+  1) tests/revision.spec.ts:9:1 › revision list: bird brand, Environments breadcrumb, compact whole-row links, no stale strings 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('banner').getByRole('img', { name: /rook/i })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('banner').getByRole('img', { name: /rook/i }) with timeout 5000ms
+      - waiting for getByRole('banner').getByRole('img', { name: /rook/i })
+
+
+      10 |   await page.goto('/rook/client/environments');
+      11 |   const header = page.getByRole('banner');
+    > 12 |   await expect(header.getByRole('img', { name: /rook/i })).toBeVisible();
+         |                                                            ^
+      13 |   await expect(header.getByText('Rook', { exact: true })).toBeVisible();
+      14 |   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+      15 |   await expect(crumbs.getByText('Environments', { exact: true })).toBeVisible();
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client/client/tests/revision.spec.ts:12:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/revision-revision-list-bir-a59d3--row-links-no-stale-strings/test-failed.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/revision-revision-list-bir-a59d3--row-links-no-stale-strings/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/revision-revision-list-bir-a59d3--row-links-no-stale-strings/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/revision-revision-list-bir-a59d3--row-links-no-stale-strings/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/5] tests/revision.spec.ts:27:1 › revision environment: Capabilities/Reminders tables, provenance column, metadata footer link, no paths
+  2) tests/revision.spec.ts:27:1 › revision environment: Capabilities/Reminders tables, provenance column, metadata footer link, no paths 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('navigation', { name: 'Breadcrumb' }).getByText('web:https://docs.example.test')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('navigation', { name: 'Breadcrumb' }).getByText('web:https://docs.example.test') with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Breadcrumb' }).getByText('web:https://docs.example.test')
+
+
+      28 |   await page.goto(envUrl);
+      29 |   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    > 30 |   await expect(crumbs.getByText(id, { exact: false })).toBeVisible();
+         |                                                        ^
+      31 |   await expect(page.getByText('Capabilities', { exact: true })).toBeVisible();
+      32 |   await expect(page.getByText('Reminders', { exact: true })).toBeVisible();
+      33 |   const skillRow = page.getByRole('link', { name: /agent skill.+documentation.+observer supplied/ });
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client/client/tests/revision.spec.ts:30:56
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/revision-revision-environm-63592-tadata-footer-link-no-paths/test-failed.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/revision-revision-environm-63592-tadata-footer-link-no-paths/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/revision-revision-environm-63592-tadata-footer-link-no-paths/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/revision-revision-environm-63592-tadata-footer-link-no-paths/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/5] tests/revision.spec.ts:45:1 › revision skill page: breadcrumb, copy path, header, connected accordions
+  3) tests/revision.spec.ts:45:1 › revision skill page: breadcrumb, copy path, header, connected accordions 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('navigation', { name: 'Breadcrumb' }).getByText('documentation', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('navigation', { name: 'Breadcrumb' }).getByText('documentation', { exact: true }) with timeout 5000ms
+      - waiting for getByRole('navigation', { name: 'Breadcrumb' }).getByText('documentation', { exact: true })
+
+
+      46 |   await page.goto(`${envUrl}/skills/documentation`);
+      47 |   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    > 48 |   await expect(crumbs.getByText('documentation', { exact: true })).toBeVisible();
+         |                                                                    ^
+      49 |   await expect(page.getByRole('button', { name: 'Copy path' })).toBeVisible();
+      50 |   await expect(page.getByText('SKILL.md', { exact: true })).toBeVisible();
+      51 |   await expect(page.getByText('Expand a file', { exact: false })).toHaveCount(0);
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client/client/tests/revision.spec.ts:48:68
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/revision-revision-skill-pa-73eb1-header-connected-accordions/test-failed.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/revision-revision-skill-pa-73eb1-header-connected-accordions/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/revision-revision-skill-pa-73eb1-header-connected-accordions/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/revision-revision-skill-pa-73eb1-header-connected-accordions/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/5] tests/revision.spec.ts:56:1 › revision text artifacts: llms.txt, reminder, metadata pages
+  4) tests/revision.spec.ts:56:1 › revision text artifacts: llms.txt, reminder, metadata pages ─────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Read-only sample guidance for agents.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Read-only sample guidance for agents.') with timeout 5000ms
+      - waiting for getByText('Read-only sample guidance for agents.')
+
+
+      56 | test('revision text artifacts: llms.txt, reminder, metadata pages', async ({ page }) => {
+      57 |   await page.goto(`${envUrl}/llms.txt`);
+    > 58 |   await expect(page.getByText('Read-only sample guidance for agents.', { exact: false })).toBeVisible();
+         |                                                                                           ^
+      59 |   await expect(page.getByRole('button', { name: 'Copy path' })).toBeVisible();
+      60 |   await page.goto(`${envUrl}/reminders/AGENTS.md`);
+      61 |   await expect(page.getByText('Check the current documentation before answering.', { exact: false })).toBeVisible();
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client/client/tests/revision.spec.ts:58:91
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/revision-revision-text-art-658ab-txt-reminder-metadata-pages/test-failed.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/revision-revision-text-art-658ab-txt-reminder-metadata-pages/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/revision-revision-text-art-658ab-txt-reminder-metadata-pages/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/revision-revision-text-art-658ab-txt-reminder-metadata-pages/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/5] tests/revision.spec.ts:66:1 › revision routing: encoded and dot IDs survive the new routes
+  5) tests/revision.spec.ts:66:1 › revision routing: encoded and dot IDs survive the new routes ────
+
+    Test timeout of 45000ms exceeded.
+
+    Error: apiRequestContext.post: Target page, context or browser has been closed
+
+      77 |     }
+      78 |   } finally {
+    > 79 |     for (const environment_id of ['web:qa/a', '.', '..']) await request.post('/rook/environments/deactivate', { data: { environment_id } });
+         |                                                                         ^
+      80 |   }
+      81 | });
+      82 |
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client/client/tests/revision.spec.ts:79:73
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/revision-revision-routing--5a96c--IDs-survive-the-new-routes/test-failed.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/revision-revision-routing--5a96c--IDs-survive-the-new-routes/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/revision-revision-routing--5a96c--IDs-survive-the-new-routes/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/revision-revision-routing--5a96c--IDs-survive-the-new-routes/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  5 failed
+    tests/revision.spec.ts:9:1 › revision list: bird brand, Environments breadcrumb, compact whole-row links, no stale strings 
+    tests/revision.spec.ts:27:1 › revision environment: Capabilities/Reminders tables, provenance column, metadata footer link, no paths 
+    tests/revision.spec.ts:45:1 › revision skill page: breadcrumb, copy path, header, connected accordions 
+    tests/revision.spec.ts:56:1 › revision text artifacts: llms.txt, reminder, metadata pages ──────
+    tests/revision.spec.ts:66:1 › revision routing: encoded and dot IDs survive the new routes ─────

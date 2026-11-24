@@ -1,0 +1,66 @@
+
+> @rook/client@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+node_modules/react-router/dist/development/index.mjs (11:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/index.mjs" was ignored.
+node_modules/react-router/dist/development/dom-export.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/react-router/dist/development/dom-export.mjs" was ignored.
+✓ 42 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.39 kB │ gzip:  0.28 kB
+dist/assets/index-CRWt9Yf6.css   14.39 kB │ gzip:  3.31 kB
+dist/assets/index-GwnZjoR_.js   267.87 kB │ gzip: 84.98 kB
+✓ built in 803ms
+Ready: http://127.0.0.1:54686/rook/client/
+Home: /private/tmp/rook-client-qa-aRTspA
+Logs: /private/tmp/rook-client-qa-aRTspA/logs/service.log (launcher.log for startup)
+Seeded 3 example environments (repeat-safe upserts).
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/client.spec.ts:147:1 › same-named personal and observer capabilities have distinct accessible links (5.1s)
+
+
+  1) tests/client.spec.ts:147:1 › same-named personal and observer capabilities have distinct accessible links 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('link', { name: 'Inspect skill shared at /isolated/example/shared', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('link', { name: 'Inspect skill shared at /isolated/example/shared', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Inspect skill shared at /isolated/example/shared', exact: true })
+
+
+      153 |   } }));
+      154 |   await page.goto(detail);
+    > 155 |   await expect(page.getByRole('link', { name: 'Inspect skill shared at /isolated/example/shared', exact: true })).toBeVisible();
+          |                                                                                                                   ^
+      156 |   await expect(page.getByRole('link', { name: 'Inspect skill shared at /isolated/example/personal/shared', exact: true })).toBeVisible();
+      157 | });
+      158 |
+        at /Users/johnberryman/projects/github/arcturus-labs/rook/.worktrees/rook-client/client/tests/client.spec.ts:155:115
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/client-same-named-personal-9cc6d-e-distinct-accessible-links/test-failed.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/client-same-named-personal-9cc6d-e-distinct-accessible-links/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/client-same-named-personal-9cc6d-e-distinct-accessible-links/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/client-same-named-personal-9cc6d-e-distinct-accessible-links/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/client.spec.ts:147:1 › same-named personal and observer capabilities have distinct accessible links 
+Stopped selected managed service.
+QA evidence home: /tmp/rook-client-qa-aRTspA

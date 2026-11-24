@@ -25,8 +25,8 @@ Beyond the YouTube service, build something that automatically generates WebMCP 
 
 ## Built on (already complete)
 
-- [WebMCP — 1](../COMPLETE/2026-10-10-webmcp-1/webmcp-1.md): Chrome observer discovers native `document.modelContext` tools, saves the raw bundle, renders a single-file skill, and routes calls through `POST /rook/webmcp/call-tool`. Validated end to end; the walkthrough is in `TASKS/COMPLETE/2026-10-10-webmcp-1/qa-walkthrough.md`.
-- [Chrome observer and side panel](../COMPLETE/2026-10-12-chrome-side-panel-1/chrome-side-panel-1.md), [Pi plugin](../COMPLETE/2026-10-05-pi-plugin-1/pi-plugin-1.md), [Rook client](../COMPLETE/2026-10-01-rook-client-1/rook-client-1.md) and [environment service](../COMPLETE/2026-10-01-environment-service-1/environment-service-1.md): the pieces a demo runs on. [Artifact service](artifact-service.md) remains open.
+- [WebMCP — 1](../COMPLETE/2026-10-10-webmcp/webmcp.md): Chrome observer discovers native `document.modelContext` tools, saves the raw bundle, renders a single-file skill, and routes calls through `POST /rook/webmcp/call-tool`. Validated end to end; the walkthrough is in `TASKS/COMPLETE/2026-10-10-webmcp/qa-walkthrough.md`.
+- [Chrome observer and side panel](../COMPLETE/2026-10-12-chrome-side-panel/chrome-side-panel.md), [Pi plugin](../COMPLETE/2026-10-05-pi-plugin/pi-plugin.md), [Rook client](../COMPLETE/2026-10-01-rook-client/rook-client.md) and [environment service](../COMPLETE/2026-10-01-environment-service/environment-service.md): the pieces a demo runs on. [Artifact service](artifact-service.md) remains open.
 
 ## Not yet planned
 

@@ -27,7 +27,7 @@ No substantial user decision is needed. The user explicitly authorized skipping 
 
 The user confirmed the network-free probe approach and requested recording the actual API as a clue. The task card now includes a self-contained `document.modelContext.getTools()` check with native/polyfill and top-frame filtering.
 
-The original `webmcp-1` brainstorm selected a page-lived content script holding SSE because MV3 workers can suspend and the service needed a live dispatch path into the owner document. The user approved SSE + POST in Round 1, question 3. Native WebMCP calls themselves require a document context; registration/snapshot validation already runs in the trusted worker. Moving all networking to the worker would be a separate transport design change, not required for the discovery-before-injection fix.
+The original `webmcp` brainstorm selected a page-lived content script holding SSE because MV3 workers can suspend and the service needed a live dispatch path into the owner document. The user approved SSE + POST in Round 1, question 3. Native WebMCP calls themselves require a document context; registration/snapshot validation already runs in the trusted worker. Moving all networking to the worker would be a separate transport design change, not required for the discovery-before-injection fix.
 
 ## Execution authorization
 

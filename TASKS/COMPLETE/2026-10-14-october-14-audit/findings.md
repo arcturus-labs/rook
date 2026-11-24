@@ -42,7 +42,7 @@ Follow-up: parent can consolidate the existing completion evidence into the stan
 
 ## Existing operational risk, already ticketed
 
-scripts/README.md:5 explicitly allows default production home/port on run.sh; TASKS/KANBAN/worktree-isolation-1.md tracks the missing startup isolation guard and is not dispatch-ready. This is an acknowledged risk, not a new defect discovered by unsafe experimentation. Prioritize its planning before routine worktree demos; retain explicit isolated overrides meanwhile. No default-home launch was attempted.
+scripts/README.md:5 explicitly allows default production home/port on run.sh; TASKS/KANBAN/worktree-isolation.md tracks the missing startup isolation guard and is not dispatch-ready. This is an acknowledged risk, not a new defect discovered by unsafe experimentation. Prioritize its planning before routine worktree demos; retain explicit isolated overrides meanwhile. No default-home launch was attempted.
 
 ## Actual validation
 

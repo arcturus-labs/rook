@@ -12,7 +12,7 @@ status_history:
 
 # WebMCP injection authoring
 
-Soon, but not yet planned or dispatch-ready. Do this after [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md) establishes what a package must contain and how it is verified.
+Soon, but not yet planned or dispatch-ready. Do this after [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp/injectable-webmcp.md) establishes what a package must contain and how it is verified.
 
 ## Desired outcome
 
@@ -31,5 +31,5 @@ A repeatable way to produce injectable WebMCP packages for websites: the injecta
 
 ## Related work
 
-- [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md)
+- [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp/injectable-webmcp.md)
 - [Artifact service](artifact-service.md)

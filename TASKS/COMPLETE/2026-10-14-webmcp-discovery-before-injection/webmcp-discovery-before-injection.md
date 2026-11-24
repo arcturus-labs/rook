@@ -58,7 +58,7 @@ return pageTools.length > 0;
 
 A positive result permits injecting the full Rook connection script into that same document. API presence by itself does not qualify. Keep the probe self-contained for `chrome.scripting.executeScript` serialization.
 
-Original transport rationale: [WebMCP brainstorm](../2026-10-10-webmcp-1/brainstorm.md#architecture-sketch-to-validate-in-planning). The page-held SSE connection was selected to avoid depending on the lifetime of an MV3 worker; this bug fix gates its startup on actual tools.
+Original transport rationale: [WebMCP brainstorm](../2026-10-10-webmcp/brainstorm.md#architecture-sketch-to-validate-in-planning). The page-held SSE connection was selected to avoid depending on the lifetime of an MV3 worker; this bug fix gates its startup on actual tools.
 
 ## Acceptance criteria and QA
 
