@@ -47,7 +47,7 @@ WebMCP catalog). This session inspected, validated, and committed that work
 ## Independent product QA (real service + real Chromium + unpacked extension)
 
 Ran `observers/chrome/tests/webmcp-product-qa.ts` directly with `npx tsx` (not through
-`npm test`), using an isolated `ROOK_HOME` under `observers/chrome/IGNORED/webmcp-qa/<mode>`
+`npm test`), using an isolated `ROOK_HOME` under `IGNORED/webmcp-qa/<mode>`
 and port `17765` (never 7665 or a production home). Three modes, each a fresh
 `chromium.launchPersistentContext` with the unpacked extension loaded:
 
@@ -67,14 +67,14 @@ and port `17765` (never 7665 or a production home). Three modes, each a fresh
      (`buildApp` + `listen` again) still showed no live WebMCP capability, no
      page-origin request ever hit `/rook/*` from the site document, and extension
      console diagnostics never contained the (stale) `registration_id` value
-   - Evidence: `observers/chrome/IGNORED/webmcp-qa/native/evidence.json`,
+   - Evidence: `IGNORED/webmcp-qa/native/evidence.json`,
      `live-tools.png`, `removed-tools.png`
 
 2. **`polyfill`** (no native flag; `page.addInitScript` loads
    `.worktrees/injectable-webmcp-polyfill/observers/chrome/vendor/webmcp-polyfill/polyfill.js`
    before navigation, exercising the Rook main-world bridge against a page-provided
    `document.modelContext`): identical journey and identical outcomes to `native`.
-   Evidence: `observers/chrome/IGNORED/webmcp-qa/polyfill/evidence.json` and screenshots.
+   Evidence: `IGNORED/webmcp-qa/polyfill/evidence.json` and screenshots.
 
 3. **`combined`** (compatibility check against the sibling
    `.worktrees/injectable-webmcp-polyfill` work — read-only, no files in that worktree
@@ -83,7 +83,7 @@ and port `17765` (never 7665 or a production home). Three modes, each a fresh
    artifact store registering a store-injected tool via `document.modelContext`.
    Identical journey and outcomes, confirming this refactor and the sibling injector
    fallback work together. Evidence:
-   `observers/chrome/IGNORED/webmcp-qa/combined/evidence.json` and screenshots.
+   `IGNORED/webmcp-qa/combined/evidence.json` and screenshots.
 
 All three runs independently confirmed every required journey: native + polyfilled
 discovery with `registration_id`, add/remove/final-removal/re-add, generated-skill HTTP
@@ -127,3 +127,12 @@ WEBMCP_QA_MODE=native npx tsx tests/webmcp-product-qa.ts
 WEBMCP_QA_MODE=polyfill npx tsx tests/webmcp-product-qa.ts
 WEBMCP_QA_MODE=combined npx tsx tests/webmcp-product-qa.ts
 ```
+
+## Post-merge verification (orchestrator, on `main`)
+
+Both this branch and `injectable-webmcp-polyfill` were merged locally (not pushed) and the worktrees removed. Independent reruns on merged `main`:
+
+- `service`: `npm test` 84/84, `npm run typecheck` clean. `observers/chrome`: `npm run build` clean, `npm test` 148/148 (138 here plus the injector fallback's tests), typecheck clean. `client`: typecheck clean.
+- `cd observers/chrome && WEBMCP_QA_MODE=<mode> npx tsx tests/webmcp-product-qa.ts` passed for `native`, `polyfill` and `combined` with exit code 0. The script previously read the polyfill and injector build from the sibling worktree; it now uses the in-tree `observers/chrome/vendor/webmcp-polyfill/polyfill.js` and the normal build, so it runs from `main`. Evidence (gitignored) is written to the repository-root `IGNORED/webmcp-qa/<mode>/`.
+- Not wired into `npm test` or `scripts/qa.sh`; run it by hand after `npm run build` in `observers/chrome` and `client` (it serves `client/dist`).
+
