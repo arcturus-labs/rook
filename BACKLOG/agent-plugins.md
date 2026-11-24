@@ -4,7 +4,7 @@ Quick capture, not the official task system. Deferred ideas and requirements for
 
 - Additional hosts beyond the first selected plugin.
 - Expanded Rook usage instructions as functionality grows.
-- Teach agents to author personal capabilities and reminders for a given environment by writing to its personal directory. Coordinate with [artifact-service.md](artifact-service.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
+- Teach agents to author personal artifacts for a given environment by writing to its personal directory. Coordinate with [artifact-service.md](artifact-service.md); candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`. No edit/write API required.
 
 ## Hunter Phillips idea — session fork triage
 
