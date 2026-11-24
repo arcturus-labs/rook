@@ -2,6 +2,8 @@
 
 Quick capture, not the official task system. Drop rough ideas here without interrupting work to create a fully specified official task. The orchestrator reviews this directory and can help promote selected items into official tasks. When an item is promoted, delete it from this file once it is safely captured by the official task.
 
+- Right now, Rook connects a user to website capabilities, and it also can now inject capabilities into websites. Make it so that we can use one or the other or both. So that users that already have an Agentic skill look up. Can just use Rook to inject capabilities.
+- Add a prominent disclaimer to README about how dangerous Rook can be (can call MCP tools on user's behalf, will soon be able to let webpages to directly update it with state - which could constitute prompt injection))
 - Figure out what to do for https://www.youtube.com/watch?v=l53tVaOa0RI the full environment is sorta captured in the URL params and the agent doesn't know this. This means that the tool calls need to specify URL parameters sometimes. It also means that we need to inject more information whenever we register environments such as the parameters and the name of the page.
 - Rename the `capabilities` directory to `artifacts` and put every agent-readable file in it, including reminder files, so there is one agent-readable root instead of two.
 - In this artifact directory, I want to make a subdirectory for skills. Because right now it's in the same directory as lms.txt. We'll need to separate out skills and reminders, and the various types of assets that we can have.```
