@@ -1,7 +1,7 @@
 import { Ajv } from 'ajv';
 import { Ajv2019 } from 'ajv/dist/2019.js';
 import { Ajv2020 } from 'ajv/dist/2020.js';
-import { renderWebMcpSkill, type WebMcpBundle } from '../webmcp.js';
+import { renderWebMcpSkill, type WebMcpBundle, type WebMcpToolDefinition } from '../webmcp.js';
 import { InputError, keys, object, skillData, text } from '../validation.js';
 import type { ArtifactHandler } from './types.js';
 
@@ -38,21 +38,33 @@ function serializable(value: unknown, depth = 0, ancestors = new Set<object>()):
   ancestors.delete(value);
 }
 
+// Shared by the activation bundle validator and the live diff endpoint: one
+// untrusted page-supplied tool definition, never cloned/executed here.
+export function webMcpTool(value: unknown): WebMcpToolDefinition {
+  serializable(value);
+  if (!object(value) || !text(value.name) || !value.name.trim() || Buffer.byteLength(value.name) > 1024 || !text(value.description) ||
+      Object.hasOwn(value, 'execute') || Object.hasOwn(value, 'window') || Object.hasOwn(value, 'source')) throw new InputError('Invalid WebMCP tool');
+  if (Object.hasOwn(value, 'inputSchema')) schema(value.inputSchema);
+  if (Object.hasOwn(value, 'outputSchema')) schema(value.outputSchema);
+  return value as unknown as WebMcpToolDefinition;
+}
 export function webMcpBundle(value: unknown): WebMcpBundle {
   serializable(value);
   if (!object(value) || value.type !== 'webmcp' || !Array.isArray(value.tools)) throw new InputError('Invalid WebMCP bundle');
   keys(value, ['type', 'tools']);
   if (value.tools.length > MAX_TOOLS || Buffer.byteLength(JSON.stringify(value)) > MAX_BUNDLE_BYTES) throw new InputError('WebMCP bundle is too large');
   const names = new Set<string>();
-  for (const tool of value.tools) {
-    if (!object(tool) || !text(tool.name) || !tool.name.trim() || Buffer.byteLength(tool.name) > 1024 || !text(tool.description) ||
-        Object.hasOwn(tool, 'execute') || Object.hasOwn(tool, 'window')) throw new InputError('Invalid WebMCP tool');
+  for (const raw of value.tools) {
+    const tool = webMcpTool(raw);
     if (names.has(tool.name)) throw new InputError('Duplicate WebMCP tool name');
     names.add(tool.name);
-    if (Object.hasOwn(tool, 'inputSchema')) schema(tool.inputSchema);
-    if (Object.hasOwn(tool, 'outputSchema')) schema(tool.outputSchema);
   }
   return value as unknown as WebMcpBundle;
+}
+export function webMcpCatalogBundle(tools: WebMcpToolDefinition[]): WebMcpBundle {
+  const bundle = { type: 'webmcp' as const, tools };
+  if (Buffer.byteLength(JSON.stringify(bundle)) > MAX_BUNDLE_BYTES || tools.length > MAX_TOOLS) throw new InputError('WebMCP bundle is too large');
+  return bundle;
 }
 
 export const webMcpHandler: ArtifactHandler = {

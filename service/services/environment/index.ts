@@ -2,10 +2,13 @@ import type { FastifyBaseLogger } from 'fastify';
 import { SavedArtifacts } from '../artifact/index.js';
 import type { ArtifactStores } from '../artifact/stores.js';
 import type { Artifact } from '../../repositories/artifacts.js';
-import { activation, InputError } from './validation.js';
+import { activation } from './validation.js';
 import type { UpsertMode } from '../artifact/handlers/types.js';
-import { artifactHandlers } from '../artifact/handlers/index.js';
 import { MaterializedFiles } from './files.js';
+
+// Satisfied by WebMcpGateway; kept separate so Environments never depends on
+// the gateway's registration/session internals, only a read-only live capability.
+export interface LiveWebMcp { capability(id: string, detailed: boolean): Record<string, unknown> | undefined }
 
 // Diagnostic-only sanitization: preserve paths, never URL credentials/query/fragment.
 function diagnosticId(id: string) {
@@ -16,8 +19,23 @@ function diagnosticId(id: string) {
 export class Environments {
   // Presence is derived from persisted activation times, so nothing expires in memory
   // and a restart keeps whatever is still inside the window.
+  private webmcp: LiveWebMcp | undefined;
   constructor(private saved: SavedArtifacts, private files: MaterializedFiles, private stores: ArtifactStores,
     private activationTtlSeconds: number, private now: () => number = Date.now) {}
+  // Late-bound: the gateway itself depends on Environments (to refresh presence
+  // on successful calls), so it cannot be a constructor argument here.
+  attachWebMcp(webmcp: LiveWebMcp) { this.webmcp = webmcp; }
+  // Lets a live-only WebMCP registration later refresh presence on a successful
+  // call, the same as any other known capability's identity; never an artifact
+  // write and never an activation timestamp by itself.
+  ensureKnown(id: string) { this.saved.ensureKnown(id); }
+  // One-time startup cleanup: drop any WebMCP rows/files saved by an older
+  // install so they cannot reappear as live capabilities after this upgrade.
+  purgeLegacyWebMcp(log: FastifyBaseLogger) {
+    const ids = this.saved.purgeWebMcpArtifacts();
+    for (const id of ids) this.files.removeWebMcp(id);
+    if (ids.length) log.info({ operation: 'environment.webmcp_purge', outcome: 'success', count: ids.length }, 'Removed legacy WebMCP artifacts');
+  }
   // All validation, transactions and replacement writes are synchronous: conflicting
   // requests cannot interleave within this single local service process.
   // Returns the artifact-store packages bound to the activated identity, so an
@@ -56,27 +74,22 @@ export class Environments {
   }
   detail(id: string) {
     const artifacts = this.saved.get(id);
-    if (!artifacts) return undefined;
-    const reminders = artifacts.filter(a => a.type === 'reminder').map(artifact => ({ name: artifact.name, personal: artifact.personal, text: artifact.content as string, path: this.files.path(id, artifact) }));
-    return { environment_id: id, last_activated_at: this.saved.lastActivatedAt(id) ?? null, capabilities: this.capabilities(id, artifacts, true),
-      reminders, metadata: artifacts.find(a => a.type === 'metadata' && !a.personal)?.content ?? {} };
+    const live = this.webmcp?.capability(id, true);
+    if (!artifacts && !live) return undefined;
+    const reminders = (artifacts ?? []).filter(a => a.type === 'reminder').map(artifact => ({ name: artifact.name, personal: artifact.personal, text: artifact.content as string, path: this.files.path(id, artifact) }));
+    return { environment_id: id, last_activated_at: (artifacts ? this.saved.lastActivatedAt(id) : undefined) ?? null,
+      capabilities: this.capabilities(id, artifacts ?? [], true),
+      reminders, metadata: artifacts?.find(a => a.type === 'metadata' && !a.personal)?.content ?? {} };
   }
+  // WebMCP is never persisted: a stale SQLite row from before this capability moved
+  // to the live in-memory gateway must never be rendered here, even defensively.
   private capabilities(id: string, artifacts: Artifact[], detailed: boolean) {
-    return artifacts.flatMap(artifact => {
+    const live = this.webmcp?.capability(id, detailed);
+    return [...artifacts.flatMap(artifact => {
+      if (artifact.type === 'webmcp') return [];
       const capability = this.files.capability(id, artifact, detailed);
       return capability ? [capability] : [];
-    });
-  }
-
-  // Persist and materialize a complete raw WebMCP bundle without changing active
-  // presence. Content scripts call this for definition sync (init/toolchange/
-  // reconnect); it is not an activation and never refreshes presence.
-  syncWebMcpTools(id: string, bundle: unknown, log: FastifyBaseLogger) {
-    const artifact = artifactHandlers.webmcp.parse(bundle);
-    if (!artifact) throw new InputError('Invalid WebMCP bundle');
-    this.files.validate(id, [artifact]);
-    this.saved.save(id, [artifact], 'replace', a => this.files.validate(id, [a]), log);
-    this.files.materialize(id, this.saved.get(id)!, log);
+    }), ...(live ? [live] : [])];
   }
 
   // Successful tool execution refreshes environment presence through the existing

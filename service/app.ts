@@ -30,10 +30,12 @@ export function buildApp(options: AppOptions) {
   const db = openDatabase(home);
   const environments = new Environments(new SavedArtifacts(new ArtifactRepository(db)), files, new ArtifactStores(options.artifactStores ?? []),
     options.environmentActivationTtlSeconds ?? 1800);
-  const webmcp = new WebMcpGateway(environments, logging.logger);
+  environments.purgeLegacyWebMcp(logging.logger);
+  const webmcp = new WebMcpGateway(environments, files, logging.logger);
+  environments.attachWebMcp(webmcp);
   app.addHook('onRequest', async (request, reply) => { reply.header('x-request-id', request.id); });
   environmentRoutes(app, environments);
-  webMcpRoutes(app, webmcp, environments);
+  webMcpRoutes(app, webmcp);
   const clientRoot = options.clientRoot ?? join(projectRoot, 'client/dist');
   if (existsSync(join(clientRoot, 'index.html'))) {
     app.register(fastifyStatic, { root: clientRoot, prefix: '/rook/client/', wildcard: false });

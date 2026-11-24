@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyBaseLogger } from 'fastify';
 import type { Environments } from '../environment/index.js';
+import type { MaterializedFiles } from '../environment/files.js';
+import { webMcpCatalogBundle } from '../artifact/handlers/webmcp.js';
+import type { WebMcpToolDefinition } from '../artifact/webmcp.js';
 
 export type WebMcpErrorCode = 'page_unavailable' | 'tool_unavailable' | 'invalid_input' | 'tool_error' | 'navigation' | 'timeout' | 'disconnect' | 'busy';
 export interface WebMcpToolResult { isError: boolean; content: unknown }
@@ -85,8 +88,9 @@ export function callToolResponse(result: WebMcpToolResult): WebMcpCallResponse {
 }
 export type PendingExecution = { ok: true; value: string } | { ok: false; error: { code: WebMcpErrorCode; message: string } };
 export interface SseSink { write(chunk: string): boolean; end(): void; on(event: 'close', listener: () => void): void }
-interface Owner { token: string; sink?: SseSink; timer: ReturnType<typeof setTimeout> }
+interface Owner { token: string; sink?: SseSink; timer: ReturnType<typeof setTimeout>; revision: number; catalog: Map<string, WebMcpToolDefinition> }
 interface PendingCall { token: string; timer: ReturnType<typeof setTimeout>; settle: (result: PendingExecution) => void }
+export type DiffOutcome = 'ok' | 'stale_document' | 'stale_revision' | 'revision_gap' | 'too_large';
 export const WEBMCP_TOOLS_PATH = '/rook/webmcp/tools';
 export const WEBMCP_EVENTS_PATH = '/rook/webmcp/events';
 export const WEBMCP_RESULT_PATH = '/rook/webmcp/result';
@@ -105,7 +109,7 @@ export class WebMcpGateway {
   private pending = new Map<string, PendingCall>();
   private disconnects = 0;
   private timeouts = 0;
-  constructor(private environments: Environments, private log: FastifyBaseLogger,
+  constructor(private environments: Environments, private files: MaterializedFiles, private log: FastifyBaseLogger,
     private heartbeatMs = 15_000, private callTimeoutMs = 30_000, private maxPending = 128) {}
 
   register(id: string): string | undefined {
@@ -114,9 +118,44 @@ export class WebMcpGateway {
     const token = randomUUID();
     const timer = setTimeout(() => this.release(id, 'disconnect'), 60_000);
     timer.unref();
-    this.owners.set(id, { token, timer });
+    // A fresh registration always starts from an empty catalog; the document
+    // resends everything it currently has as its first diff (all "added").
+    this.owners.set(id, { token, timer, revision: 0, catalog: new Map() });
+    this.files.removeWebMcp(id);
+    // A later successful call can refresh presence exactly like any other
+    // capability's; this stores no artifact content, just the bare identity.
+    this.environments.ensureKnown(id);
     this.log.info({ operation: 'webmcp.owner', outcome: 'registered' }, 'WebMCP owner registered');
     return token;
+  }
+  // Observer-computed diff, fenced by a strictly incrementing per-session revision.
+  // Stale/duplicate messages are rejected without side effects; a detected gap
+  // (a missed message) invalidates the session instead of applying a partial,
+  // possibly-corrupt catalog, forcing the document to re-register from empty.
+  applyDiff(id: string, token: string, revision: number, added: WebMcpToolDefinition[], updated: WebMcpToolDefinition[], removed: string[], log: FastifyBaseLogger): DiffOutcome {
+    const owner = this.owners.get(id);
+    if (!owner || owner.token !== token) return 'stale_document';
+    if (revision <= owner.revision) return 'stale_revision';
+    if (revision > owner.revision + 1) { this.release(id, 'navigation'); return 'revision_gap'; }
+    const catalog = new Map(owner.catalog);
+    for (const name of removed) catalog.delete(name);
+    for (const tool of [...added, ...updated]) catalog.set(tool.name, tool);
+    let bundle;
+    try { bundle = webMcpCatalogBundle([...catalog.values()]); } catch { return 'too_large'; }
+    owner.catalog = catalog;
+    owner.revision = revision;
+    // Disposable projection only: never a SQLite write, just the generated tree
+    // rebuilt from (or removed for) the current in-memory catalog.
+    this.files.materialize(id, [{ type: 'webmcp', name: 'webmcp', personal: false, content: bundle }], log);
+    return 'ok';
+  }
+  // Current live tools merged into list/detail; undefined when there is no live
+  // owner document at all (distinct from an owner with an empty catalog).
+  capability(id: string, detailed: boolean): Record<string, unknown> | undefined {
+    const owner = this.owners.get(id);
+    if (!owner) return undefined;
+    const artifact = { type: 'webmcp' as const, name: 'webmcp', personal: false, content: webMcpCatalogBundle([...owner.catalog.values()]) };
+    return this.files.capability(id, artifact, detailed);
   }
   isCurrent(id: string, token: string): boolean { return this.owners.get(id)?.token === token; }
   connect(id: string, token: string, sink: SseSink): boolean {
@@ -144,6 +183,8 @@ export class WebMcpGateway {
       call.settle({ ok: false, error: { code, message: 'The owner document or connection was lost. The action may already have run; do not automatically retry.' } });
     }
     try { owner.sink?.end(); } catch { /* Already closed. */ }
+    // The session is gone: its generated projection must not outlive it.
+    this.files.removeWebMcp(id);
     this.log.info({ operation: 'webmcp.connection', outcome: code, disconnects: ++this.disconnects }, 'WebMCP connection released');
   }
   async callTool(id: string, name: string, args: unknown): Promise<WebMcpToolResult> {
@@ -159,7 +200,10 @@ export class WebMcpGateway {
       }, this.callTimeoutMs);
       this.pending.set(callId, { token: owner.token, timer, settle });
       try {
-        if (!owner.sink!.write(`event: call\ndata: ${JSON.stringify({ call_id: callId, tool_name: name, args, deadline: Date.now() + this.callTimeoutMs })}\n\n`)) this.release(id, 'disconnect');
+        // revision fences the dispatch against the document's own retained handle
+        // map: a document that has since moved to a newer revision must refuse to
+        // execute using a handle from this (now superseded) revision.
+        if (!owner.sink!.write(`event: call\ndata: ${JSON.stringify({ call_id: callId, tool_name: name, args, revision: owner.revision, deadline: Date.now() + this.callTimeoutMs })}\n\n`)) this.release(id, 'disconnect');
       } catch { this.release(id, 'disconnect'); }
     });
     const structured = structureResult(result);

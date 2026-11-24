@@ -15,8 +15,10 @@ export const artifactHandlers: Record<ArtifactType, ArtifactHandler> = {
   reminder: reminderHandler, metadata: metadataHandler,
 };
 
+// WebMCP tools never arrive through activation; they are reported live over
+// /rook/webmcp/* and merged in from the in-memory gateway catalog instead.
 export function capabilityHandler(type: unknown): ArtifactHandler {
-  if (typeof type !== 'string' || !Object.hasOwn(artifactHandlers, type)) throw new InputError('Unsupported capability');
+  if (typeof type !== 'string' || type === 'webmcp' || !Object.hasOwn(artifactHandlers, type)) throw new InputError('Unsupported capability');
   const handler = artifactHandlers[type as ArtifactType];
   if (!handler.detail) throw new InputError('Unsupported capability');
   return handler;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, realpathSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, realpathSync, readFileSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -8,6 +8,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { buildApp } from '../app.js';
 import { removeTestHome } from './cleanup.js';
 import { WebMcpGateway, structureResult, type SseSink } from '../services/webmcp/gateway.js';
+import { MaterializedFiles } from '../services/environment/files.js';
 import type { Environments } from '../services/environment/index.js';
 const logger = { info() {} } as unknown as FastifyBaseLogger;
 class Sink implements SseSink {
@@ -19,10 +20,12 @@ class Sink implements SseSink {
 }
 function fixture(timeout = 1000, limit = 128) {
   const refreshed: string[] = [];
-  const gateway = new WebMcpGateway({ refreshPresence(id: string) { refreshed.push(id); } } as unknown as Environments, logger, 10, timeout, limit);
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-webmcp-gateway-')));
+  const files = new MaterializedFiles(home, 'http://127.0.0.1:17665');
+  const gateway = new WebMcpGateway({ refreshPresence(id: string) { refreshed.push(id); }, ensureKnown() {} } as unknown as Environments, files, logger, 10, timeout, limit);
   const id = 'web:example.test/page', token = gateway.register(id)!, sink = new Sink();
   assert.equal(gateway.connect(id, token, sink), true);
-  return { gateway, id, token, sink, refreshed };
+  return { gateway, id, token, sink, refreshed, files, home };
 }
 test('native strings are best-effort parsed; structured tool errors remain errors', () => {
   assert.deepEqual(structureResult({ ok: true, value: '{"n":1}' }), { isError: false, content: { n: 1 } });
@@ -30,7 +33,7 @@ test('native strings are best-effort parsed; structured tool errors remain error
   assert.equal(structureResult({ ok: true, value: '{"isError":true}' }).isError, true);
 });
 test('simultaneous calls correlate once, forged and duplicate results rejected; only success refreshes', async () => {
-  const { gateway, id, token, sink, refreshed } = fixture();
+  const { gateway, id, token, sink, refreshed, home } = fixture();
   try {
     const first = gateway.callTool(id, 'query', { secret: 'argument' });
     const second = gateway.callTool(id, 'fail', {});
@@ -43,10 +46,10 @@ test('simultaneous calls correlate once, forged and duplicate results rejected; 
     assert.deepEqual(await first, { isError: false, content: { ok: 1 } });
     assert.equal(gateway.resolve(a.call_id, token, { ok: true, value: '1' }), false);
     assert.deepEqual(refreshed, [id]);
-  } finally { gateway.shutdown(); }
+  } finally { gateway.shutdown(); removeTestHome(home); }
 });
 test('ownership replacement, disconnect, shutdown and reconnect never replay pending calls', async () => {
-  const { gateway, id, token, sink, refreshed } = fixture();
+  const { gateway, id, token, sink, refreshed, home } = fixture();
   const pending = gateway.callTool(id, 'mutate', {});
   const nextToken = gateway.register(id)!;
   assert.equal((await pending).isError, true); assert.equal(sink.ended, true);
@@ -59,9 +62,10 @@ test('ownership replacement, disconnect, shutdown and reconnect never replay pen
   const lastToken = gateway.register(id)!; gateway.connect(id, lastToken, new Sink());
   const shutdown = gateway.callTool(id, 'mutate', {}); gateway.shutdown();
   assert.equal((await shutdown).isError, true); assert.deepEqual(refreshed, []);
+  removeTestHome(home);
 });
 test('deadlines, pending limits, token authentication and heartbeats do not refresh presence', async () => {
-  const { gateway, id, token, sink, refreshed } = fixture(30, 1);
+  const { gateway, id, token, sink, refreshed, home } = fixture(30, 1);
   try {
     assert.equal(gateway.connect(id, token, new Sink()), false);
     assert.equal(gateway.connect(id, 'forged', new Sink()), false);
@@ -71,7 +75,7 @@ test('deadlines, pending limits, token authentication and heartbeats do not refr
     assert.equal(gateway.resolve(sink.calls()[0].call_id, token, { ok: true, value: '1' }), false);
     assert.ok(sink.chunks.some(chunk => chunk.includes('heartbeat')));
     assert.deepEqual(refreshed, []);
-  } finally { gateway.shutdown(); }
+  } finally { gateway.shutdown(); removeTestHome(home); }
 });
 test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browser-origin boundaries', async () => {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-webmcp-transport-')));
@@ -91,7 +95,7 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
     const rebound = await app.inject({ method: 'POST', url: '/rook/webmcp/register', headers: { host: 'evil.test' }, payload: { environment_id: id } });
     assert.equal(rebound.statusCode, 403);
     assert.equal((await fetch(base + '/events?environment_id=' + encodeURIComponent(id) + '&document_token=forged')).status, 409);
-    const token = (await (await post('/register', { environment_id: id })).json()).document_token;
+    let token = (await (await post('/register', { environment_id: id })).json()).document_token;
     const events = await fetch(base + '/events?environment_id=' + encodeURIComponent(id) + '&document_token=' + token);
     assert.equal(events.headers.get('access-control-allow-origin'), '*');
     reader = events.body!.getReader();
@@ -104,9 +108,17 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
       }
     }
     await event('ready');
-    const snapshot = { environment_id: id, document_token: token, tools: [{ name: 'echo', description: secret }] };
-    assert.equal((await post('/tools', snapshot, 'PUT')).status, 204);
-    assert.equal((await post('/tools', { ...snapshot, document_token: 'forged' }, 'PUT')).status, 409);
+    const diff = { environment_id: id, document_token: token, revision: 1, added: [{ name: 'echo', description: secret }] };
+    assert.equal((await post('/tools', diff, 'PUT')).status, 204);
+    assert.equal((await post('/tools', { ...diff, revision: 2, document_token: 'forged' }, 'PUT')).status, 409);
+    assert.equal((await post('/tools', { ...diff, revision: 1 }, 'PUT')).status, 409, 'stale revision is rejected, not reapplied');
+    assert.equal((await post('/tools', { ...diff, revision: 5 }, 'PUT')).status, 409, 'a revision gap is rejected, never partially applied');
+    assert.equal((await fetch(base + '/events?environment_id=' + encodeURIComponent(id) + '&document_token=' + token)).status, 409, 'the gap released the owner session');
+    token = (await (await post('/register', { environment_id: id })).json()).document_token;
+    const resumed = await fetch(base + '/events?environment_id=' + encodeURIComponent(id) + '&document_token=' + token);
+    reader = resumed.body!.getReader(); buffer = '';
+    await event('ready');
+    assert.equal((await post('/tools', { ...diff, document_token: token, revision: 1 }, 'PUT')).status, 204);
     const db = new DatabaseSync(join(home, 'rook.sqlite'));
     const state = () => db.prepare('SELECT last_activated_at AS time, activation_session_count AS count FROM environments WHERE environment_id = ?').get(id)!;
     assert.equal(state().time, null);
@@ -143,7 +155,7 @@ test('HTTP SSE registration/snapshot/result, expiry counters, privacy and browse
     assert.equal(revived.status, 200);
     assert.equal(revived.body.isError, false); assert.equal(state().count, 2);
     assert.deepEqual((await (await fetch(base.replace('/webmcp', '/environments'))).json()).map((row: { environment_id: string }) => row.environment_id), [id]);
-    assert.equal((await post('/tools', { ...snapshot, tools: [] }, 'PUT')).status, 204);
+    assert.equal((await post('/tools', { environment_id: id, document_token: token, revision: 2, removed: ['echo'] }, 'PUT')).status, 204);
     db.close();
     await reader.cancel(); reader = undefined;
   } finally {
@@ -198,7 +210,7 @@ test('mapped call-tool statuses: server transport 503/404, page execution 500, m
   } finally { await app.close(); removeTestHome(home); }
 });
 test('registration capacity and dispatch backpressure bound resources and release capacity', async () => {
-  const { gateway, id, sink, refreshed } = fixture();
+  const { gateway, id, sink, refreshed, home } = fixture();
   try {
     for (let i = 0; i < 255; i++) assert.ok(gateway.register(`web:tab-${i}.test`));
     assert.equal(gateway.register('web:overflow.test'), undefined);
@@ -206,5 +218,5 @@ test('registration capacity and dispatch backpressure bound resources and releas
     assert.equal((await gateway.callTool(id, 'mutate', {})).isError, true);
     assert.ok(gateway.register('web:overflow.test'));
     assert.deepEqual(refreshed, []);
-  } finally { gateway.shutdown(); }
+  } finally { gateway.shutdown(); removeTestHome(home); }
 });

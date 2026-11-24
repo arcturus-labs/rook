@@ -29,7 +29,7 @@ test('native types persist raw facts, faithful guidance, list headers and determ
   const { home, send, detail, listedCapabilities } = fixture(t);
   const nested = { ...source('/Applications/Editor.app/Contents/Apps/Helper.app/Contents/Resources/H.sdef'), relative_path: 'Contents/Apps/Helper.app/Contents/Resources/H.sdef', component: 'Contents/Apps/Helper.app', suites: [] };
   const payload = raw([source(), nested]);
-  assert.equal((await send([guidance(), payload, skill('authored'), { type: 'llms_txt', text: 'legacy' }, { type: 'webmcp', tools: [{ name: 'x', description: '' }] }])).statusCode, 200);
+  assert.equal((await send([guidance(), payload, skill('authored'), { type: 'llms_txt', text: 'legacy' }])).statusCode, 200);
   const caps = (await detail()).capabilities;
   const apple = caps.find((c: any) => c.type === 'applescript');
   const agents = caps.find((c: any) => c.type === 'agents_md');
