@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: in-progress
 board_order: 4454
 created: 2026-11-23
 touched: 2026-11-23
@@ -8,11 +8,12 @@ source_issue: ""
 tags: [webmcp, injectable, observer]
 status_history:
   - "2026-11-23 | created -> todo"
+  - "2026-11-23 | todo -> in-progress | Sonnet high worker worktree"
 ---
 
 # Injectable WebMCP polyfill support
 
-Not planned, not dispatch-ready.
+Planning directory: [TASKS/WIP/2026-11-23-injectable-webmcp-polyfill/](../WIP/2026-11-23-injectable-webmcp-polyfill/) (`brainstorm.md`, `todos.md`). User authorized implementation; local pinned fallback packaging and injector modules are this worker's scope. Parallel relay work remains separate.
 
 ## Desired outcome
 
