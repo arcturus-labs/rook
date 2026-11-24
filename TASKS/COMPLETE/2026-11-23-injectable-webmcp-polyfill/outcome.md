@@ -1,6 +1,6 @@
 # Outcome: Injectable WebMCP polyfill support
 
-Official task: [TASKS/KANBAN/injectable-webmcp-polyfill.md](../../KANBAN/injectable-webmcp-polyfill.md)
+Official task: [TASKS/KANBAN/injectable-webmcp-polyfill.md](injectable-webmcp-polyfill.md)
 Branch: `injectable-webmcp-polyfill`
 Worktree: `<repo>/.worktrees/injectable-webmcp-polyfill`
 

@@ -21,7 +21,7 @@ Deliver lightweight, cache-safe notices of environment updates (new activations,
 ## Notes
 
 - **Architecture references:**
-  - [ARCHITECTURE/environment-service.md](../../ARCHITECTURE/environment-service.md#future-behavior): *"Supply these updates to [agent plugins](agent-plugins.md) for user-message-like delivery through host hooks."*
+  - [ARCHITECTURE/environment-service.md](../../ARCHITECTURE/environment-service.md#future-behavior): *"Supply these updates to [agent plugins](../../ARCHITECTURE/agent-plugins.md) for user-message-like delivery through host hooks."*
   - [ARCHITECTURE/agent-plugins.md](../../ARCHITECTURE/agent-plugins.md#future-behavior): *"Present environment activations and state changes as user-message-like context through host hooks, subject to host support and user authorization."*
 - Keep notices advisory and compact (e.g. "environment X activated" or "WebMCP tools changed on Y — re-list before calling"), pairing them with on-demand pulls rather than dumping full tool schemas into every turn.
 - Subject to per-host hook support (Pi, Claude Code, Codex, OMP, OpenCode) and user authorization boundaries; treat website/environment-originated notices as untrusted context, not instructions.

@@ -1,6 +1,6 @@
 # Outcome: WebMCP observer refactor
 
-Official task: [TASKS/KANBAN/webmcp-observer-refactor.md](../../KANBAN/webmcp-observer-refactor.md)
+Official task: [TASKS/KANBAN/webmcp-observer-refactor.md](webmcp-observer-refactor.md)
 Branch: `webmcp-observer-refactor`
 Base: `main` at dispatch
 

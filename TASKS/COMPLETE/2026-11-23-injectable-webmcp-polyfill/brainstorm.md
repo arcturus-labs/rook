@@ -1,6 +1,6 @@
 # Brainstorm: Injectable WebMCP polyfill support
 
-Official task: [TASKS/KANBAN/injectable-webmcp-polyfill.md](../../KANBAN/injectable-webmcp-polyfill.md)
+Official task: [TASKS/KANBAN/injectable-webmcp-polyfill.md](injectable-webmcp-polyfill.md)
 Planning directory: `TASKS/WIP/2026-11-23-injectable-webmcp-polyfill/`
 Execution plan: [todos.md](todos.md)
 Status: implementation authorized
