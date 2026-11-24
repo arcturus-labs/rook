@@ -1,4 +1,6 @@
-# Task execution: <task title>
+# Task execution: Rook MCP server — abandoned
+
+Closed 2026-11-24; do not execute this checklist. See [task rationale](rook-mcp-server.md) and [brainstorm](brainstorm.md). The unused template below was never populated for dispatch.
 
 Official task: <path or URL>
 Planning directory: `TASKS/PLANNING/<task>/` (becomes `TASKS/WIP/YYYY-MM-DD-<task>/` at dispatch; the orchestrator updates this line then)

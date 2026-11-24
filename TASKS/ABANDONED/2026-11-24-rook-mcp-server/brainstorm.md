@@ -1,9 +1,11 @@
 # Brainstorm: Rook MCP server and plugin integration
 
-Official task: [rook-mcp-server.md](../../KANBAN/rook-mcp-server.md)
-Planning directory: `TASKS/PLANNING/rook-mcp-server/`
+**Abandoned — 2026-11-24.** The user chose filesystem-based artifacts over MCP: skills naturally live on disk, agents already use filesystem reading tools, and future skill editing would be complicated by introducing an MCP-specific file interaction model. The generated WebMCP pseudo-skill works adequately and remains in use. The research and proposals below are retained as historical exploration, not approved implementation requirements.
+
+Official task: [rook-mcp-server.md](rook-mcp-server.md)
+Archive directory: `TASKS/ABANDONED/2026-11-24-rook-mcp-server/`
 Execution plan: [todos.md](todos.md)
-Status: conversational research/planning; not dispatch-ready
+Status: abandoned; brainstorming closed
 
 ## Summary & context
 
@@ -22,10 +24,10 @@ Current Pi adapter inspected: plugins/pi/index.ts contributes on-demand canonica
 
 ## Open ideas & tradeoffs
 
-- Recommend stable small MCP tool surface (names illustrative): list_environments, list_capabilities, read_capability, call_capability. Page-specific tools/definitions and document availability change as catalog data, not automatically as top-level tools/list schema changes.
+- Recommend stable small MCP tool surface (artifact naming, illustrative): list_environments, list_artifacts, read_artifact, call_artifact. Page-specific tools/definitions and document availability change as catalog data, not automatically as top-level tools/list schema changes.
 - Alternative: expose every discovered page tool as a top-level MCP tool and notify list changes. Native schema/annotations/permission presentation improve, but host behavior/cache churn/naming/staleness become bigger issues. User has not chosen between these shapes yet.
 - Resources complement stable tools: llms.txt and authored skill trees can be MCP resources, with stable read-capability fallback for hosts with weak resource support. Support relative supporting files/assets; MCP transport does not turn arbitrary skill scripts into a server execution authority.
-- Connection transport: shared Rook service streamable HTTP vs per-host stdio bridge to local service; lifecycle, port resolution, reconnect, origin/Host security and trust need agreement. Verify negotiated protocol revision with actual Pi/Claude/Codex/OMP/OpenCode support.
+- Connection transport: shared Rook service streamable HTTP vs per-host stdio bridge to local service; lifecycle, port resolution, reconnect, origin/Host security and trust need agreement. Verified: Pi (`pi.registerMcpServer`), Claude Code (`plugin.json` `mcpServers` / `.mcp.json`), Codex (root `mcp.json` in a portable plugin plus `.codex-plugin/plugin.json` compatibility), OpenCode (server plugin `ctx.mcp.transform` `editor.set/update/remove`), OMP (portable Agent Plugins `plugin.json` + root `mcp.json` and Claude marketplace plugin MCP discovery; verify discovery in QA since OMP 18.x lacks the Pi `registerMcpServer` API). Verify negotiated protocol revision with actual support.
 - Distinguish capability catalog freshness (TTL/revisions/pull/reconnect invalidation) from alerting the model (separate tail-notices task). Fixed top-level meta-tools do not need tools/list_changed for each catalog mutation; resources/catalog events may still be useful.
 - Presence window and live availability differ: entering environment exposes relevant docs; moving focus should not silently cancel/retarget an explicitly addressed live tool. Multi-tab identity remains separate future work, but accept session/registration handles rather than hard-coding URL/name-only targeting.
 - Meta-tool permission limitation: one call_capability cannot truthfully have per-remote-tool static annotations. Validate and gate actual target at invocation, treat website annotations/content as untrusted, preserve user approvals and no replay. Decide what host plugins must do to show target/action/args meaningfully.
@@ -63,4 +65,12 @@ None chosen beyond using current official docs and validating host support befor
 
 ## Agreement & readiness
 
-Pending further conversation. Tests and independent real-host dynamic capability QA must be agreed before dispatch.
+Brainstorming closed by user decision on 2026-11-24. Do not dispatch this task. Retain filesystem skills/documents, generated WebMCP invocation skills and current plugin access. No server/plugin MCP migration or HTTP endpoint removal is authorized by these archived proposals.
+
+## Artifact data model (answered)
+
+- "artifact-style artifact_id": one stable per-artifact identifier (row + version/revision for optimistic matching). `call_artifact({environment_id, artifact_id, tool_handle, args})` uses both: `artifact_id` selects the artifact, `tool_handle` selects the exact live registration. Documents carry `artifact_id` only. Calling a non-executable artifact is an MCP validation-style error, not a transport failure.
+- list_artifacts (progressive disclosure): `artifact_id`, `type`, human-readable `name`, one-line `description`, short summary hints (skill frontmatter description, llms.txt leading lines, reminder excerpt, WebMCP tool names), and readability/liveness state. No full text, schemas or handles by default.
+- read_artifact by type: documents/skills return requested file text; `reminder` returns full reminder text and is never executable; `webmcp` returns the current live tool list with names, descriptions, schemas, annotations and exact `tool_handle`s (empty when no live session/tools, distinct from error); resource types return readable content only.
+- Working decision (user): MCP uses `list_artifacts`/`read_artifact`/`call_artifact`. The wider `capabilities` → `artifacts` rename is the separate [artifact-rename task](../../KANBAN/artifact-rename.md); MCP design proceeds on artifact naming now.
+- Architecture note: for now, MCP tools must call the service methods directly (not HTTP-loopback) when in-process; a separate MCP process may call the service over loopback. Keep the contract identical.
