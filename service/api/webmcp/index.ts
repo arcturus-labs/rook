@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
-import { Environments } from '../../services/environment/index.js';
 import { InputError, environmentId, keys, object, text } from '../../services/environment/validation.js';
 import { WEBMCP_CALL_TOOL_PATH } from '../../services/artifact/webmcp.js';
+import { webMcpTool } from '../../services/artifact/handlers/webmcp.js';
+import type { WebMcpToolDefinition } from '../../services/artifact/webmcp.js';
 import { WebMcpGateway, callToolResponse, WEBMCP_EVENTS_PATH, WEBMCP_RESULT_PATH, WEBMCP_TOOLS_PATH, type PendingExecution, type SseSink, type WebMcpErrorCode } from '../../services/webmcp/gateway.js';
 
 // Only the token-protected page transport is cross-origin. Registration is an
@@ -28,6 +29,37 @@ function toolName(value: unknown): string {
   return value;
 }
 
+const MAX_DIFF_ENTRIES = 256;
+function toolDefinitions(value: unknown): WebMcpToolDefinition[] {
+  if (!Array.isArray(value) || value.length > MAX_DIFF_ENTRIES) throw new InputError('Invalid WebMCP diff');
+  return value.map(raw => {
+    const tool = webMcpTool(raw);
+    if (!text(tool.registration_id) || !tool.registration_id || tool.registration_id.length > 128) throw new InputError('Invalid registration_id');
+    return tool;
+  });
+}
+function removedNames(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > MAX_DIFF_ENTRIES) throw new InputError('Invalid WebMCP diff');
+  return value.map(toolName);
+}
+function wholeNumber(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > Number.MAX_SAFE_INTEGER) throw new InputError('Invalid revision');
+  return value;
+}
+// Ambiguous overlap between the three parts of one diff is rejected outright
+// rather than picking a winner the document did not actually intend.
+function disjointDiff(added: WebMcpToolDefinition[], updated: WebMcpToolDefinition[], removed: string[]) {
+  const names = new Set<string>();
+  for (const tool of [...added, ...updated]) {
+    if (names.has(tool.name)) throw new InputError('Invalid WebMCP diff');
+    names.add(tool.name);
+  }
+  for (const name of removed) {
+    if (names.has(name)) throw new InputError('Invalid WebMCP diff');
+    names.add(name);
+  }
+}
+
 const ERROR_CODES: WebMcpErrorCode[] = ['page_unavailable', 'tool_unavailable', 'invalid_input', 'tool_error', 'navigation', 'timeout', 'disconnect'];
 function isErrorCode(value: unknown): value is WebMcpErrorCode {
   return typeof value === 'string' && (ERROR_CODES as string[]).includes(value);
@@ -47,7 +79,7 @@ function parseResult(value: unknown): PendingExecution {
   throw new InputError('Invalid result');
 }
 
-export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway, environments: Environments) {
+export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway) {
   app.addHook('onRequest', async (request, reply) => {
     const path = request.routeOptions.url ?? (request.raw.url ?? '').split('?')[0]!;
     if (!path.startsWith('/rook/webmcp/')) return;
@@ -80,15 +112,22 @@ export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway, envir
     return reply.code(204).send();
   });
 
-  // Content-script definition sync: complete bundle replacement, no presence change.
+  // Observer-computed diff: added/updated tool definitions and removed names,
+  // fenced by a strictly incrementing per-session revision. Never a presence change.
   app.put(WEBMCP_TOOLS_PATH, async (request, reply) => {
-    const body = fields(request.body, ['environment_id', 'document_token', 'tools']);
+    const body = fields(request.body, ['environment_id', 'document_token', 'revision', 'added', 'updated', 'removed']);
     const id = environmentId(body.environment_id);
     const token = documentToken(body.document_token);
-    if (!gateway.isCurrent(id, token)) {
-      return reply.code(409).send({ error: { code: 'STALE_DOCUMENT', message: 'Document is not the current owner' } });
-    }
-    environments.syncWebMcpTools(id, { type: 'webmcp', tools: body.tools }, request.log);
+    const revision = wholeNumber(body.revision);
+    const added = toolDefinitions(body.added ?? []);
+    const updated = toolDefinitions(body.updated ?? []);
+    const removed = removedNames(body.removed ?? []);
+    disjointDiff(added, updated, removed);
+    const outcome = gateway.applyDiff(id, token, revision, added, updated, removed, request.log);
+    if (outcome === 'stale_document') return reply.code(409).send({ error: { code: 'STALE_DOCUMENT', message: 'Document is not the current owner' } });
+    if (outcome === 'stale_revision') return reply.code(409).send({ error: { code: 'STALE_REVISION', message: 'Revision was already applied' } });
+    if (outcome === 'revision_gap') return reply.code(409).send({ error: { code: 'REVISION_GAP', message: 'A revision was missed; re-register' } });
+    if (outcome === 'too_large') throw new InputError('WebMCP catalog is too large');
     return reply.code(204).send();
   });
 
@@ -128,12 +167,12 @@ export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway, envir
   // Agent-facing invocation. Malformed protocol requests are HTTP validation
   // errors; call outcomes use HTTP statuses with structured error bodies.
   app.post(WEBMCP_CALL_TOOL_PATH, async (request, reply) => {
-    const body = fields(request.body, ['environment_id', 'tool_name', 'args']);
+    const body = fields(request.body, ['environment_id', 'tool_name', 'registration_id', 'args']);
     const id = environmentId(body.environment_id);
     const name = toolName(body.tool_name);
     const args = body.args === undefined ? {} : body.args;
     if (!object(args)) throw new InputError('args must be an object');
-    const response = callToolResponse(await gateway.callTool(id, name, args));
+    const response = callToolResponse(await gateway.callTool(id, name, args, text(body.registration_id) ? body.registration_id : undefined));
     return reply.code(response.status).send(response.body);
   });
 }

@@ -11,7 +11,7 @@ import { skillData } from '../services/environment/validation.js';
 const fixtureRoot = fileURLToPath(new URL('./fixtures/webmcp/', import.meta.url));
 const bundle = JSON.parse(readFileSync(join(fixtureRoot, 'raw.json'), 'utf8')) as WebMcpBundle;
 const context = { environmentId: 'web:fixture.local/catalog', serviceOrigin: 'http://127.0.0.1:17665' };
-const tool = (name: string): WebMcpToolDefinition => ({ name, description: 'A tool', inputSchema: { type: 'object', properties: {} } });
+const tool = (name: string): WebMcpToolDefinition => ({ name, description: 'A tool', registration_id: 'registration', inputSchema: { type: 'object', properties: {} } });
 
 function goldenFiles(): Record<string, string> {
   const root = join(fixtureRoot, 'generated');
@@ -103,8 +103,8 @@ test('webmcp renderer keeps environment/tool identity exact and shell, YAML and 
   const snippets = commands(files['SKILL.md']!);
   assert.equal(snippets.length, 1);
   const request = captureCurl(snippets[0]!);
-  assert.deepEqual(JSON.parse(request.body), { environment_id: unsafe, tool_name: unsafe, args: {} });
-  assert.deepEqual(Object.keys(JSON.parse(request.body)), ['environment_id', 'tool_name', 'args']);
+  assert.deepEqual(JSON.parse(request.body), { environment_id: unsafe, tool_name: unsafe, registration_id: 'registration', args: {} });
+  assert.deepEqual(Object.keys(JSON.parse(request.body)), ['environment_id', 'tool_name', 'registration_id', 'args']);
   assert.deepEqual(request.args, ['--silent', '--show-error', '--fail-with-body', '--request', 'POST', 'http://127.0.0.1:17665/rook/webmcp/call-tool', '--header', 'Content-Type: application/json', '--data-binary', '@-']);
   // Site data cannot produce a new Markdown heading, fence, HTML block or heredoc terminator.
   assert.ok(!files['SKILL.md']!.includes('\n<script>'));
@@ -121,7 +121,7 @@ test('webmcp renderer emits a single SKILL.md with tool-name sections and ordere
   skillData(files);
   const bodies = commands(files['SKILL.md']!).map(command => JSON.parse(captureCurl(command).body));
   assert.equal(bodies.length, names.length);
-  for (const body of bodies) assert.deepEqual(Object.keys(body), ['environment_id', 'tool_name', 'args']);
+  for (const body of bodies) assert.deepEqual(Object.keys(body), ['environment_id', 'tool_name', 'registration_id', 'args']);
   assert.deepEqual(new Set(bodies.map(body => body.tool_name)), new Set(names));
   assert.throws(() => renderWebMcpSkill({ type: 'webmcp', tools: [tool('same'), tool('same')] }, context), /Duplicate WebMCP tool name/);
 });
@@ -137,9 +137,9 @@ test('webmcp renderer uses the configured loopback origin and rejects unsafe ori
 
 test('webmcp renderer preserves absent/boolean schemas, external refs and array order without inventing arguments', () => {
   const tools: WebMcpToolDefinition[] = [
-    { name: 'absent', description: 'No schema provided' },
-    { name: 'boolean', description: 'Boolean schema', inputSchema: false },
-    { name: 'external', description: 'External reference', inputSchema: { $ref: 'https://example.invalid/schema', examples: ['second', 'first'] } },
+    { name: 'absent', registration_id: 'absent-registration', description: 'No schema provided' },
+    { name: 'boolean', registration_id: 'boolean-registration', description: 'Boolean schema', inputSchema: false },
+    { name: 'external', registration_id: 'external-registration', description: 'External reference', inputSchema: { $ref: 'https://example.invalid/schema', examples: ['second', 'first'] } },
   ];
   const { files } = renderWebMcpSkill({ type: 'webmcp', tools }, context);
   assert.deepEqual(Object.keys(files), ['SKILL.md']);
@@ -148,7 +148,7 @@ test('webmcp renderer preserves absent/boolean schemas, external refs and array 
   assert.match(files['SKILL.md']!, /"examples": \[\n      "second",\n      "first"\n    \]/);
   for (const command of commands(files['SKILL.md']!)) {
     const body = JSON.parse(captureCurl(command).body);
-    assert.deepEqual(Object.keys(body), ['environment_id', 'tool_name', 'args']);
+    assert.deepEqual(Object.keys(body), ['environment_id', 'tool_name', 'registration_id', 'args']);
     assert.deepEqual(body.args, {});
   }
 });

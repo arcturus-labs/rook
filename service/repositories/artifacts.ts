@@ -50,4 +50,21 @@ export class ArtifactRepository {
       type: row.type as ArtifactType, name: row.name as string, personal: row.personal === 1, content: JSON.parse(row.content_json as string),
     }));
   }
+  // Bare identity only, no artifacts and no activation timestamp: lets a live-only
+  // (e.g. WebMCP) environment later refresh presence on a successful call, exactly
+  // like any other capability's identity record, without persisting its content.
+  ensureKnown(id: string): void {
+    this.db.prepare('INSERT INTO environments(environment_id) VALUES(?) ON CONFLICT DO NOTHING').run(id);
+  }
+  // One-time startup cleanup: WebMCP is no longer persisted, so earlier-saved rows
+  // (and whatever they materialized) must not reappear as live after an upgrade.
+  purgeWebMcpArtifacts(): string[] {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const ids = this.db.prepare("SELECT DISTINCT environment_id FROM artifacts WHERE type='webmcp'").all().map(row => row.environment_id as string);
+      this.db.prepare("DELETE FROM artifacts WHERE type='webmcp'").run();
+      this.db.exec('COMMIT');
+      return ids;
+    } catch (error) { this.db.exec('ROLLBACK'); throw error; }
+  }
 }

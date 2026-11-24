@@ -64,8 +64,22 @@ A visible library polyfill does not prove native support in Rook's isolated worl
 - No controller on an empty-tool page: expected. Verify the native top-level tool count before investigating transport.
 - Missing owner/controller: rebuild and reload the intended unpacked extension; inspect `webmcp.inject` in the worker Console.
 - Injection starts but no registration completes: inspect `webmcp.message`. Older Rook builds awaited frozen renderers while holding the registration queue. Current builds keep injection/teardown independent and deduplicate pending injections.
-- Saved tools but `page_unavailable` on a live call: activate the elected owner and inspect the page Console's `webmcp.connection` events and worker stream diagnostics. Rebuild/reload the extension and refresh the website tab. Saved definitions do not prove a live connection; the website's local/loopback permission is not a prerequisite.
+- Missing live tools or `page_unavailable` on a live call: activate the elected owner and inspect the page Console's `webmcp.connection` events and worker stream diagnostics. Rebuild/reload the extension and refresh the website tab. Definitions expire with their connection; the website's local/loopback permission is not a prerequisite.
 - To verify network ownership, inspect the extension worker's Network panel for `/rook/webmcp/events` and `/rook/webmcp/result`. The website's Network panel must show neither. Use a fresh page capture; old requests from before reload can remain in DevTools.
 - After extension reload, reopen the service-worker inspector if its Console stops showing new output. This was necessary during production diagnosis.
 
 Application diagnostics use operation/outcome, counts and booleans. Do not copy browser network URLs containing document tokens into logs or reports.
+
+## Ephemeral tools and exact invocation
+
+WebMCP definitions are live, not saved artifacts. Keep the elected page awake. Closing/navigating/disconnecting removes its tools and generated skill; reopening/resynchronizing creates new registration IDs. Read the current generated `webmcp/SKILL.md` and preserve `registration_id` in each request. A stale-handle 404 requires refreshing definitions, not retrying the old action. Native Tool.source is preferred (legacy window is accepted); page-provided polyfills use a main-world bridge. The observer never installs a polyfill.
+
+Isolated reproducible product QA (from `observers/chrome`, after observer and client builds):
+
+```sh
+WEBMCP_QA_MODE=native node --import tsx tests/webmcp-product-qa.ts
+WEBMCP_QA_MODE=polyfill node --import tsx tests/webmcp-product-qa.ts
+WEBMCP_QA_MODE=combined node --import tsx tests/webmcp-product-qa.ts
+```
+
+These journeys use port 17765 and homes/profiles/evidence under the worktree's ignored `IGNORED/webmcp-qa/`; they stop their service/browser in `finally`. Polyfill modes currently read the sibling `injectable-webmcp-polyfill` worktree; combined mode stages only its built injector/fallback modules alongside this observer without changing either source tree. No production home/port is used.

@@ -7,7 +7,7 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--port') port = args[++i];
   else if (args[i] === '--live') live = true;
   else if (args[i] === '--help') {
-    console.log('Usage: scripts/check-chrome-webmcp.sh [--port PORT] [--live]\nDefault port: ROOK_PORT or 7665. Checks saved PizzaMaker tools.\n--live also calls set_pizza_size with {} (no change in the current demo).\nKeep PizzaMaker open with Rook extension site access; website local access is not required. JSON output; exit 0 passes, 1 fails, 2 invalid arguments.');
+    console.log('Usage: scripts/check-chrome-webmcp.sh [--port PORT] [--live]\nDefault port: ROOK_PORT or 7665. Checks live PizzaMaker tools.\n--live also calls set_pizza_size with {} (no change in the current demo).\nKeep PizzaMaker open with Rook extension site access; website local access is not required. JSON output; exit 0 passes, 1 fails, 2 invalid arguments.');
     process.exit(0);
   } else {
     console.error('Unknown argument. Use --help.'); process.exit(2);
@@ -26,20 +26,20 @@ try {
   const response = await fetch(`${origin}/rook/environments/detail?environment_id=${encodeURIComponent(environmentId)}`, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) finish(false, { httpStatus: response.status, nextAction: 'Open PizzaMaker with Rook enabled and check the selected service port.' });
   else {
-    report.stage = 'saved_tools';
+    report.stage = 'live_tools';
     const detail = await response.json();
     const tools = detail.capabilities?.filter(c => c.type === 'webmcp').flatMap(c => c.tools ?? []);
     const names = new Set(tools?.map(t => t.name));
     const missing = expected.filter(name => !names.has(name));
     if (missing.length) finish(false, { toolCount: names.size, missingTools: missing, nextAction: 'Rebuild/reload Rook, refresh PizzaMaker, and run the Chrome console diagnostic in SETUP.md.' });
-    else if (!live) finish(true, { toolCount: names.size, liveVerified: false, nextAction: 'Use --live to verify page invocation; saved tools alone do not prove a live connection.' });
+    else if (!live) finish(true, { toolCount: names.size, liveVerified: false, nextAction: 'Use --live to verify page invocation; live definitions alone do not prove a live connection.' });
     else {
       report.stage = 'live_call';
       // Empty args are valid and cause no state change in this demo's callback.
       // Do not use share_pizza: it writes the clipboard and may open an alert.
       const call = await fetch(`${origin}/rook/webmcp/call-tool`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ environment_id: environmentId, tool_name: 'set_pizza_size', args: {} }),
+        body: JSON.stringify({ environment_id: environmentId, tool_name: 'set_pizza_size', registration_id: tools.find(tool => tool.name === 'set_pizza_size')?.registration_id, args: {} }),
         signal: AbortSignal.timeout(20000),
       });
       const result = await call.json();

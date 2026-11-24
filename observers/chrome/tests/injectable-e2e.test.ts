@@ -42,7 +42,7 @@ test('a store package is injected into the matching page, published by the relay
     const page = await browser.newPage();
     await page.goto(url);
     const call = async () => (await (await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ environment_id: id, tool_name: 'e2e_greet', args: {} }) })).json());
+      body: JSON.stringify({ environment_id: id, tool_name: 'e2e_greet', registration_id: (await (await fetch(address + '/rook/environments/detail?environment_id=' + encodeURIComponent(id))).json()).capabilities?.find((c: any) => c.type === 'webmcp')?.tools[0]?.registration_id, args: {} }) })).json());
     await eventually(async () => (await call()).content?.greeting === 'hello from injected package', 'injected tool call');
     assert.equal(await page.evaluate(() => (window as any).__installs), 1);
     const installLines = () => consoleLines.map(line => { try { return JSON.parse(line); } catch { return {}; } }).filter(line => line.operation === 'injectable.install');

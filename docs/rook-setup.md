@@ -186,9 +186,11 @@ If it works, they have the full thing. **If anything goes wrong, tell them to co
 ```sh
 cd "$REPO"
 curl -s http://127.0.0.1:7665/rook/environments | grep -o '"environment_id":"web:googlechromelabs[^"]*"'   # is the page seen at all?
-scripts/check-chrome-webmcp.sh            # are all 7 pizza tools saved?  (JSON; exit 0 = pass)
+scripts/check-chrome-webmcp.sh            # are all 7 pizza tools live?  (JSON; exit 0 = pass)
 scripts/check-chrome-webmcp.sh --live     # does a live call through the page work?
 ```
+
+WebMCP tools and generated skills exist only while the owner page is connected; they are not saved in SQLite. Invocation templates include an exact `registration_id`: refresh definitions after a stale-registration error and never replay an old invocation. The environment landing and WebMCP detail views update every five seconds; static artifact details do not poll. Native WebMCP or a page-provided polyfill is supported (Rook prefers native).
 
 Common causes: the server is not running; the extension is not loaded or not allowed on all sites; the WebMCP flag is not enabled and Chrome was not relaunched; the pizza tab is a duplicate or sleeping tab (keep one tab open and awake, then refresh); or the agent was not started fresh with the plugin. [observers/chrome/SETUP.md](../observers/chrome/SETUP.md) has the full diagnostic list.
 

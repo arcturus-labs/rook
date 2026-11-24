@@ -74,7 +74,7 @@ chrome.runtime.onConnect.addListener(port => {
     : undefined);
 });
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message?.type !== 'webmcp-register' && message?.type !== 'webmcp-snapshot' && message?.type !== 'webmcp-result') return;
+  if (message?.type !== 'webmcp-register' && message?.type !== 'webmcp-diff' && message?.type !== 'webmcp-result') return;
   console.info(JSON.stringify({ component: 'rook.chrome', operation: 'webmcp.message', outcome: 'received', type: message.type,
     tabId: sender.tab?.id, frameId: sender.frameId, hasDocumentId: !!sender.documentId }));
   void webMcpOwners.message(message, sender).then(reply, () => {

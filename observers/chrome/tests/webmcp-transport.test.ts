@@ -48,7 +48,7 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
       return (await response.json()).capabilities.find((c: any) => c.type === 'webmcp')?.tools;
     };
     await eventually(async () => (await tools())?.some((t: any) => t.name === 'set_label'));
-    const callJson = async () => (await (await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'changed through Rook' } }) })).json());
+    const callJson = async () => (await (await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', registration_id: (await tools())?.find((tool: any) => tool.name === 'set_label')?.registration_id, args: { value: 'changed through Rook' } }) })).json());
     assert.deepEqual(await callJson(), { isError: false, content: { owner: 'first', value: 'changed through Rook' } });
     assert.equal(await page.title(), 'changed through Rook');
     const duplicate = await browser.newPage(); watchResults(duplicate); await duplicate.goto(url + '?duplicate=1'); await install(duplicate, 'second');
@@ -80,7 +80,7 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
     // An empty snapshot clears the tools and the capability disappears (no phantom chip).
     await eventually(async () => (await tools()) === undefined);
     await eventually(async () => {
-      const removed = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'removed tool' } }) });
+      const removed = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', registration_id: (await tools())?.find((tool: any) => tool.name === 'set_label')?.registration_id, args: { value: 'removed tool' } }) });
       assert.equal(removed.status, 503);
       // Port/SSE teardown may settle an in-flight call as disconnect first.
       return (await removed.json()).content.code === 'page_unavailable';
@@ -92,7 +92,7 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
     assert.deepEqual(pageResultRequests, [], 'no Rook connection or submission comes from the page origin');
     await duplicate.close();
     await eventually(async () => {
-      const response = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', args: { value: 'closed page' } }) });
+      const response = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ environment_id: id, tool_name: 'set_label', registration_id: (await tools())?.find((tool: any) => tool.name === 'set_label')?.registration_id, args: { value: 'closed page' } }) });
       assert.equal(response.status, 503);
       return (await response.json()).content.code === 'page_unavailable';
     });
@@ -114,7 +114,7 @@ test('native page → elected observer → SSE → HTTP invocation; dynamic remo
       return detail.ok && (await detail.json()).capabilities.some((capability: any) => capability.type === 'webmcp');
     });
     const httpsCall = await fetch(address + '/rook/webmcp/call-tool', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ environment_id: httpsId, tool_name: 'set_label', args: { value: 'works with permission denied' } }) });
+      body: JSON.stringify({ environment_id: httpsId, tool_name: 'set_label', registration_id: (await (await fetch(address + '/rook/environments/detail?environment_id=' + encodeURIComponent(httpsId))).json()).capabilities.find((c: any) => c.type === 'webmcp').tools[0].registration_id, args: { value: 'works with permission denied' } }) });
     assert.equal(httpsCall.status, 200); assert.equal((await httpsCall.json()).content.owner, 'denied-site');
     assert.equal(await httpsPage.title(), 'works with permission denied');
     assert.deepEqual(pageResultRequests, [], 'HTTPS page with local access denied makes no Rook requests');

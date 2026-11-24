@@ -50,6 +50,15 @@ export class MaterializedFiles {
     return { type: artifact.type, name: artifact.name, path: this.path(id, artifact),
       ...(detailed ? handler.detail(artifact.content) : rendered.kind === 'tree' ? { header: rendered.header } : {}) };
   }
+  // Startup-only legacy cleanup: no code path writes a 'webmcp' artifact to disk via
+  // SQLite anymore, so a leftover generated tree from an older install is orphaned.
+  removeWebMcp(id: string) {
+    for (const personal of [false, true]) {
+      const target = this.path(id, { type: 'webmcp', name: 'webmcp', personal, content: { type: 'webmcp', tools: [] } });
+      assertSafePath(this.home, target);
+      rmSync(target, { recursive: true, force: true });
+    }
+  }
   validate(id: string, artifacts: Artifact[]) {
     environmentId(id);
     const paths = new Map<string, Artifact>();

@@ -20,6 +20,8 @@ export class SavedArtifacts {
     }
   }
   get(id: string) { return this.repository.get(id); }
+  ensureKnown(id: string) { return this.repository.ensureKnown(id); }
+  purgeWebMcpArtifacts() { return this.repository.purgeWebMcpArtifacts(); }
   recordActivation(id: string, activatedAt: number, sessionWindowMs: number) { return this.repository.recordActivation(id, activatedAt, sessionWindowMs); }
   lastActivatedAt(id: string) { return this.repository.lastActivatedAt(id); }
   activeSince(threshold: number) { return this.repository.activeSince(threshold); }

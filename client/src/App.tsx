@@ -74,20 +74,32 @@ function EnvironmentListPage() {
   </>;
 }
 
-function useEnvironment() {
+function useEnvironment(live = false) {
   const id = useEnvironmentId();
   const [data, setData] = useState<EnvironmentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     setData(null); setError(null);
-    environmentDetail(id, controller.signal).then(next => { if (!controller.signal.aborted) setData(next); }).catch(error => {
-      if (controller.signal.aborted) return;
-      diagnostic('detail', 'failure', error);
-      setError(error instanceof ApiError && error.status === 404 ? 'Environment not found' : 'Could not load environment. Please try opening it again.');
-    });
-    return () => controller.abort();
-  }, [id]);
+    let pending = false;
+    const update = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const next = await environmentDetail(id, controller.signal);
+        if (controller.signal.aborted) return;
+        setData(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+        setError(null);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        diagnostic('detail', 'failure', error);
+        setError(error instanceof ApiError && error.status === 404 ? 'Environment not found' : 'Could not load environment. Please try opening it again.');
+      } finally { pending = false; }
+    };
+    void update();
+    const timer = live ? setInterval(() => { void update(); }, 5000) : undefined;
+    return () => { clearInterval(timer); controller.abort(); };
+  }, [id, live]);
   return { id, data, error };
 }
 
@@ -152,7 +164,7 @@ function Pathline({ path }: { path: string }) {
 }
 
 function EnvironmentPage() {
-  const { id, data, error } = useEnvironment();
+  const { id, data, error } = useEnvironment(true);
   return <>
     <Crumbs id={id} />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p> : <>
@@ -190,13 +202,13 @@ function EnvironmentPage() {
 }
 
 function WebMcpPage() {
-  const { id, data, error } = useEnvironment();
+  const { id, data, error } = useEnvironment(true);
   const capability = data?.capabilities.find(capability => asRecord(capability)?.type === 'webmcp');
   const tools = capability ? webMcpTools(capability) : [];
   return <>
     <Crumbs id={id} leaf="webmcp" />
     {error ? <Banner>{error}</Banner> : !data ? <p role="status" className="status">Loading environment…</p>
-      : !capability ? <Banner>WebMCP bundle not found</Banner> : <>
+      : !capability ? <Banner>No connected WebMCP tools</Banner> : <>
         <Pathline path={capability.path} />
         <div className="section-label">Tools</div>
         {tools.length === 0 ? <p className="subtle">No tools</p> : <ul className="panel files">
