@@ -10,7 +10,7 @@ status_history:
   - "2026-11-11 | created -> todo"
 ---
 
-# Log visibility in the UI — 1
+# Log visibility in the UI
 
 Future work; not planned, not dispatch-ready.
 

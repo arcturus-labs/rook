@@ -10,7 +10,7 @@ status_history:
   - "2026-11-11 | created -> todo"
 ---
 
-# Injectable WebMCP: `chrome.userScripts` fallback for strict-CSP pages — 1
+# Injectable WebMCP: `chrome.userScripts` fallback for strict-CSP pages
 
 Follow-up to [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md). Not planned, not dispatch-ready.
 
@@ -29,4 +29,4 @@ Injectable packages also work on pages whose Content Security Policy forbids eva
 ## Related work
 
 - [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md)
-- [WebMCP injection authoring — 1](webmcp-authoring-1.md)
+- [WebMCP injection authoring](webmcp-authoring.md)

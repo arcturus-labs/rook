@@ -18,7 +18,7 @@ Recorded planning/evidence: [brainstorm](../COMPLETE/2026-10-14-omp-opencode-plu
 ## Dispatch
 
 - Async serial workflow `aed0fbd1-e014-45cf-a608-75f81896731a`; OMP worker key `omp-implementation`, then OpenCode worker key `opencode-implementation` only after committed clean OMP live-QA handoff. Fresh contexts, `openai-codex/gpt-6.1-sol:low`, one writer at a time.
-- Worktree `.worktrees/omp-opencode-plugins-1`, branch `omp-opencode-plugins-1`, initial base `4a05e2d292e49fe140fb7dd3bfb233076b325e9e`.
+- Worktree `.worktrees/omp-opencode-plugins-1`, branch `omp-opencode-plugins`, initial base `4a05e2d292e49fe140fb7dd3bfb233076b325e9e`.
 - Codex and Claude predecessors merged/archived/cleaned. Parent owns final validation, merge, archive and worktree/branch cleanup.
 
 ## Current state

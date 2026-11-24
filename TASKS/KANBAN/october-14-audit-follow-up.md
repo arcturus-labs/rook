@@ -26,6 +26,6 @@ Review the fresh audit investigation and decide which findings to address, clari
 - Mac observer descriptions imply an implementation that does not exist.
 - Discovery-gate task needs explicit automated-check/manual-QA state reconciliation.
 - Completed artifact-rename task lacks the prescribed outcome artifact.
-- Existing worktree startup isolation risk remains separately ticketed in [worktree-isolation-1](worktree-isolation-1.md).
+- Existing worktree startup isolation risk remains separately ticketed in [worktree-isolation](worktree-isolation.md).
 
 Idea only; scope and execution have not been planned. Audit recommendations are evidence to review, not authorization to implement every proposed change. Keep documentation corrections distinct from new product behavior.

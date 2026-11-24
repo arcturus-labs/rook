@@ -1,6 +1,6 @@
 # Backlog — artifact service
 
-Quick capture, not the official task system. Deferred ideas and requirements for the artifact service; see [artifact-service-1](../TASKS/KANBAN/artifact-service-1.md) and [Artifact service](../ARCHITECTURE/artifact-service.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
+Quick capture, not the official task system. Deferred ideas and requirements for the artifact service; see [artifact-service](../TASKS/KANBAN/artifact-service.md) and [Artifact service](../ARCHITECTURE/artifact-service.md). When an item is promoted, delete it from this file once it is safely captured by the official task.
 
 - Capture items excluded while scoping iteration 1: richer approval/version handling, additional capability types, and personal-artifact editing.
 - Personal authoring: add capabilities and reminders to an environment through files. Candidate skill path: `ROOK_HOME/capabilities/<environment>/personal/<skill>/SKILL.md`; reminder layout to define.

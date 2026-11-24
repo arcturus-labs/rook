@@ -45,6 +45,6 @@ Captured task only; not ready for dispatch. When planning begins, create and lin
 
 ## Related work
 
-- [Artifact service — 1](artifact-service-1.md): this task supersedes that card's assumption that future work should build on shared environment-service SQLite persistence. Reconcile its scope during planning; future persistence belongs only to the artifact service.
+- [Artifact service](artifact-service.md): this task supersedes that card's assumption that future work should build on shared environment-service SQLite persistence. Reconcile its scope during planning; future persistence belongs only to the artifact service.
 - [Environment service architecture](../../ARCHITECTURE/environment-service.md)
 - [Artifact service architecture](../../ARCHITECTURE/artifact-service.md)

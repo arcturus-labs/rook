@@ -10,7 +10,7 @@ status_history:
   - "2026-11-11 | created -> todo"
 ---
 
-# WebMCP owner: most recently focused tab — 1
+# WebMCP owner: most recently focused tab
 
 **Fast-follow** to [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md): do it right after that task lands. Not planned, not dispatch-ready.
 

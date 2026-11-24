@@ -10,7 +10,7 @@ status_history:
   - "2026-11-11 | created -> todo"
 ---
 
-# WebMCP injection authoring — 1
+# WebMCP injection authoring
 
 Soon, but not yet planned or dispatch-ready. Do this after [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md) establishes what a package must contain and how it is verified.
 
@@ -32,4 +32,4 @@ A repeatable way to produce injectable WebMCP packages for websites: the injecta
 ## Related work
 
 - [Injectable WebMCP — 1](../COMPLETE/2026-11-11-injectable-webmcp-1/injectable-webmcp-1.md)
-- [Artifact service — 1](artifact-service-1.md)
+- [Artifact service](artifact-service.md)
