@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installPackage } from '../src/injectable-page.js';
+import { WEBMCP_POLYFILL_SOURCE } from '../src/webmcp-polyfill-source.js';
 
 const lines: string[] = [];
 console.info = (line: string) => { lines.push(line); };
@@ -25,7 +26,7 @@ test('each valid injection runs in the main world of the activated document with
   assert.deepEqual(calls[0].target, { tabId: 7, documentIds: ['doc-1'] });
   assert.equal(calls[0].world, 'MAIN');
   assert.equal(calls[0].func, installPackage);
-  assert.deepEqual(calls[0].args, [{ name: 'pkg', store: 'store', hash: 'h', script: 'SECRET-SCRIPT' }]);
+  assert.deepEqual(calls[0].args, [{ name: 'pkg', store: 'store', hash: 'h', script: 'SECRET-SCRIPT' }, WEBMCP_POLYFILL_SOURCE]);
   assert.deepEqual(logged(), [
     { component: 'rook.chrome', operation: 'injectable.install', outcome: 'retry', package: 'pkg', store: 'store', attempt: 1, category: 'script_error', delayMs: 1000 },
     { component: 'rook.chrome', operation: 'injectable.install', outcome: 'installed', package: 'pkg', store: 'store', attempt: 2 }]);
