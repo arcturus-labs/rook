@@ -1,4 +1,4 @@
-import { discoverWebMcpTools, stopWebMcpPage } from '../src/webmcp-page.js';
+import { discoverWebMcpTools, installWebMcpBridge, stopWebMcpPage } from '../src/webmcp-page.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { electOwners, pageIdentity, WebMcpOwners, type Owner } from '../src/webmcp-owner.js';
@@ -39,18 +39,18 @@ test('owner manager injects only eligible documents, persists across worker wake
   try {
     let manager = new WebMcpOwners(async () => 17665, tab => tab.id === 5);
     await manager.reconcile(); await settle();
-    assert.equal(injected.filter(input => input.func !== discoverWebMcpTools).length, 0, 'empty page gets only discovery');
+    assert.equal(injected.filter(input => input.func !== discoverWebMcpTools && input.func !== installWebMcpBridge).length, 0, 'empty page gets only discovery');
     assert.equal(requests.length, 0, 'empty discovery makes no server request');
     toolAvailable = true;
     await manager.reconcile(); await settle();
-    assert.deepEqual(injected.filter(input => input.func !== discoverWebMcpTools).map(input => input.target), [{ tabId: 1, documentIds: ['doc-1'] }]);
+    assert.deepEqual(injected.filter(input => input.func !== discoverWebMcpTools && input.func !== installWebMcpBridge).map(input => input.target), [{ tabId: 1, documentIds: ['doc-1'] }]);
     const sender = { id: 'extension', tab: tabs.get(1), frameId: 0, documentId: 'doc-1' };
     assert.equal(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, { ...sender, documentId: 'old' }), undefined);
     assert.equal(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, { ...sender, frameId: 1 }), undefined);
     assert.deepEqual(await manager.message({ type: 'webmcp-register', environmentId: 'web:example.test/a' }, sender), { token: 'secret' });
     manager = new WebMcpOwners(async () => 17665, tab => tab.id === 5);
     await manager.reconcile(); await settle(); assert.equal(injected.at(-1).target.tabId, 1);
-    for (const revision of [2, 1]) await manager.message({ type: 'webmcp-snapshot', environmentId: 'web:example.test/a', token: 'secret', revision, tools: [] }, sender);
+    for (const revision of [2, 1]) await manager.message({ type: 'webmcp-diff', environmentId: 'web:example.test/a', token: 'secret', revision, added: [], updated: [], removed: [] }, sender);
     assert.equal(requests.filter(request => request.url.endsWith('/tools')).length, 1);
     tabs.delete(1); await manager.reconcile(); await settle();
     assert.equal(injected.at(-1).target.tabId, 2);
@@ -86,19 +86,19 @@ test('pending frozen injections and teardown do not block registration, snapshot
   try {
     const manager = new WebMcpOwners(async () => 17665, () => false);
     await manager.reconcile(); await settle();
-    assert.deepEqual(injected.map(input => input.target.tabId), [1, 2, 2]);
+    assert.deepEqual(injected.filter(input => input.func !== installWebMcpBridge).map(input => input.target.tabId), [1, 2, 2]);
     const sender = { id: 'extension', tab: tabs.get(2), frameId: 0, documentId: 'doc-2' };
     assert.deepEqual(await manager.message({ type: 'webmcp-register', environmentId: 'web:pizza.test' }, sender), { token: 'secret' });
-    assert.deepEqual(await manager.message({ type: 'webmcp-snapshot', environmentId: 'web:pizza.test', token: 'secret', revision: 1, tools: [] }, sender), { ok: true });
+    assert.deepEqual(await manager.message({ type: 'webmcp-diff', environmentId: 'web:pizza.test', token: 'secret', revision: 1, added: [], updated: [], removed: [] }, sender), { ok: true });
     assert.ok(requests.some(url => url.endsWith('/tools')));
     await manager.reconcile(); await settle();
-    assert.equal(injected.filter(input => input.target.tabId === 1).length, 1, 'pending injection is not duplicated');
+    assert.equal(injected.filter(input => input.target.tabId === 1 && input.func !== installWebMcpBridge).length, 1, 'pending injection is not duplicated');
     tabs.delete(1); tabs.delete(2);
     await manager.reconcile(); await settle();
     assert.ok(injected.some(input => input.target.tabId === 1 && input.func === stopWebMcpPage), 'pending frozen teardown is independent');
     assert.ok(injected.some(input => input.target.tabId === 3 && input.func !== stopWebMcpPage), 'ownership transfers');
     resume([{ frameId: 0, documentId: 'doc-1', result: true }]); await settle();
-    assert.equal(injected.filter(input => input.target.tabId === 1 && input.func !== discoverWebMcpTools && input.func !== stopWebMcpPage).length, 0, 'late discovery cannot start an unowned document');
+    assert.equal(injected.filter(input => input.target.tabId === 1 && input.func !== discoverWebMcpTools && input.func !== installWebMcpBridge && input.func !== stopWebMcpPage).length, 0, 'late discovery cannot start an unowned document');
     assert.equal(await manager.message({ type: 'webmcp-register', environmentId: 'web:pizza.test' }, sender), undefined);
   } finally { globalThis.fetch = original; }
 });

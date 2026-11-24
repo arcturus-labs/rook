@@ -32,7 +32,11 @@ function toolName(value: unknown): string {
 const MAX_DIFF_ENTRIES = 256;
 function toolDefinitions(value: unknown): WebMcpToolDefinition[] {
   if (!Array.isArray(value) || value.length > MAX_DIFF_ENTRIES) throw new InputError('Invalid WebMCP diff');
-  return value.map(webMcpTool);
+  return value.map(raw => {
+    const tool = webMcpTool(raw);
+    if (!text(tool.registration_id) || !tool.registration_id || tool.registration_id.length > 128) throw new InputError('Invalid registration_id');
+    return tool;
+  });
 }
 function removedNames(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > MAX_DIFF_ENTRIES) throw new InputError('Invalid WebMCP diff');
@@ -163,12 +167,12 @@ export function webMcpRoutes(app: FastifyInstance, gateway: WebMcpGateway) {
   // Agent-facing invocation. Malformed protocol requests are HTTP validation
   // errors; call outcomes use HTTP statuses with structured error bodies.
   app.post(WEBMCP_CALL_TOOL_PATH, async (request, reply) => {
-    const body = fields(request.body, ['environment_id', 'tool_name', 'args']);
+    const body = fields(request.body, ['environment_id', 'tool_name', 'registration_id', 'args']);
     const id = environmentId(body.environment_id);
     const name = toolName(body.tool_name);
     const args = body.args === undefined ? {} : body.args;
     if (!object(args)) throw new InputError('args must be an object');
-    const response = callToolResponse(await gateway.callTool(id, name, args));
+    const response = callToolResponse(await gateway.callTool(id, name, args, text(body.registration_id) ? body.registration_id : undefined));
     return reply.code(response.status).send(response.body);
   });
 }

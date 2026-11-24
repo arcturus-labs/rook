@@ -187,9 +187,11 @@ export class WebMcpGateway {
     this.files.removeWebMcp(id);
     this.log.info({ operation: 'webmcp.connection', outcome: code, disconnects: ++this.disconnects }, 'WebMCP connection released');
   }
-  async callTool(id: string, name: string, args: unknown): Promise<WebMcpToolResult> {
+  async callTool(id: string, name: string, args: unknown, registrationId?: string): Promise<WebMcpToolResult> {
     const owner = this.owners.get(id);
     if (!owner?.sink) return errorResult('page_unavailable', 'No live owner page connection. Saved capabilities do not imply a page is available.');
+    const tool = owner.catalog.get(name);
+    if (!tool || !registrationId || tool.registration_id !== registrationId) return errorResult('tool_unavailable', 'The exact tool registration is unavailable. Refresh live definitions before making a new call; do not replay the old invocation.');
     if (this.pending.size >= this.maxPending) return errorResult('busy', 'The service has too many pending tool calls.');
     const callId = randomUUID();
     const result = await new Promise<PendingExecution>(settle => {
@@ -203,7 +205,7 @@ export class WebMcpGateway {
         // revision fences the dispatch against the document's own retained handle
         // map: a document that has since moved to a newer revision must refuse to
         // execute using a handle from this (now superseded) revision.
-        if (!owner.sink!.write(`event: call\ndata: ${JSON.stringify({ call_id: callId, tool_name: name, args, revision: owner.revision, deadline: Date.now() + this.callTimeoutMs })}\n\n`)) this.release(id, 'disconnect');
+        if (!owner.sink!.write(`event: call\ndata: ${JSON.stringify({ call_id: callId, tool_name: name, registration_id: registrationId, args, revision: owner.revision, deadline: Date.now() + this.callTimeoutMs })}\n\n`)) this.release(id, 'disconnect');
       } catch { this.release(id, 'disconnect'); }
     });
     const structured = structureResult(result);

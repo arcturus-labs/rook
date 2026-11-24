@@ -8,7 +8,7 @@ import { buildApp } from '../app.js';
 import { removeTestHome } from './cleanup.js';
 
 const id = 'web:fixture.local/catalog';
-const tool = (name: string, description = name) => ({ name, description, inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } });
+const tool = (name: string, description = name) => ({ name, description, registration_id: 'registration-' + name, inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] } });
 
 function fixture(t: TestContext, options: { port?: number } = {}) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'rook-webmcp-live-')));
@@ -25,7 +25,7 @@ function fixture(t: TestContext, options: { port?: number } = {}) {
 
 test('activation no longer accepts a webmcp capability', async t => {
   const { activate } = fixture(t);
-  const response = await activate({ capabilities: [{ type: 'webmcp', tools: [{ name: 'x', description: '' }] }] });
+  const response = await activate({ capabilities: [{ type: 'webmcp', tools: [{ name: 'x', description: '', registration_id: 'registration-x' }] }] });
   assert.equal(response.statusCode, 400);
   assert.equal(response.json().error.code, 'INVALID_INPUT');
 });

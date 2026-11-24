@@ -3,13 +3,20 @@
   "tools": [
     {
       "name": "set_status",
-      "description": "Change the visible status to café-ready.",
+      "description": "Change the visible status to caf\u00e9-ready.",
       "inputSchema": {
         "type": "object",
-        "properties": { "status": { "type": "string" } },
-        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
         "additionalProperties": false
-      }
+      },
+      "registration_id": "registration-set_status"
     },
     {
       "name": "find_items",
@@ -17,18 +24,36 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "query": { "$ref": "#/$defs/query" },
-          "limit": { "type": "integer", "minimum": 1, "maximum": 20 }
+          "query": {
+            "$ref": "#/$defs/query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
         },
-        "required": ["query"],
-        "$defs": { "query": { "type": "string", "minLength": 1 } },
+        "required": [
+          "query"
+        ],
+        "$defs": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "additionalProperties": false
       },
-      "annotations": { "readOnlyHint": true },
+      "annotations": {
+        "readOnlyHint": true
+      },
       "outputSchema": {
         "type": "array",
-        "items": { "type": "string" }
-      }
+        "items": {
+          "type": "string"
+        }
+      },
+      "registration_id": "registration-find_items"
     }
   ]
 }

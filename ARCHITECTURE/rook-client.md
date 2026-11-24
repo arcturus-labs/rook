@@ -11,7 +11,7 @@ Read-only browser inspection in [`client/`](../client/), not chat. Vite, React, 
 - Text artifacts: `/rook/client/environments/:id/llms.txt`, `/rook/client/environments/:id/agents.md` (exactly as published, never HTML), `/rook/client/environments/:id/reminders/:reminderName`, and `/rook/client/environments/:id/metadata` render plain readable text (metadata as formatted JSON) under the breadcrumb plus the artifact path with Copy path. Reminder names are single URL segments.
 - Route encoding: environment IDs are single `encodeURIComponent` segments with no prefix; decode the original URL segment exactly once (Router params otherwise conflate literal `%2F` with `/`). Skill identity is the stored artifact name, not the snapshot position.
 - Copy path uses the Clipboard API and falls back to a user-gesture copy where that is blocked, as in the cross-origin iframe of the Chrome side panel (which also grants `clipboard-write`).
-- Detail loads on navigation only: no polling or refresh controls. Missing content/request failures show an error banner and back navigation.
+- Environment landing and WebMCP detail poll every five seconds, without overlapping requests; disappeared live tools show an explicit empty state, distinct from an outage. Unchanged payloads preserve UI state. Static artifact, reminder and metadata details load on navigation only. Missing content/request failures show an error banner and back navigation.
 - All supplied content is text, never executable markup. Inspection does not confer permission. No browser SQLite/filesystem access or separate source of truth.
 
 ## Interaction and diagnostics
