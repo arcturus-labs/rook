@@ -49,3 +49,10 @@ Point your agent at [`docs/rook-setup.md`](docs/rook-setup.md). It's written for
 ## Learn more
 
 [Product](PRODUCT/README.md) · [Architecture](ARCHITECTURE/README.md) · [Scripts](scripts/README.md)
+
+## License
+
+Rook is source available. The [Community License](LICENSE) permits personal
+and internal business use, paid consulting and commercial integrations with
+a user's separately installed copy. Bundling Rook or hosting it for others
+requires a [separate commercial agreement](COMMERCIAL.md).

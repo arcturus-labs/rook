@@ -1,0 +1,59 @@
+Rook Community License 1.0
+
+1. Scope and choice of license
+
+"Rook" means the original software and documentation supplied under these
+terms, including the Rook portions of modified versions. Third-party material
+remains under its own licenses. Each copyright holder grants the rights below
+only for material they control. You may instead use Rook under a separate
+written commercial agreement with the applicable rights holders. That
+agreement governs the uses it covers.
+
+2. Free use
+
+Subject to these terms, you receive a worldwide, royalty-free, nonexclusive,
+nontransferable license to copy, install, run and modify Rook for personal
+use, education, research, development and your organization's internal
+operations. You may provide copies to staff and contractors solely for those
+purposes on your behalf. Keep this license and all applicable notices intact
+and identify modifications. You are responsible for their compliance.
+
+You may use Rook in paid work, including consulting and building commercial
+products. You may sell the resulting work if it does not contain Rook or
+provide access to Rook as a service. You may charge for installation,
+training and support for users who obtain their own copies of Rook.
+
+3. Independent integrations
+
+You may build, distribute and sell independent software that communicates
+with a separately obtained, user-controlled installation of Rook, including
+through its APIs. The integration may direct users to obtain Rook. It may
+not supply or automatically install Rook or provide hosted access to it.
+You choose the license for your independent code. No source disclosure is
+required.
+
+4. Reserved rights
+
+Except as expressly permitted above, you may not distribute, sublicense,
+sell, rent, bundle, embed or white-label Rook, in whole or in part, or
+provide its functionality to third parties as a hosted or managed service,
+whether for a fee or free of charge. These limits apply to modified and
+unmodified copies. Obtain a separate written license before doing so.
+No trademark rights are granted. All other rights are reserved. Nothing
+here restricts rights you have independently under applicable law.
+
+5. Termination
+
+If you breach these terms, your rights under this license end automatically.
+For a first breach, they are reinstated if you fully cure it within 30 days
+of becoming aware of it. Otherwise reinstatement requires written consent
+from the applicable rights holders. On termination stop using Rook and
+delete copies unless separately authorized. Sections 4 through 6 survive.
+
+6. Disclaimer and liability
+
+To the fullest extent permitted by law, Rook is provided "as is", without
+warranties of any kind, including merchantability, fitness for a particular
+purpose and noninfringement. To the fullest extent permitted by law, no
+copyright holder or contributor is liable for any damages arising from
+Rook or its use, even if advised of their possibility.

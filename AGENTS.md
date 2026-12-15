@@ -4,6 +4,7 @@ Project-specific instructions for all agents working in this repository. Keep th
 
 ## Software practices
 
+- Read `.agents/skills/using-this-repo/SKILL.md` when working in this repository for repository-specific working knowledge and references.
 - The `software-factory` skill owns workflow guidance: planning, task tracking, delegation, worktrees, and integration. Follow it alongside this project's substantive constraints. Honor explicit [user-directed workflow](.agents/skills/software-factory/SKILL.md#user-directed-workflow) exceptions; they do not waive safety, privacy, or unrelated project constraints.
 - Keep `.agents/skills/software-factory` symlinked and gitignored, never vendored. Commit skill edits only in the repository where the skill actually lives.
 
